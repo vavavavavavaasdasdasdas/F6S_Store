@@ -58,7 +58,7 @@
                             </div>
                             <div class="mb-3">
                                 <label class="form-label fw-bold">Mật khẩu mới</label>
-                                <input type="password" autocomplete="new-password" class="form-control" name="newPassword" minlength="8" maxlength="72" required><p class="form-text">Ít nhất 8 ký tự, có chữ và số; tối đa 72 byte UTF-8.</p>
+                                <input type="password" autocomplete="new-password" class="form-control" name="newPassword" minlength="8" maxlength="72" required>
                             </div>
                             <div class="mb-4">
                                 <label class="form-label fw-bold">Xác nhận mật khẩu mới</label>
@@ -75,7 +75,6 @@
             <div class="card-body p-4">
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3"><h4 id="address-book-title">Địa chỉ nhận hàng</h4><a th:if="${shippingAddresses.size()<5}" class="btn btn-outline-primary" data-address-create th:href="@{/profile(newAddress=true)}" data-add-icon>Thêm địa chỉ</a></div>
                 <p th:if="${shippingAddresses.size()>=5}" class="text-muted" role="status" th:text="${addressLimit}"></p>
-                <p th:if="${shippingAddresses.empty}" class="text-muted">Bạn chưa lưu địa chỉ nhận hàng. Thêm địa chỉ để chọn nhanh khi thanh toán.</p>
                 <form th:if="${!shippingAddresses.empty}" method="get" th:action="@{/profile}" class="mb-3" novalidate data-address-selector>
                     <label class="form-label" for="profile-address">Chọn địa chỉ để xem hoặc sửa</label>
                     <select id="profile-address" name="addressId" class="form-select" th:data-selected="${shippingAddress.id}">

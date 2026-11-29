@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{email/khung-thu :: layout(~{::div#noiDung})}">
+<head>
+    <meta charset="UTF-8">
+</head>
+<body>
+<div id="noiDung">
+    <h1 style="margin: 0 0 16px 0; font-size: 20px; font-weight: bold; color: #272d2d; line-height: 1.4;">
+        Xác nhận đặt lại mật khẩu
+    </h1>
+    <p style="margin: 0 0 14px 0; font-size: 15px; color: #272d2d;">
+        Xin chào <strong th:text="${fullName}">Quý khách</strong>,
+    </p>
+    <p style="margin: 0 0 20px 0; font-size: 14px; color: #495057; line-height: 1.6;">
+        Chúng tôi nhận được yêu cầu đặt lại mật khẩu cho tài khoản
+        <strong style="font-family: monospace;" th:text="${username}">username</strong>.
+        Bấm nút bên dưới để xác nhận và tạo mật khẩu mới.
+    </p>
+
+    <table cellpadding="0" cellspacing="0" border="0" width="100%" style="margin: 24px 0;">
+        <tr>
+            <td align="center">
+                <table cellpadding="0" cellspacing="0" border="0">
+                    <tr>
+                        <td align="center" style="background-color: #b94312; border-radius: 8px;">
+                            <a th:href="${resetLink}" target="_blank"
+                               style="display: inline-block; padding: 14px 28px; color: #ffffff; text-decoration: none; font-size: 15px; font-weight: bold; border-radius: 8px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+                                Xác nhận &amp; đặt lại mật khẩu
+                            </a>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+
+    <div style="background-color: #fff3cd; border: 1px solid #ffe69c; border-radius: 6px; padding: 10px 14px; margin-bottom: 16px; font-size: 13px; color: #664d03;">
+        Liên kết có hiệu lực trong <strong th:text="${ttlMinutes} + ' phút'">15 phút</strong> và chỉ sử dụng được <strong>một lần</strong>.
+    </div>
+
+    <p style="margin: 0 0 16px 0; font-size: 12px; color: #6c757d; line-height: 1.6; word-break: break-all;">
+        Nếu nút không hoạt động, hãy sao chép liên kết sau vào trình duyệt:<br>
+        <a th:href="${resetLink}" th:text="${resetLink}" style="color: #b94312;">link</a>
+    </p>
+
+    <div style="background-color: #f8f9fa; border: 1px solid #e9ecef; border-radius: 6px; padding: 12px 14px; font-size: 12px; color: #6c757d; line-height: 1.6;">
+        <strong style="color: #495057;">Bảo mật tài khoản:</strong>
+        <ul style="margin: 4px 0 0 0; padding-left: 18px;">
+            <li>Nếu bạn không yêu cầu đặt lại mật khẩu, hãy bỏ qua thư này. Mật khẩu hiện tại vẫn giữ nguyên.</li>
+            <li>Tuyệt đối không chia sẻ liên kết này với bất kỳ ai.</li>
+        </ul>
+    </div>
+</div>
+</body>
+</html>

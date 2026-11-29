@@ -16,7 +16,6 @@
         <i class="bi bi-check-circle-fill me-2 fs-5"></i>
         <div>
             <div class="fw-bold" th:text="${mailStatusText}">Email: Đã cấu hình</div>
-            <small class="text-muted">Cấu hình được nạp từ file application-local.properties hoặc biến môi trường.</small>
         </div>
     </div>
     <div th:unless="${mailConfigured}" class="alert alert-warning d-flex align-items-center mb-2" role="status">
@@ -33,7 +32,6 @@
         <div class="col-sm-8 col-md-6">
             <label for="recipientEmail" class="form-label fw-semibold">Người nhận email thử</label>
             <input type="email" id="recipientEmail" name="recipientEmail" class="form-control" th:value="${adminEmail}" placeholder="nhap-email-nhan@example.com" required>
-            <div class="form-text">Mặc định gửi tới email quản trị viên hiện tại, bạn có thể nhập email khác để kiểm tra.</div>
         </div>
         <div class="col-auto">
             <button class="btn btn-primary" type="submit" id="btn-test-email">
@@ -52,7 +50,7 @@
 <p class="form-message" role="alert" hidden></p><button class="btn btn-primary" type="submit">Lưu thông tin</button></form></div></div>
 <div class="col-lg-6"><div class="admin-panel"><div class="panel-heading"><h2>Đổi mật khẩu</h2></div><form th:action="@{/admin/account/password}" th:object="${passwordForm}" method="post" data-admin-form novalidate>
 <div class="sales-field"><label for="currentPassword">Mật khẩu hiện tại</label><input id="currentPassword" name="currentPassword" type="password" class="form-control" required maxlength="72" data-byte-limit="72" autocomplete="current-password" aria-describedby="currentPassword-error"><p id="currentPassword-error" class="field-error"><span th:errors="*{currentPassword}"></span></p></div>
-<div class="sales-field"><label for="newPassword">Mật khẩu mới</label><p class="form-text">Ít nhất 8 ký tự, có chữ và số; tối đa 72 byte UTF-8.</p><input id="newPassword" name="newPassword" type="password" class="form-control" required minlength="8" maxlength="72" data-byte-limit="72" autocomplete="new-password" aria-describedby="newPassword-error"><p id="newPassword-error" class="field-error"><span th:errors="*{newPassword}"></span></p></div>
+<div class="sales-field"><label for="newPassword">Mật khẩu mới</label><input id="newPassword" name="newPassword" type="password" class="form-control" required minlength="8" maxlength="72" data-byte-limit="72" autocomplete="new-password" aria-describedby="newPassword-error"><p id="newPassword-error" class="field-error"><span th:errors="*{newPassword}"></span></p></div>
 <div class="sales-field"><label for="confirmPassword">Xác nhận mật khẩu mới</label><input id="confirmPassword" name="confirmPassword" type="password" class="form-control" required maxlength="72" data-byte-limit="72" autocomplete="new-password" data-match="newPassword" aria-describedby="confirmPassword-error"><p id="confirmPassword-error" class="field-error"><span th:errors="*{confirmPassword}"></span></p></div>
 <p class="form-message" role="alert" hidden></p><button class="btn btn-primary" type="submit">Đổi mật khẩu</button></form></div></div></div>
 </section></body></html>

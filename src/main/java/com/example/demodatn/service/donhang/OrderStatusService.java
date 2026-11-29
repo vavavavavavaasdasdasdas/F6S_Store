@@ -93,7 +93,7 @@ public class OrderStatusService {
         if(!pos && !"COD".equals(order.getPaymentMethod()) && !bankTransfer(order) && !"VNPAY".equals(order.getPaymentMethod()))
             throw new IllegalArgumentException("Phương thức thanh toán không hợp lệ.");
         order.setStatus(pos?"CONFIRMED":"PENDING");
-        order.setPaymentStatus((pos && !"VNPAY".equals(order.getPaymentMethod()))?"PAID":"UNPAID");
+        order.setPaymentStatus((pos && !"VNPAY".equals(order.getPaymentMethod()) && !"COMBINED".equals(order.getPaymentMethod()))?"PAID":"UNPAID");
         order.setCreatedAt(LocalDateTime.ofInstant(clock.instant(),DeliveryService.SHOP_ZONE));order.setUpdatedAt(order.getCreatedAt());
         orders.saveAndFlush(order);
         record(order,"Đã tạo đơn hàng.",null,null);
@@ -155,7 +155,7 @@ public class OrderStatusService {
     @Transactional
     public void confirmPayment(Integer id) {
         Order order=locked(id);
-        if(Set.of("CANCELLED","DELIVERY_FAILED").contains(order.getStatus()) || (!bankTransfer(order) && !"VNPAY".equals(order.getPaymentMethod())))
+        if(Set.of("CANCELLED","DELIVERY_FAILED").contains(order.getStatus()) || (!bankTransfer(order) && !"VNPAY".equals(order.getPaymentMethod()) && !"COMBINED".equals(order.getPaymentMethod())))
             throw new IllegalArgumentException("Chỉ xác nhận thanh toán cho đơn chưa hủy hoặc thất bại.");
         order.setPaymentStatus("PAID");order.setUpdatedAt(LocalDateTime.now(clock));
         var row=new com.example.demodatn.entity.donhang.OrderStatusHistory();row.setOrder(order);row.setStatus("PAYMENT_CONFIRMED");

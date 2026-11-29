@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/bo-cuc/bo-cuc-nguoi-dung :: html}">
+<head>
+    <title>Đặt lại mật khẩu - F6S Store</title>
+</head>
+<body>
+    <div th:fragment="content">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-4 mt-5">
+                <div class="card p-4 shadow-sm border-0">
+                    <div class="text-center mb-3">
+                        <i class="bi bi-key fs-1 text-primary"></i>
+                        <h4 class="mt-2">Đặt lại mật khẩu</h4>
+                    </div>
+
+                    <th:block th:if="${invalidToken}">
+                        <div class="alert alert-danger small" role="alert">
+                            Liên kết đặt lại mật khẩu không hợp lệ, đã hết hạn hoặc đã được sử dụng.
+                        </div>
+                        <div class="d-grid">
+                            <a th:href="@{/forgot-password}" class="btn btn-primary">Yêu cầu liên kết mới</a>
+                        </div>
+                    </th:block>
+
+                    <th:block th:unless="${invalidToken}">
+                        <p class="text-muted small text-center">Tài khoản: <strong th:text="${username}">username</strong></p>
+                        <div th:if="${formError}" class="alert alert-danger small" role="alert" th:text="${formError}"></div>
+
+                        <form th:action="@{/reset-password}" method="post" id="resetForm" novalidate>
+                            <input type="hidden" name="token" th:value="${token}">
+                            <div class="mb-3">
+                                <label for="newPassword" class="form-label">Mật khẩu mới</label>
+                                <div class="input-group">
+                                    <input type="password" class="form-control" id="newPassword" name="newPassword"
+                                           autocomplete="new-password" maxlength="72" required>
+                                    <button class="btn btn-outline-secondary" type="button" data-toggle-pw="newPassword" aria-label="Hiện mật khẩu"><i class="bi bi-eye"></i></button>
+                                </div>
+                                <div class="text-danger small mt-1" id="pw-error" aria-live="polite"></div>
+                            </div>
+                            <ul class="list-unstyled small mt-1 mb-3 d-none" id="pwRules">
+                                <li data-rule="length"><i class="bi bi-x-circle text-danger me-1"></i>Ít nhất 8 ký tự</li>
+                                <li data-rule="upper"><i class="bi bi-x-circle text-danger me-1"></i>Có chữ cái viết hoa (A-Z)</li>
+                                <li data-rule="lower"><i class="bi bi-x-circle text-danger me-1"></i>Có chữ cái viết thường (a-z)</li>
+                                <li data-rule="digit"><i class="bi bi-x-circle text-danger me-1"></i>Có chữ số (0-9)</li>
+                                <li data-rule="special"><i class="bi bi-x-circle text-danger me-1"></i>Có ký tự đặc biệt (!@#$%^&amp;*...)</li>
+                                <li data-rule="space"><i class="bi bi-x-circle text-danger me-1"></i>Không chứa khoảng trắng</li>
+                            </ul>
+                            <div class="mb-3">
+                                <label for="confirmPassword" class="form-label">Xác nhận mật khẩu mới</label>
+                                <div class="input-group">
+                                    <input type="password" class="form-control" id="confirmPassword" name="confirmPassword"
+                                           autocomplete="new-password" maxlength="72" required>
+                                    <button class="btn btn-outline-secondary" type="button" data-toggle-pw="confirmPassword" aria-label="Hiện mật khẩu"><i class="bi bi-eye"></i></button>
+                                </div>
+                                <div class="text-danger small mt-1" id="confirm-error" aria-live="polite"></div>
+                            </div>
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary" id="btnReset">Đổi mật khẩu</button>
+                            </div>
+                        </form>
+                    </th:block>
+
+                    <div class="text-center mt-3">
+                        <a th:href="@{/login}" class="text-decoration-none"><i class="bi bi-arrow-left me-1"></i>Quay lại đăng nhập</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <script>
+            (function () {
+                const form = document.getElementById('resetForm');
+                if (!form) return;
+                const pw = document.getElementById('newPassword');
+                const pwErr = document.getElementById('pw-error');
+                const pwRules = document.getElementById('pwRules');
+                const cf = document.getElementById('confirmPassword');
+                const cfErr = document.getElementById('confirm-error');
+                const btn = document.getElementById('btnReset');
+                const rules = {
+                    length: v => [...v].length >= 8,
+                    upper: v => /\p{Lu}/u.test(v),
+                    lower: v => /\p{Ll}/u.test(v),
+                    digit: v => /\p{Nd}/u.test(v),
+                    special: v => /[^\p{L}\p{N}\s]/u.test(v),
+                    space: v => !/\s/.test(v)
+                };
+                function check(force) {
+                    const v = pw.value;
+                    if (!v) {
+                        pwRules.classList.add('d-none');
+                        pwErr.textContent = force ? 'Vui lòng nhập mật khẩu mới.' : '';
+                        pw.classList.remove('is-valid');
+                        pw.classList.toggle('is-invalid', !!force);
+                        return false;
+                    }
+                    pwErr.textContent = '';
+                    let ok = true;
+                    Object.entries(rules).forEach(([name, fn]) => {
+                        const pass = fn(v);
+                        ok = ok && pass;
+                        const li = document.querySelector('[data-rule="' + name + '"]');
+                        li.classList.toggle('d-none', pass);
+                    });
+                    pwRules.classList.toggle('d-none', ok);
+                    pw.classList.toggle('is-valid', ok);
+                    pw.classList.toggle('is-invalid', !ok);
+                    return ok;
+                }
+                function checkConfirm(force) {
+                    const msg = (cf.value || force) && cf.value !== pw.value ? 'Mật khẩu xác nhận không khớp.' : '';
+                    cfErr.textContent = msg;
+                    cf.classList.toggle('is-invalid', !!msg);
+                    return !msg && cf.value.length > 0;
+                }
+                pw.addEventListener('input', () => { check(false); if (cf.value) checkConfirm(); });
+                cf.addEventListener('input', () => checkConfirm());
+                document.querySelectorAll('[data-toggle-pw]').forEach(b => b.addEventListener('click', () => {
+                    const input = document.getElementById(b.dataset.togglePw);
+                    const show = input.type === 'password';
+                    input.type = show ? 'text' : 'password';
+                    b.querySelector('i').className = show ? 'bi bi-eye-slash' : 'bi bi-eye';
+                }));
+                form.addEventListener('submit', e => {
+                    const okPw = check(true);
+                    const okCf = checkConfirm(true);
+                    if (!okPw) { e.preventDefault(); pw.classList.add('is-invalid'); pw.focus(); return; }
+                    if (!okCf) { e.preventDefault(); if (!cf.value) cfErr.textContent = 'Vui lòng nhập lại mật khẩu mới.'; cf.focus(); return; }
+                    btn.disabled = true;
+                    btn.textContent = 'Đang xử lý...';
+                });
+            })();
+        </script>
+    </div>
+</body>
+</html>

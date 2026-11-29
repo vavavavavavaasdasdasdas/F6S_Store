@@ -13,7 +13,7 @@ import org.springframework.web.servlet.resource.PathResourceResolver;
 public class StaticResourceConfig implements WebMvcConfigurer {
     private static final Map<String, String> ALIASES = Map.ofEntries(
         Map.entry("admin.css", "quan-tri.css"), Map.entry("design-system.css", "he-thong-thiet-ke.css"),
-        Map.entry("admin-mark.svg", "logo.jpg"), Map.entry("placeholder.svg", "anh-thay-the.svg"),
+        Map.entry("admin-mark.svg", "logo.png"), Map.entry("logo.jpg", "logo.png"), Map.entry("placeholder.svg", "anh-thay-the.svg"),
         Map.entry("product-placeholder.svg", "anh-san-pham-thay-the.svg"),
         Map.entry("admin.js", "quan-tri.js"), Map.entry("admin-catalog.js", "quan-tri-danh-muc.js"),
         Map.entry("admin-dashboard.js", "bang-dieu-khien.js"), Map.entry("admin-discounts.js", "quan-tri-giam-gia.js"),

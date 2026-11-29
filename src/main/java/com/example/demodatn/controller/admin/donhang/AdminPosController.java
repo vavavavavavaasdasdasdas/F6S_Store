@@ -699,9 +699,6 @@ public class AdminPosController {
                         if (request.getCashReceived().add(request.getTransferAmount()).compareTo(finalAmount) != 0) {
                             throw new IllegalArgumentException("Tổng tiền mặt và tiền chuyển khoản phải bằng đúng tổng thanh toán.");
                         }
-                        if (!request.isTransferReceived()) {
-                            throw new IllegalArgumentException("Cần xác nhận đã nhận đủ số tiền chuyển khoản.");
-                        }
                     } else if ("VNPAY".equals(request.getPaymentMethod())) {
                         request.setTransferAmount(finalAmount);
                     }
@@ -724,7 +721,7 @@ public class AdminPosController {
                         : holds.checkout(principal.getName(), heldId, cart, request);
                 clearCart(session);
 
-                if ("VNPAY".equalsIgnoreCase(request.getPaymentMethod())) {
+                if ("VNPAY".equalsIgnoreCase(request.getPaymentMethod()) || "COMBINED".equalsIgnoreCase(request.getPaymentMethod())) {
                     String clientIp = VnPayService.getClientIp(servletRequest);
                     String vnpayUrl = vnPayService.createPaymentUrl(order, clientIp);
                     return "redirect:" + vnpayUrl;

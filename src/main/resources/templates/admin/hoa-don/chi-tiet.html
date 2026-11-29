@@ -52,10 +52,12 @@
                     <dd class="col-sm-7"><strong th:text="${o.employee != null ? (o.employee.employeeCode ?: o.employee.fullName) : (invoice.employeeName ?: '—')}"></strong></dd>
                 </th:block>
 
-                <dt class="col-sm-5 text-muted">Trạng thái:</dt>
-                <dd class="col-sm-7">
-                    <span class="status-pill" th:data-status="${o.status}" th:text="${statusLabels[o.status] ?: o.status}"></span>
-                </dd>
+                <th:block th:if="${o.orderType != 'POS'}">
+                    <dt class="col-sm-5 text-muted">Trạng thái:</dt>
+                    <dd class="col-sm-7">
+                        <span class="status-pill" th:data-status="${o.status}" th:text="${statusLabels[o.status] ?: o.status}"></span>
+                    </dd>
+                </th:block>
 
                 <dt class="col-sm-5 text-muted">Thanh toán:</dt>
                 <dd class="col-sm-7">
@@ -261,47 +263,8 @@
 
     <!-- KHỐI ĐƠN TẠI QUẦY (POS ONLY) -->
     <th:block th:if="${o.orderType == 'POS'}">
-        <!-- 1. Tiến trình các bước đơn tại quầy (hiển thị rõ đang ở bước nào giống online) -->
-        <section class="admin-panel order-tracking mb-3" aria-label="Tiến trình đơn hàng tại quầy">
-            <div class="panel-heading">
-                <h2 class="h5 mb-0">Tiến trình đơn hàng tại quầy</h2>
-            </div>
-            <div class="order-progress-scroll mt-2" role="region" aria-label="Tiến trình đơn hàng, cuộn ngang để xem" tabindex="0">
-                <ol class="order-progress">
-                    <li th:each="step : ${@orderTrackingService.steps(o)}"
-                        th:classappend="${step.current ? 'is-current' : step.at != null ? 'is-done' : ''}"
-                        th:attr="aria-current=${step.current ? 'step' : null}">
-                        <strong th:text="${step.label}"></strong>
-                        <time th:if="${step.at != null}" th:text="${#temporals.format(step.at, 'HH:mm dd/MM/yyyy')}"></time>
-                        <span th:if="${step.actor != null}" th:text="${step.actor}"></span>
-                        <span th:if="${step.at == null}" class="text-muted">Chưa thực hiện</span>
-                    </li>
-                </ol>
-            </div>
-
-            <!-- Cảnh báo nếu đã hủy -->
-            <div th:if="${o.status == 'CANCELLED'}" class="alert alert-danger mt-3 mb-0" role="alert">
-                <strong>Đơn hàng đã hủy.</strong> Hàng đã được hoàn kho tự động và ghi lịch sử xử lý.
-            </div>
-        </section>
-
-        <!-- 2. Cập nhật trạng thái đơn tại quầy -->
-        <div th:if="${!allowedStatuses.empty}" class="admin-panel mb-3">
-            <div class="panel-heading mb-3">
-                <h2 class="h5 mb-0">Cập nhật trạng thái đơn tại quầy</h2>
-            </div>
-            <form th:action="@{/admin/invoices/{id}/status(id=${invoice.id})}" method="post" novalidate>
-                <div class="input-group" style="max-width:400px;">
-                    <select id="nextStatus" name="status" class="form-select">
-                        <option th:each="s : ${allowedStatuses}" th:value="${s}" th:text="${statusLabels.get(s)}"></option>
-                    </select>
-                    <button type="button" class="btn btn-primary" data-confirm
-                            data-confirm-title="Cập nhật trạng thái đơn"
-                            data-confirm-message="Hủy đơn sẽ hoàn hàng nếu đơn đã trừ kho. Tiếp tục?">
-                        Cập nhật
-                    </button>
-                </div>
-            </form>
+        <div th:if="${o.status == 'CANCELLED'}" class="alert alert-danger mb-3" role="alert">
+            <strong>Đơn hàng đã hủy.</strong> Hàng đã được hoàn kho tự động và ghi lịch sử xử lý.
         </div>
         <div th:if="${o.paymentStatus != 'PAID' and (o.paymentMethod == 'TRANSFER' or o.paymentMethod == 'COMBINED' or o.paymentMethod == 'VNPAY')}" class="admin-panel mb-3">
             <div class="panel-heading mb-3">
@@ -426,7 +389,7 @@
     <!-- BẢN IN HÓA ĐƠN CHUYÊN DỤNG (Cho window.print() / In hóa đơn) -->
     <article class="invoice-paper d-none d-print-block" aria-label="Bản in hóa đơn">
         <header class="invoice-header">
-            <img class="shop-logo shop-logo-invoice" src="/images/logo.jpg" alt="Biểu trưng F6S Store">
+            <img class="shop-logo shop-logo-invoice" src="/images/logo.png" alt="Biểu trưng F6S Store">
             <div>
                 <h2 th:text="${shopName}"></h2>
                 <p th:if="${!#strings.isEmpty(shopAddress)}" th:text="${shopAddress}"></p>

@@ -38,10 +38,10 @@ public class EmailPreviewGeneratorTest {
         // Lấy base64 logo để preview trong trình duyệt
         String logoBase64 = "";
         try {
-            ClassPathResource res = new ClassPathResource("static/images/logo.jpg");
+            ClassPathResource res = new ClassPathResource("static/images/logo.png");
             if (res.exists()) {
                 try (InputStream is = res.getInputStream()) {
-                    logoBase64 = "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(is.readAllBytes());
+                    logoBase64 = "data:image/png;base64," + Base64.getEncoder().encodeToString(is.readAllBytes());
                 }
             }
         } catch (Exception ignored) {}

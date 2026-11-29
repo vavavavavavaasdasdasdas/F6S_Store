@@ -23,9 +23,8 @@
 </div>
 <div class="catalog-field">
     <label for="quantity">Số lượng *</label>
-    <input type="number" class="form-control" id="quantity" th:field="*{quantity}" required min="0" max="2147483647" step="1" aria-describedby="quantity-error quantity-help">
+    <input type="number" class="form-control" id="quantity" th:field="*{quantity}" required min="0" max="2147483647" step="1" aria-describedby="quantity-error">
     <p class="field-error" id="quantity-error"><span th:if="${#fields.hasErrors('quantity')}" th:errors="*{quantity}"></span></p>
-    <p id="quantity-help" class="field-help">Nhập thêm: số lượng cộng vào kho (&gt; 0). Chỉnh thực tế: số lượng còn lại sau kiểm kê (≥ 0).</p>
 </div>
 <div class="catalog-field">
     <label for="reason">Lý do *</label>

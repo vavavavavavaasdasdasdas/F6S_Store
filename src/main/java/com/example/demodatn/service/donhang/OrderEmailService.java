@@ -306,9 +306,9 @@ public class OrderEmailService {
 
             // Inline logo
             try {
-                ClassPathResource logoResource = new ClassPathResource("static/images/logo.jpg");
+                ClassPathResource logoResource = new ClassPathResource("static/images/logo.png");
                 if (logoResource.exists()) {
-                    helper.addInline("f6s-logo", logoResource, "image/jpeg");
+                    helper.addInline("f6s-logo", logoResource, "image/png");
                 }
             } catch (Exception ex) {
                 log.warn("Không thể đính kèm logo email: {}", ex.getMessage());
@@ -469,9 +469,9 @@ public class OrderEmailService {
             helper.setText(textBuilder.toString(), html);
 
             try {
-                ClassPathResource logoResource = new ClassPathResource("static/images/logo.jpg");
+                ClassPathResource logoResource = new ClassPathResource("static/images/logo.png");
                 if (logoResource.exists()) {
-                    helper.addInline("f6s-logo", logoResource, "image/jpeg");
+                    helper.addInline("f6s-logo", logoResource, "image/png");
                 }
             } catch (Exception ex) {
                 log.warn("Không thể đính kèm logo email: {}", ex.getMessage());

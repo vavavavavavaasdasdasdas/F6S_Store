@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/bo-cuc/bo-cuc-nguoi-dung :: html}">
+<head>
+    <title>Quên mật khẩu - F6S Store</title>
+</head>
+<body>
+    <div th:fragment="content">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-4 mt-5">
+                <div class="card p-4 shadow-sm border-0">
+                    <div class="text-center mb-3">
+                        <i class="bi bi-shield-lock fs-1 text-primary"></i>
+                        <h4 class="mt-2">Quên mật khẩu</h4>
+                    </div>
+
+                    <div th:if="${formMessage}" class="alert alert-success small" role="status">
+                        <i class="bi bi-envelope-check me-1"></i><span th:text="${formMessage}"></span>
+                    </div>
+                    <div th:if="${formError}" class="alert alert-danger small" role="alert" th:text="${formError}"></div>
+
+                    <form th:action="@{/forgot-password}" method="post" id="forgotForm" novalidate>
+                        <div class="mb-3">
+                            <label for="identifier" class="form-label">Email hoặc tên đăng nhập</label>
+                            <input type="text" class="form-control" id="identifier" name="identifier" maxlength="255"
+                                   autocomplete="username" required th:value="${identifier}" placeholder="vd: ten@gmail.com">
+                            <div class="text-danger small mt-1" id="identifier-error" aria-live="polite"></div>
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary" id="btnForgot">Xác nhận</button>
+                        </div>
+                    </form>
+
+                    <div class="text-center mt-3">
+                        <a th:href="@{/login}" class="text-decoration-none"><i class="bi bi-arrow-left me-1"></i>Quay lại đăng nhập</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <script>
+            (function () {
+                const form = document.getElementById('forgotForm');
+                const input = document.getElementById('identifier');
+                const err = document.getElementById('identifier-error');
+                const btn = document.getElementById('btnForgot');
+                form.addEventListener('submit', function (e) {
+                    const v = input.value.trim();
+                    let msg = '';
+                    if (!v) msg = 'Vui lòng nhập email hoặc tên đăng nhập.';
+                    else if (v.includes('@') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) msg = 'Email không đúng định dạng.';
+                    err.textContent = msg;
+                    input.classList.toggle('is-invalid', !!msg);
+                    if (msg) { e.preventDefault(); input.focus(); return; }
+                    btn.disabled = true;
+                    btn.textContent = 'Đang gửi...';
+                });
+            })();
+        </script>
+    </div>
+</body>
+</html>

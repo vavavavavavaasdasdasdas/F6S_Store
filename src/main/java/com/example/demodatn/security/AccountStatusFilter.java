@@ -31,7 +31,7 @@ public class AccountStatusFilter extends OncePerRequestFilter {
                 updated.setDetails(auth.getDetails());SecurityContextHolder.getContext().setAuthentication(updated);
             }
             String path=request.getRequestURI().substring(request.getContextPath().length());
-            boolean allowed=path.equals("/account/change-required") || path.equals("/logout") || path.equals("/error")
+            boolean allowed=path.equals("/account/change-required") || path.equals("/forgot-password") || path.equals("/reset-password") || path.equals("/logout") || path.equals("/error")
                 || request.getMethod().equals("GET") && (path.startsWith("/css/") || path.startsWith("/js/") || path.startsWith("/anh/") || path.startsWith("/images/"));
             if(fresh!=null && fresh.isMustChangePassword() && !allowed) {
                 response.setStatus(request.getMethod().equals("GET")?302:303);

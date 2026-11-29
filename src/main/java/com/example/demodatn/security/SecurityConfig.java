@@ -40,7 +40,7 @@ public class SecurityConfig {
                 .requestMatchers("/orders", "/orders/**", "/profile", "/profile/**").authenticated()
                 .requestMatchers("/api/support/**", "/ws/support/**").permitAll()
                 .requestMatchers("/payment/**", "/api/payment/**", "/api/shop/payments/**", "/vnpay-demo", "/vnpay-demo.html").permitAll()
-                .requestMatchers("/", "/products/**", "/category/**", "/search", "/cart/**", "/login", "/register", "/policy", "/api/chatbot/**", "/css/**", "/js/**", "/images/**", "/anh/**", "/uploads/products/**", "/error").permitAll()
+                .requestMatchers("/", "/products/**", "/category/**", "/search", "/cart/**", "/login", "/register", "/forgot-password", "/reset-password", "/policy", "/api/chatbot/**", "/css/**", "/js/**", "/images/**", "/anh/**", "/uploads/products/**", "/error").permitAll()
                 .anyRequest().authenticated()
             )
             .exceptionHandling(ex -> ex

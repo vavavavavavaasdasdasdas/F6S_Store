@@ -306,9 +306,6 @@
                             <p class="small text-muted mb-1 user-message" role="status" aria-live="polite" data-location-message></p>
                             <div class="delivery-map mb-2" id="pos-del-map" data-delivery-map style="height: 180px; width: 100%; border-radius: 6px;" role="region" aria-label="Bản đồ chọn điểm giao hàng"></div>
                             <p class="small text-muted mb-0" data-delivery-point>Chưa có vị trí ghim.</p>
-                            <div class="mt-2 pt-2 border-top">
-                                <p class="small text-muted mb-0"><i class="bi bi-info-circle me-1"></i>Phí vận chuyển do đơn vị vận chuyển tính và thu riêng (0 đ)</p>
-                            </div>
                         </div>
 
                         <div class="form-check mt-3 pt-2 border-top">
@@ -400,20 +397,6 @@
                         </div>
                     </div>
 
-                    <!-- KHỐI 2: CHUYỂN KHOẢN (CỔNG THANH TOÁN VNPAY) -->
-                    <div id="panel-transfer" class="mb-3" th:hidden="${posCheckoutRequest.paymentMethod != 'TRANSFER' and posCheckoutRequest.paymentMethod != 'VNPAY'}">
-                        <div class="p-3 bg-light rounded border text-center">
-                            <div class="d-flex align-items-center justify-content-center gap-2 mb-2">
-                                <span class="badge bg-danger px-2 py-1 fs-6">VNPAY</span>
-                                <strong class="text-primary">Cổng thanh toán điện tử VNPay</strong>
-                            </div>
-                            <p class="small text-muted mb-2">Khách hàng thanh toán qua VNPAY-QR, ứng dụng ngân hàng (NCB, Vietcombank, Agribank,...), thẻ ATM nội địa hoặc thẻ quốc tế (Visa/Mastercard).</p>
-                            <div class="alert alert-info py-2 px-3 small mb-0 text-start">
-                                <i class="bi bi-info-circle me-1"></i>Khi bấm <strong id="vnpay-guidance-btn-text">"Thanh toán qua VNPay"</strong>, hệ thống sẽ mở cổng thanh toán VNPay / giao diện quét mã QR để thanh toán đơn hàng.
-                            </div>
-                        </div>
-                    </div>
-
                     <!-- KHỐI 3: KẾT HỢP -->
                     <div id="panel-combined" class="mb-3" th:hidden="${posCheckoutRequest.paymentMethod != 'COMBINED'}">
                         <div class="row g-2 mb-2">
@@ -426,22 +409,7 @@
                                 <input type="text" class="form-control bg-light" id="combinedTransfer" readonly placeholder="Tự tính còn lại">
                             </div>
                         </div>
-                        <p id="combined-warning" class="small text-danger mb-2" hidden>Cả 2 số tiền phải > 0 và tổng bằng đúng tổng thanh toán.</p>
-
-                        <div class="text-center p-2 bg-light rounded border" id="combined-qr-wrap" hidden>
-                            <p id="combined-qr-message" class="small text-muted mb-2">Mã QR cho phần Chuyển khoản</p>
-                            <canvas id="pos-qr-combined" class="vietqr-canvas border rounded bg-white p-2" aria-label="Mã VietQR chuyển khoản phần kết hợp"></canvas>
-                            <dl id="pos-combined-details" class="small text-start mt-2 mb-0" hidden>
-                                <div class="d-flex justify-content-between"><dt>Số tiền CK:</dt><dd data-qr-amount class="mb-0 text-danger fw-bold"></dd></div>
-                                <div class="d-flex justify-content-between"><dt>Nội dung CK:</dt><dd data-qr-reference class="mb-0 text-primary fw-bold"></dd></div>
-                            </dl>
-                        </div>
-                        <div class="form-check mt-2">
-                            <input class="form-check-input" type="checkbox" name="transferReceived" id="transferReceivedCombined" value="true">
-                            <label class="form-check-label small fw-semibold" for="transferReceivedCombined">
-                                Đã nhận đủ tiền chuyển khoản
-                            </label>
-                        </div>
+                        <p id="combined-warning" class="small text-danger mb-0" hidden>Cả 2 số tiền phải > 0 và tổng bằng đúng tổng thanh toán.</p>
                     </div>
                     <div class="sales-field mb-3">
                         <label for="posNote" class="small fw-semibold text-muted">Ghi chú thanh toán</label>

@@ -1103,8 +1103,7 @@
         });
     }
 
-    // Combined method logic
-    let combinedQrTimer = null;
+    // Combined method logic (kết hợp Tiền mặt + chuyển khoản qua VNPay)
     function updateCombinedCalculations() {
         const finalAmount = getFinalTotal();
         const cashVal = parseVND(combinedCashInput?.value);
@@ -1119,78 +1118,21 @@
         }
 
         const transferAmountField = document.querySelector('#transferAmount');
-        if (transferAmountField) transferAmountField.value = transferVal;
+        if (transferAmountField) transferAmountField.value = Math.max(0, transferVal);
+        if (cashInput) cashInput.value = Math.max(0, cashVal);
 
         if (cashVal <= 0 || transferVal <= 0 || (cashVal + transferVal !== finalAmount)) {
             if (combinedWarning) combinedWarning.hidden = false;
-            if (combinedQrWrap) combinedQrWrap.hidden = true;
             if (btnCheckout) btnCheckout.disabled = true;
             return;
         }
 
         if (combinedWarning) combinedWarning.hidden = true;
-        if (combinedQrWrap) combinedQrWrap.hidden = false;
-
-        // Checkbox controls button
-        if (btnCheckout) {
-            btnCheckout.disabled = !transferReceivedCombined?.checked;
-        }
-
-        clearTimeout(combinedQrTimer);
-        combinedQrTimer = setTimeout(refreshCombinedQr, 400);
-    }
-
-    async function refreshCombinedQr() {
-        const cashVal = parseVND(combinedCashInput?.value);
-        const transferVal = getFinalTotal() - cashVal;
-        const canvas = document.querySelector('#pos-qr-combined');
-        const details = document.querySelector('#pos-combined-details');
-        const msg = document.querySelector('#combined-qr-message');
-
-        if (transferVal <= 0) return;
-        if (msg) msg.textContent = 'Đang tải mã VietQR cho phần chuyển khoản…';
-
-        const data = new URLSearchParams();
-        data.append('paymentMethod', 'COMBINED');
-        data.append('transferAmount', transferVal);
-        data.append('voucherCode', voucherInput?.value || '');
-        if (customerIdInput?.value) data.append('customerId', customerIdInput.value);
-        data.append('_csrf', csrfToken);
-
-        try {
-            const resp = await fetch('/admin/pos/payment-qr', {
-                method: 'POST',
-                headers: { 'X-Requested-With': 'XMLHttpRequest' },
-                body: data
-            });
-            const qr = await resp.json();
-            if (qr.configured && qr.payload && window.drawVietQr && canvas) {
-                window.drawVietQr(canvas, qr.payload);
-                if (details) {
-                    details.hidden = false;
-                    details.querySelector('[data-qr-amount]').textContent = formatVND(qr.amount);
-                    details.querySelector('[data-qr-reference]').textContent = qr.content || '';
-                }
-                if (msg) msg.textContent = 'Quét QR thanh toán ' + formatVND(transferVal);
-            }
-        } catch (e) {
-            if (msg) msg.textContent = 'Lỗi tạo QR kết hợp: ' + e.message;
-        }
+        if (btnCheckout) btnCheckout.disabled = false;
     }
 
     if (combinedCashInput) {
         combinedCashInput.addEventListener('input', updateCombinedCalculations);
-    }
-    if (transferReceivedCombined) {
-        transferReceivedCombined.addEventListener('change', () => {
-            const finalAmount = getFinalTotal();
-            const cashVal = parseVND(combinedCashInput?.value);
-            const transferVal = finalAmount - cashVal;
-            const valid = (cashVal > 0 && transferVal > 0 && (cashVal + transferVal === finalAmount));
-            if (btnCheckout) {
-                btnCheckout.disabled = !valid || !transferReceivedCombined.checked;
-            }
-        });
     }
 
     // -------------------------------------------------------------
@@ -1338,7 +1280,7 @@
         }
 
         if (btnCheckout) {
-            if (val === 'TRANSFER' || val === 'VNPAY') {
+            if (val === 'TRANSFER' || val === 'VNPAY' || val === 'COMBINED') {
                 btnCheckout.textContent = isDelivery ? 'TẠO ĐƠN & THANH TOÁN VNPAY' : 'THANH TOÁN QUA VNPAY';
                 btnCheckout.classList.remove('btn-success');
                 btnCheckout.classList.add('btn-primary');
@@ -1444,12 +1386,6 @@
                         e.preventDefault();
                         alert('Vui lòng nhập số tiền mặt hợp lệ (> 0 và nhỏ hơn tổng tiền).');
                         combinedCashInput?.focus();
-                        return;
-                    }
-                    if (!transferReceivedCombined?.checked) {
-                        e.preventDefault();
-                        alert('Vui lòng tích xác nhận "Đã nhận đủ tiền chuyển khoản".');
-                        transferReceivedCombined?.focus();
                         return;
                     }
                     if (cashInput) cashInput.value = cashVal;

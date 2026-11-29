@@ -13,7 +13,7 @@
                         <h4 class="mt-2">Đăng ký tài khoản</h4>
                     </div>
 
-                    <img class="shop-logo shop-logo-auth" src="/images/logo.jpg" alt="Biểu trưng F6S Store"><form th:action="@{/register}" th:object="${registerRequest}" method="post" data-user-form novalidate>
+                    <img class="shop-logo shop-logo-auth" src="/images/logo.png" alt="Biểu trưng F6S Store"><form th:action="@{/register}" th:object="${registerRequest}" method="post" data-user-form novalidate>
 
                         <div class="mb-3">
                             <label for="username" class="form-label">Tên đăng nhập *</label>
@@ -41,8 +41,7 @@
 
                         <div class="mb-3">
                             <label for="password" class="form-label">Mật khẩu *</label>
-                            <input type="password" class="form-control" id="password" required minlength="8" maxlength="72" autocomplete="new-password" aria-describedby="password-policy" th:field="*{password}">
-                            <p id="password-policy" class="form-text">Ít nhất 8 ký tự, có chữ và số; tối đa 72 byte UTF-8.</p>
+                            <input type="password" class="form-control" id="password" required minlength="8" maxlength="72" autocomplete="new-password" th:field="*{password}">
                             <div class="text-danger small" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
                         </div>
 

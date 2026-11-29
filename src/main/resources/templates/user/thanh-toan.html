@@ -15,10 +15,9 @@
 <span><strong th:text="${a.receiverName}"></strong><span th:text="' · '+${a.phone}"></span> <span class="address-default" th:if="${a.defaultAddress}">Mặc định</span><span class="address-full" th:text="${a.fullAddress}"></span></span>
 </label>
 <label class="checkout-radio address-card" id="card-new-address"><input type="radio" th:field="*{shippingAddressId}" value="" data-address-card><span><i class="bi bi-plus-lg" aria-hidden="true"></i> Dùng địa chỉ khác</span></label>
-</div><p class="checkout-hint">Thông tin sửa bên dưới chỉ áp dụng cho đơn này.</p>
+</div>
 </section>
 <section class="checkout-card" aria-labelledby="receiver-title"><h2 id="receiver-title">Thông tin người nhận</h2>
-<p th:if="${shippingAddresses.empty}" class="checkout-hint">Bạn chưa có địa chỉ đã lưu. Nhập thông tin bên dưới để nhận hàng.</p>
 <div class="row g-3">
 <div class="col-md-6"><label class="form-label" for="receiverName">Họ và tên *</label><input class="form-control" id="receiverName" type="text" required th:field="*{receiverName}" maxlength="100" autocomplete="name" aria-describedby="receiverName-error"><p class="field-error" id="receiverName-error" aria-live="polite"><span th:errors="*{receiverName}"></span></p></div>
 <div class="col-md-6"><label class="form-label" for="phone">Số điện thoại *</label><input class="form-control" id="phone" type="tel" required th:field="*{phone}" autocomplete="tel" aria-describedby="phone-error"><p class="field-error" id="phone-error" aria-live="polite"><span th:errors="*{phone}"></span></p></div>

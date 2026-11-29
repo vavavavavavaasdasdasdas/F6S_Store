@@ -73,8 +73,8 @@ public class PosHoldService {
         if(!Set.of("POS","ONLINE").contains(mode))throw new IllegalArgumentException("Loại hóa đơn chờ không hợp lệ.");
         var user=users.lockByUsername(username).orElseThrow();
         Set<String> validMethods = (request.isDelivery() || "ONLINE".equals(mode))
-                ? Set.of("COD","BANK_TRANSFER","TRANSFER","CASH")
-                : Set.of("CASH","TRANSFER","COMBINED");
+                ? Set.of("COD","BANK_TRANSFER","TRANSFER","VNPAY","CASH")
+                : Set.of("CASH","TRANSFER","VNPAY","COMBINED");
         String pMethod = Objects.toString(request.getPaymentMethod(),"");
         if (pMethod.isBlank()) {
             pMethod = request.isDelivery() ? "COD" : "CASH";

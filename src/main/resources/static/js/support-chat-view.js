@@ -14,7 +14,7 @@
  }
  function bubble(m,waiting=false,ownSender='KHACH'){
   const own=m.senderType===ownSender,row=node('article','support-message'+(own?' own':''));row.dataset.messageId=m.id||m.clientId;
-  if(!own){const avatar=node('img','support-avatar');avatar.src='/images/logo.jpg';avatar.alt='';row.append(avatar);}
+  if(!own){const avatar=node('img','support-avatar');avatar.src='/images/logo.png';avatar.alt='';row.append(avatar);}
   const content=node('div','support-message-content');
   if(!own)content.append(node('p','support-sender',m.senderType==='TRO_LY'?'Trợ lý tự động':m.senderType==='NHAN_VIEN'?'Nhân viên cửa hàng':m.senderType==='KHACH'?'Khách hàng':'Hệ thống'));
   const body=node('div','support-bubble',m.content||'');

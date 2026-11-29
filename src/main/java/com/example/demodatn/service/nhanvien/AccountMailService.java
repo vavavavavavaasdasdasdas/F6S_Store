@@ -161,9 +161,9 @@ public class AccountMailService {
             helper.setText(text, html);
 
             try {
-                ClassPathResource logoResource = new ClassPathResource("static/images/logo.jpg");
+                ClassPathResource logoResource = new ClassPathResource("static/images/logo.png");
                 if (logoResource.exists()) {
-                    helper.addInline("f6s-logo", logoResource, "image/jpeg");
+                    helper.addInline("f6s-logo", logoResource, "image/png");
                 }
             } catch (Exception ex) {
                 log.warn("Không thể đính kèm logo email: {}", ex.getMessage());
@@ -174,6 +174,84 @@ public class AccountMailService {
             return true;
         } catch (Exception ex) {
             log.error("Không thể gửi email thông tin tài khoản tới {}: {}", email, ex.getMessage());
+            return false;
+        }
+    }
+
+    public boolean sendPasswordResetMail(String email, String name, String username, String resetLink, long ttlMinutes) {
+        String shop = currentShopName();
+        String subject = "[" + shop + "] Xác nhận yêu cầu đặt lại mật khẩu";
+        Context ctx = baseContext(subject, "Xác nhận đặt lại mật khẩu tài khoản " + username + " tại " + shop + ".");
+        ctx.setVariable("fullName", name != null ? name : "Quý khách");
+        ctx.setVariable("username", username);
+        ctx.setVariable("resetLink", resetLink);
+        ctx.setVariable("ttlMinutes", ttlMinutes);
+        String text = "Xin chào " + (name != null ? name : "Quý khách") + ",\n\n"
+                + "Chúng tôi nhận được yêu cầu đặt lại mật khẩu cho tài khoản \"" + username + "\" tại " + shop + ".\n"
+                + "Bấm vào liên kết sau để xác nhận và đặt mật khẩu mới (hiệu lực " + ttlMinutes + " phút, chỉ dùng 1 lần):\n"
+                + resetLink + "\n\n"
+                + "Nếu bạn không yêu cầu, hãy bỏ qua thư này - mật khẩu của bạn vẫn giữ nguyên.\n\nTrân trọng,\n" + shop;
+        return sendTemplated(email, subject, "email/quen-mat-khau", ctx, text);
+    }
+
+    public boolean sendPasswordChangedMail(String email, String name, String username) {
+        String shop = currentShopName();
+        String subject = "[" + shop + "] Mật khẩu của bạn đã được thay đổi";
+        String changedAt = java.time.LocalDateTime.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh"))
+                .format(java.time.format.DateTimeFormatter.ofPattern("HH:mm 'ngày' dd/MM/yyyy"));
+        String loginUrl = publicUrl.replaceAll("/+$", "") + "/login";
+        String forgotUrl = publicUrl.replaceAll("/+$", "") + "/forgot-password";
+        Context ctx = baseContext(subject, "Mật khẩu tài khoản " + username + " vừa được thay đổi thành công.");
+        ctx.setVariable("fullName", name != null ? name : "Quý khách");
+        ctx.setVariable("username", username);
+        ctx.setVariable("changedAt", changedAt);
+        ctx.setVariable("loginUrl", loginUrl);
+        ctx.setVariable("forgotUrl", forgotUrl);
+        String text = "Xin chào " + (name != null ? name : "Quý khách") + ",\n\n"
+                + "Mật khẩu tài khoản \"" + username + "\" tại " + shop + " đã được thay đổi thành công lúc " + changedAt + ".\n"
+                + "Đăng nhập: " + loginUrl + "\n\n"
+                + "Nếu bạn KHÔNG thực hiện thay đổi này, hãy đặt lại mật khẩu ngay tại " + forgotUrl
+                + " và liên hệ cửa hàng để được hỗ trợ.\n\nTrân trọng,\n" + shop;
+        return sendTemplated(email, subject, "email/doi-mat-khau-thanh-cong", ctx, text);
+    }
+
+    private String currentShopName() {
+        return (shopName != null && !shopName.isBlank()) ? shopName.trim() : "F6 Shop";
+    }
+
+    private Context baseContext(String subject, String preheader) {
+        Context ctx = new Context(Locale.forLanguageTag("vi"));
+        ctx.setVariable("emailSubject", subject);
+        ctx.setVariable("preheader", preheader);
+        ctx.setVariable("shopName", currentShopName());
+        ctx.setVariable("shopAddress", shopAddress);
+        ctx.setVariable("shopHotline", shopHotline);
+        ctx.setVariable("shopSupportEmail", shopSupportEmail);
+        ctx.setVariable("publicUrl", publicUrl);
+        return ctx;
+    }
+
+    private boolean sendTemplated(String email, String subject, String template, Context ctx, String text) {
+        if (TransactionSynchronizationManager.isActualTransactionActive()) {
+            throw new IllegalStateException("Không được gọi SMTP trong giao dịch database.");
+        }
+        String resolvedFrom = getResolvedFrom();
+        if (!isConfigured() || resolvedFrom.isBlank() || email == null || email.isBlank()) return false;
+        try {
+            String html = templateEngine.process(template, ctx);
+            MimeMessage message = sender.getObject().createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, StandardCharsets.UTF_8.name());
+            helper.setFrom(resolvedFrom);
+            helper.setTo(email.trim());
+            helper.setSubject(subject);
+            helper.setText(text, html);
+            ClassPathResource logoResource = new ClassPathResource("static/images/logo.png");
+            if (logoResource.exists()) helper.addInline("f6s-logo", logoResource, "image/png");
+            sender.getObject().send(message);
+            log.info("Đã gửi email '{}' tới {}", subject, email);
+            return true;
+        } catch (Exception ex) {
+            log.error("Không thể gửi email '{}' tới {}: {}", subject, email, ex.getMessage());
             return false;
         }
     }
