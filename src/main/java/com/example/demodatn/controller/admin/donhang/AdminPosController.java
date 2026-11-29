@@ -64,6 +64,20 @@ public class AdminPosController {
         }
     }
 
+    private void syncLoadedHold(HttpSession session, Principal principal) {
+        Long loadedId = (Long) session.getAttribute("posLoadedHold");
+        if (loadedId == null || principal == null) return;
+        try {
+            var req = (PosCheckoutRequest) session.getAttribute("posHeldRequest");
+            if (req == null) {
+                req = new PosCheckoutRequest();
+                req.setPaymentMethod("CASH");
+            }
+            holds.save(principal.getName(), cart(session), req, loadedId, "POS", null);
+        } catch (Exception ignored) {
+        }
+    }
+
     @SuppressWarnings("unchecked")
     private Map<Integer, BigDecimal> prices(HttpSession session) {
         var snapshots = (Map<Long, Map<Integer, BigDecimal>>) session.getAttribute("posHoldPrices");
@@ -276,7 +290,7 @@ public class AdminPosController {
 
     @PostMapping("/admin/pos/scan")
     @ResponseBody
-    public ResponseEntity<?> scanBarcode(@RequestParam String barcode, HttpSession session) {
+    public ResponseEntity<?> scanBarcode(@RequestParam String barcode, HttpSession session, Principal principal) {
         if (barcode == null || barcode.trim().isBlank()) {
             return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Mã quét không được để trống."));
         }
@@ -344,6 +358,7 @@ public class AdminPosController {
             }
             session.removeAttribute("posCheckoutToken");
             pricing.refreshCart(cart);
+            syncLoadedHold(session, principal);
             BigDecimal total = cart.stream().map(CartItemDto::getTotalPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
             BigDecimal originalTotal = cart.stream().map(CartItemDto::getOriginalTotalPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
             BigDecimal promoDiscount = originalTotal.subtract(total);
@@ -367,7 +382,7 @@ public class AdminPosController {
     @PostMapping("/admin/pos/add")
     public Object add(@RequestParam Integer variantId, @RequestParam(defaultValue = "1") Integer quantity,
                       @RequestHeader(value = "X-Requested-With", required = false) String requestedWith,
-                      HttpSession session, RedirectAttributes flash) {
+                      HttpSession session, Principal principal, RedirectAttributes flash) {
         synchronized (session) {
             try {
                 var v = variants.findById(variantId).orElseThrow(() -> new IllegalArgumentException("Sản phẩm không tồn tại."));
@@ -410,6 +425,8 @@ public class AdminPosController {
                     item.setPromotionDiscountLabel(pInfo.getDiscountLabel());
                 }
                 session.removeAttribute("posCheckoutToken");
+                pricing.refreshCart(cart);
+                syncLoadedHold(session, principal);
 
                 if ("XMLHttpRequest".equalsIgnoreCase(requestedWith)) {
                     pricing.refreshCart(cart);
@@ -468,7 +485,7 @@ public class AdminPosController {
     @PostMapping("/admin/pos/quantity")
     public Object quantity(@RequestParam Integer variantId, @RequestParam Integer quantity,
                            @RequestHeader(value = "X-Requested-With", required = false) String requestedWith,
-                           HttpSession session, RedirectAttributes flash) {
+                           HttpSession session, Principal principal, RedirectAttributes flash) {
         synchronized (session) {
             try {
                 var v = variants.findById(variantId).orElseThrow(() -> new IllegalArgumentException("Sản phẩm không tồn tại."));
@@ -480,6 +497,7 @@ public class AdminPosController {
                 item.setQuantity(quantity);
                 session.removeAttribute("posCheckoutToken");
                 pricing.refreshCart(cart(session));
+                syncLoadedHold(session, principal);
                 if ("XMLHttpRequest".equalsIgnoreCase(requestedWith)) {
                     BigDecimal total = cart(session).stream().map(CartItemDto::getTotalPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
                     BigDecimal originalTotal = cart(session).stream().map(CartItemDto::getOriginalTotalPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -511,11 +529,12 @@ public class AdminPosController {
     @PostMapping("/admin/pos/remove")
     public Object remove(@RequestParam Integer variantId,
                          @RequestHeader(value = "X-Requested-With", required = false) String requestedWith,
-                         HttpSession session) {
+                         HttpSession session, Principal principal) {
         synchronized (session) {
             cart(session).removeIf(i -> i.getVariantId().equals(variantId));
             session.removeAttribute("posCheckoutToken");
             pricing.refreshCart(cart(session));
+            syncLoadedHold(session, principal);
             if ("XMLHttpRequest".equalsIgnoreCase(requestedWith)) {
                 BigDecimal total = cart(session).stream().map(CartItemDto::getTotalPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
                 BigDecimal originalTotal = cart(session).stream().map(CartItemDto::getOriginalTotalPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -538,8 +557,15 @@ public class AdminPosController {
     }
 
     @PostMapping("/admin/pos/clear")
-    public String clearCurrentCart(HttpSession session, RedirectAttributes flash) {
+    public String clearCurrentCart(HttpSession session, Principal principal, RedirectAttributes flash) {
         synchronized (session) {
+            Long loadedId = (Long) session.getAttribute("posLoadedHold");
+            if (loadedId != null && principal != null) {
+                try {
+                    holds.delete(principal.getName(), loadedId, "POS");
+                } catch (Exception ignored) {
+                }
+            }
             clearCart(session);
             flash.addFlashAttribute("success", "Đã hủy hóa đơn hiện tại.");
         }
@@ -844,9 +870,22 @@ public class AdminPosController {
     @PostMapping("/admin/pos/holds/{id}/delete")
     public String deleteHold(@PathVariable Long id, HttpSession session, Principal principal, RedirectAttributes flash) {
         synchronized (session) {
-            holds.delete(principal.getName(), id, "POS");
+            try {
+                holds.delete(principal.getName(), id, "POS");
+            } catch (Exception ignored) {
+            }
             if (id.equals(session.getAttribute("posLoadedHold"))) {
                 clearCart(session);
+                var remaining = holds.list(principal.getName(), "POS");
+                if (!remaining.isEmpty()) {
+                    try {
+                        var nextLoaded = holds.open(principal.getName(), remaining.get(0).id(), "POS");
+                        session.setAttribute("posCart", nextLoaded.cart());
+                        session.setAttribute("posLoadedHold", nextLoaded.id());
+                        session.setAttribute("posHeldRequest", nextLoaded.request());
+                    } catch (Exception ignored) {
+                    }
+                }
             }
         }
         flash.addFlashAttribute("success", "Đã xóa hóa đơn chờ.");

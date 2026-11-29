@@ -104,6 +104,19 @@
         });
     });
 
+    // Xóa hóa đơn chờ (nút × trên từng tab hóa đơn)
+    document.querySelectorAll('[data-delete-hold]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const form = btn.closest('form');
+            if (!form || form.dataset.submitting === 'true') return;
+            form.dataset.submitting = 'true';
+            btn.disabled = true;
+            form.submit();
+        });
+    });
+
     // Chuyển về Hóa đơn hiện tại khi click tab Hóa đơn hiện tại
     const tabCurrentOrder = document.querySelector('#tab-current-order');
     if (tabCurrentOrder) {
@@ -161,6 +174,17 @@
     // -------------------------------------------------------------
     // 3. GIỎ HÀNG (CART OPERATIONS)
     // -------------------------------------------------------------
+    function updateActiveTabSummary(totalItems, subtotal) {
+        const activeSummary = document.querySelector('.pos-tab-item.is-active .pos-tab-summary');
+        if (activeSummary) {
+            activeSummary.textContent = `${totalItems || 0} món · ${formatVND(subtotal || 0)}`;
+        }
+    }
+
+    function hasActiveInvoiceTab() {
+        return Boolean(document.querySelector('.pos-tab-item[data-held-id].is-active'));
+    }
+
     function updateCartTable(cartItems) {
         const tbody = document.querySelector('.pos-cart-table tbody');
         if (!tbody) return;
@@ -327,6 +351,7 @@
                     const badge = document.querySelector('#pos-cart-badge');
                     if (badge && res.totalItems != null) badge.textContent = `${res.totalItems} sản phẩm`;
 
+                    updateActiveTabSummary(res.totalItems, res.total);
                     updateModalRow(variantId, res.availableQuantity);
                     recalculateTotals();
                 } catch (e) {
@@ -407,6 +432,7 @@
                     const badge = document.querySelector('#pos-cart-badge');
                     if (badge && res.totalItems != null) badge.textContent = `${res.totalItems} sản phẩm`;
 
+                    updateActiveTabSummary(res.totalItems, res.total);
                     updateModalRow(variantId, res.availableQuantity);
                     recalculateTotals();
                 } catch (e) {
@@ -534,6 +560,7 @@
                     }
 
                     // 5. Tính lại tổng thanh toán
+                    updateActiveTabSummary(res.totalItems, res.total);
                     recalculateTotals();
                 } else {
                     alert(res.message || 'Không thể thêm sản phẩm.');
@@ -565,6 +592,10 @@
 
     if (btnOpenProductsModal && productsModal) {
         btnOpenProductsModal.addEventListener('click', () => {
+            if (!hasActiveInvoiceTab()) {
+                showToast('Vui lòng bấm "+ Thêm hóa đơn" để tạo đơn cần dùng trước.');
+                return;
+            }
             productsModal.showModal();
             loadProductsModal(0);
         });
@@ -711,6 +742,10 @@
 
     if (btnOpenScanner && scannerModal) {
         btnOpenScanner.addEventListener('click', () => {
+            if (!hasActiveInvoiceTab()) {
+                showToast('Vui lòng bấm "+ Thêm hóa đơn" để tạo đơn cần dùng trước.');
+                return;
+            }
             scannerItemsAdded = false;
             scannerModal.showModal();
             setTimeout(() => scannerManualInput?.focus(), 100);

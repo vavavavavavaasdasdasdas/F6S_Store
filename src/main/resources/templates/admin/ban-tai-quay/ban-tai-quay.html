@@ -44,21 +44,13 @@
                     <div>
                         <button type="button" class="btn btn-sm btn-outline-primary fw-medium" id="btn-add-hold-tab"
                                 th:disabled="${heldOrders.size() >= 5}">
-                            + Thêm hóa đơn chờ
+                            + Thêm hóa đơn
                         </button>
                     </div>
                 </div>
 
                 <div class="pos-held-tabs" id="pos-held-bar" th:data-count="${heldOrders.size()}" th:data-loaded="${loadedHoldId}">
-                    <!-- Tab cho giỏ hiện tại nếu chưa lưu thành hóa đơn chờ -->
-                    <div class="pos-tab-item" th:classappend="${loadedHoldId == null ? 'is-active is-current' : ''}" id="tab-current-order" role="button" tabindex="0">
-                        <div class="pos-tab-info">
-                            <span class="fw-bold">Hóa đơn hiện tại</span>
-                            <span class="text-muted small d-block" th:text="${posCart.size() + ' món · ' + @money.format(total) + ' đ'}"></span>
-                        </div>
-                    </div>
-
-                    <!-- Tabs cho từng hóa đơn chờ đã lưu -->
+                    <!-- Tabs cho từng hóa đơn được thêm -->
                     <div th:each="h, iter : ${heldOrders}" class="pos-tab-item"
                          th:classappend="${loadedHoldId == h.id ? 'is-active' : ''}"
                          th:data-held-id="${h.id}">
@@ -67,19 +59,20 @@
                                 <span class="badge bg-dark-subtle text-dark-emphasis rounded-pill" th:text="'#' + ${iter.count}">#1</span>
                                 <span class="fw-bold" th:text="${h.code}">HDC-001</span>
                             </div>
-                            <div class="text-muted small" th:text="${h.itemCount + ' món · ' + @money.format(h.subtotal) + ' đ'}"></div>
+                            <div class="text-muted small pos-tab-summary"
+                                 th:text="${(loadedHoldId == h.id ? (#aggregates.sum(posCart.![quantity]) ?: 0) : h.itemCount) + ' món · ' + @money.format(loadedHoldId == h.id ? total : h.subtotal) + ' đ'}"></div>
                             <div class="small text-danger-emphasis" data-hold-countdown th:data-expires="${h.expiresEpoch}"></div>
                         </div>
-                        <form th:action="@{'/admin/pos/holds/' + ${h.id} + '/delete'}" method="post" class="d-inline" novalidate>
-                            <button type="button" class="pos-tab-close" data-delete-hold
+                        <form th:action="@{'/admin/pos/holds/' + ${h.id} + '/delete'}" method="post" class="d-inline pos-delete-hold-form" novalidate>
+                            <button type="submit" class="pos-tab-close" data-delete-hold
+                                    th:data-hold-id="${h.id}"
                                     th:data-object="${h.code}"
-                                    data-consequence="Hóa đơn chờ này sẽ bị xóa khỏi danh sách. Thao tác không thay đổi tồn kho."
-                                    title="Xóa hóa đơn chờ">&times;</button>
+                                    title="Xóa hóa đơn" aria-label="Xóa hóa đơn">&times;</button>
                         </form>
                     </div>
 
-                    <div th:if="${heldOrders.empty and loadedHoldId != null}" class="pos-empty-tabs small text-muted py-2">
-                        Chưa có hóa đơn chờ nào khác.
+                    <div th:if="${heldOrders.empty}" class="pos-empty-tabs small text-muted py-2 w-100">
+                        Chưa có hóa đơn nào. Bấm "+ Thêm hóa đơn" để tạo đơn cần dùng.
                     </div>
                 </div>
             </div>

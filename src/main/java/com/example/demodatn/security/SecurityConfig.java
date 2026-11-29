@@ -61,6 +61,7 @@ public class SecurityConfig {
                 .loginProcessingUrl("/login")
                 .successHandler((request, response, authentication) -> {
                     if(authentication.getPrincipal() instanceof CustomUserDetails user && user.isMustChangePassword()) {response.sendRedirect("/account/change-required");return;}
+                    request.getSession().setAttribute("customerLoginWelcome", Boolean.TRUE);
                     org.springframework.security.web.savedrequest.SavedRequest savedRequest =
                         new org.springframework.security.web.savedrequest.HttpSessionRequestCache().getRequest(request, response);
                     

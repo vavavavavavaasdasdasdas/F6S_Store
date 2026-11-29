@@ -6,6 +6,46 @@
 </head>
 <body>
 <div th:fragment="content" class="px-0">
+    <!-- Cửa sổ nhỏ chào mừng khách hàng khi đăng nhập -->
+    <div th:if="${welcomeCustomerName != null}" id="customer-welcome-popup" class="welcome-popup-backdrop" role="dialog" aria-modal="true" aria-labelledby="welcome-popup-title">
+        <div class="welcome-popup-card">
+            <button type="button" class="welcome-popup-close" id="btn-close-welcome-popup" aria-label="Đóng">&times;</button>
+            <div class="welcome-popup-icon">
+                <i class="bi bi-stars"></i>
+            </div>
+            <h4 id="welcome-popup-title" class="fw-bold mb-2">
+                Chào mừng <span class="text-primary" th:text="${welcomeCustomerName}">Khách hàng</span> đã quay trở lại!
+            </h4>
+            <p class="text-muted small mb-3">
+                Cảm ơn bạn đã tin tưởng và đồng hành cùng <strong>F6S Store</strong>. Chúc bạn có trải nghiệm mua sắm thật tuyệt vời!
+            </p>
+            <button type="button" class="btn btn-primary rounded-pill px-4 fw-semibold" id="btn-accept-welcome-popup">
+                Tiếp tục mua sắm
+            </button>
+        </div>
+        <script>
+            (() => {
+                const popup = document.getElementById('customer-welcome-popup');
+                if (!popup) return;
+                const closePopup = () => {
+                    popup.classList.add('is-closing');
+                    setTimeout(() => popup.remove(), 220);
+                };
+                document.getElementById('btn-close-welcome-popup')?.addEventListener('click', closePopup);
+                document.getElementById('btn-accept-welcome-popup')?.addEventListener('click', closePopup);
+                popup.addEventListener('click', (e) => {
+                    if (e.target === popup) closePopup();
+                });
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape' && document.body.contains(popup)) closePopup();
+                });
+                setTimeout(() => {
+                    if (document.body.contains(popup)) closePopup();
+                }, 6000);
+            })();
+        </script>
+    </div>
+
     <!-- Hero Banner Section -->
     <section class="store-hero text-white mb-5">
         <div class="container py-5 px-4 px-md-5">
