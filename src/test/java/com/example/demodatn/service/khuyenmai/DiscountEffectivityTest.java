@@ -43,4 +43,17 @@ class DiscountEffectivityTest {
   var disabled=promo("AMOUNT","90000");disabled.setStatus(false);var expired=promo("AMOUNT","80000");expired.setEndDate(LocalDateTime.parse("2026-10-31T23:59:59"));
   assertEquals(0,new BigDecimal("100000").compareTo(price(disabled,expired,promo("AMOUNT","-1000")).getFinalPrice()));
  }
+ @Test void expiredDiscountsKeepExpiredStateAfterAutoDeactivationAndReportExpiredMessage(){
+  var v=new Voucher();v.setCode("EXP1");v.setStatus(false);v.setStartDate(LocalDateTime.parse("2026-11-01T00:00:00"));v.setEndDate(LocalDateTime.parse("2026-11-02T00:00:00"));
+  var eff=at("2026-11-03T00:00:00");
+  assertEquals("EXPIRED",eff.voucherState(v));
+  assertTrue(eff.isVoucherExpired(v));
+  var repo=mock(VoucherRepository.class);when(repo.findByCodeIgnoreCase("EXP1")).thenReturn(java.util.Optional.of(v));
+  var res=new VoucherService(repo,eff).validateAndCalculate("EXP1",null,new BigDecimal("200000"));
+  assertFalse(res.valid);
+  assertTrue(res.message.contains("hết hạn"));
+  var p=promo("PERCENT","15");p.setEndDate(LocalDateTime.parse("2026-11-02T10:00:00"));p.setStatus(false);
+  assertEquals("EXPIRED",eff.promotionState(p));
+  assertTrue(eff.isPromotionExpired(p));
+ }
 }

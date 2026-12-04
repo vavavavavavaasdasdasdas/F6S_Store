@@ -42,9 +42,13 @@ public class AdminPromotionController {
     private final com.example.demodatn.util.Pagination pagination;
 
     @PostMapping("/status/{id}") @ResponseBody
-    public java.util.Map<String,Object> status(@PathVariable Integer id,@RequestParam boolean active){
-        var value=discounts.promotionStatus(id,active);
-        return java.util.Map.of("active",value.getStatus(),"stateLabel",effectivity.label(effectivity.promotionState(value)),"message","Đã cập nhật hoạt động.");
+    public org.springframework.http.ResponseEntity<java.util.Map<String,Object>> status(@PathVariable Integer id,@RequestParam boolean active){
+        try {
+            var value=discounts.promotionStatus(id,active);
+            return org.springframework.http.ResponseEntity.ok(java.util.Map.of("active",Boolean.TRUE.equals(value.getStatus()) && !effectivity.isPromotionExpired(value),"stateLabel",effectivity.label(effectivity.promotionState(value)),"message","Đã cập nhật hoạt động."));
+        } catch (IllegalArgumentException ex) {
+            return org.springframework.http.ResponseEntity.badRequest().body(java.util.Map.of("active",false,"stateLabel","Hết hạn","message",ex.getMessage()));
+        }
     }
     @GetMapping
     public String list(@RequestParam(defaultValue="") String keyword,
@@ -53,6 +57,7 @@ public class AdminPromotionController {
                        @RequestParam(required=false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
                        @RequestParam(defaultValue="0") String page,
                        Model model) {
+        discounts.deactivateExpired();
         String kw = keyword == null ? "" : keyword.trim();
         String st = (state != null && !state.isBlank()) ? state.trim() : null;
 
@@ -95,7 +100,7 @@ public class AdminPromotionController {
         model.addAttribute("promotion", f);
         return "admin/khuyen-mai/bieu-mau";
     }
-    @GetMapping("/edit/{id}") public String edit(@PathVariable Integer id,Model model) { PromotionDto f=new PromotionDto();BeanUtils.copyProperties(discounts.promotion(id),f);model.addAttribute("promotion",f);return "admin/khuyen-mai/bieu-mau"; }
+    @GetMapping("/edit/{id}") public String edit(@PathVariable Integer id,Model model) { discounts.deactivateExpired(); PromotionDto f=new PromotionDto();BeanUtils.copyProperties(discounts.promotion(id),f);model.addAttribute("promotion",f);return "admin/khuyen-mai/bieu-mau"; }
     @PostMapping("/save") public String save(@Valid @ModelAttribute("promotion") PromotionDto f,BindingResult errors,RedirectAttributes flash) {
         if(!errors.hasErrors()) try { Promotion p=discounts.savePromotion(f);flash.addFlashAttribute("message","Đã lưu đợt giảm giá. Chọn sản phẩm áp dụng.");return "redirect:/admin/promotions/"+p.getId()+"/products"; }
         catch(DiscountValidationException ex) { errors.rejectValue(ex.getField(),"invalid",ex.getMessage()); }

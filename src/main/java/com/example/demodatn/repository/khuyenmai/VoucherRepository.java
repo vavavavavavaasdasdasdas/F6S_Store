@@ -14,4 +14,7 @@ public interface VoucherRepository extends JpaRepository<Voucher, Integer>, org.
     @org.springframework.data.jpa.repository.Query("select v from Voucher v where v.id=:id")
     Optional<Voucher> findForUpdate(@org.springframework.data.repository.query.Param("id") Integer id);
     boolean existsByCustomer_Id(Integer id);
+    @org.springframework.data.jpa.repository.Modifying(clearAutomatically = true, flushAutomatically = true)
+    @org.springframework.data.jpa.repository.Query("update Voucher v set v.status = false where v.status = true and v.endDate < :todayStart")
+    int deactivateExpired(@org.springframework.data.repository.query.Param("todayStart") java.time.LocalDateTime todayStart);
 }

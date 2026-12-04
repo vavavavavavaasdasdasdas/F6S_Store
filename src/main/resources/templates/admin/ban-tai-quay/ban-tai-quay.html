@@ -383,9 +383,8 @@
                         <input type="text" class="form-control" id="cashReceived" name="cashReceived"
                                inputmode="numeric" placeholder="Nhập số tiền khách đưa..."
                                th:value="${posCheckoutRequest.cashReceived != null ? @money.format(posCheckoutRequest.cashReceived) : ''}">
-                        <p id="cash-warning" class="small text-danger mt-1 mb-0" hidden>Số tiền khách đưa chưa đủ.</p>
-                        <div class="d-flex justify-content-between align-items-center mt-2 p-2 bg-light rounded border">
-                            <span class="small text-muted">Tiền thừa trả khách:</span>
+                        <div id="cash-diff-box" class="d-none justify-content-between align-items-center mt-2 p-2 bg-light rounded border">
+                            <span class="small fw-semibold text-muted" id="cash-diff-label">Trả lại:</span>
                             <strong class="fs-6 text-success" id="cash-change">0 đ</strong>
                         </div>
                     </div>

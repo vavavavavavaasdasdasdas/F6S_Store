@@ -68,10 +68,11 @@ public class VoucherService {
     }
     private VoucherResult calculate(Voucher voucher, Customer customer, BigDecimal subtotal) {
         if(subtotal==null || subtotal.signum()<0) return failure("Giá trị đơn hàng không hợp lệ.");
-        if(voucher==null || !Boolean.TRUE.equals(voucher.getStatus())) return failure("Phiếu giảm giá không tồn tại hoặc đã bị khóa.");
+        if(voucher==null) return failure("Phiếu giảm giá không tồn tại hoặc đã bị khóa.");
         String state=effectivity.voucherState(voucher);
-        if("UPCOMING".equals(state))return failure("Phiếu giảm giá chưa tới ngày sử dụng.");
         if("EXPIRED".equals(state))return failure("Phiếu giảm giá đã hết hạn.");
+        if(!Boolean.TRUE.equals(voucher.getStatus()) || "INACTIVE".equals(state)) return failure("Phiếu giảm giá không tồn tại hoặc đã bị khóa.");
+        if("UPCOMING".equals(state))return failure("Phiếu giảm giá chưa tới ngày sử dụng.");
         if(!"RUNNING".equals(state))return failure("Thời hạn phiếu giảm giá không hợp lệ.");
         if(voucher.getMinOrderValue()!=null && subtotal.compareTo(voucher.getMinOrderValue())<0) return failure("Đơn hàng chưa đạt giá trị tối thiểu "+voucher.getMinOrderValue().toPlainString()+" đ.");
         BigDecimal value=voucher.getDiscountValue(),discount;

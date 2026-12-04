@@ -171,10 +171,10 @@
 <nav th:replace="~{fragments/phan-trang :: phan-trang(${dashboard.topRevenuePage}, 'revenuePage')}"></nav>
 </article>
 
-<!-- Khối (6): Top khách hàng theo chi tiêu (khách vãng lai không xếp hạng) -->
+<!-- Khối (6): Khách hàng tiềm năng (khách vãng lai không xếp hạng) -->
 <article class="admin-panel dashboard-block mb-4" id="block-top-customers" data-dashboard-block="top-customers">
-<div class="panel-heading"><div><h2>Top khách hàng theo chi tiêu</h2><p>Khách hàng có tài khoản chi tiêu cao nhất trong kỳ (khách vãng lai không xếp hạng)</p></div><a class="panel-link" th:href="@{/admin/customers}">Xem tất cả khách hàng →</a></div>
-<div class="table-wrap" role="region" aria-label="Bảng top khách hàng theo chi tiêu, cuộn ngang để xem đủ cột" tabindex="0">
+<div class="panel-heading"><div><h2>Khách hàng tiềm năng</h2><p>Khách hàng có tài khoản chi tiêu cao nhất trong kỳ (khách vãng lai không xếp hạng)</p></div><a class="panel-link" th:href="@{/admin/customers}">Xem tất cả khách hàng →</a></div>
+<div class="table-wrap" role="region" aria-label="Bảng khách hàng tiềm năng, cuộn ngang để xem đủ cột" tabindex="0">
 <table data-table-key="admin-bang-dieu-khien-top-customers" class="admin-table data-table" id="topCustomers">
 <thead><tr><th scope="col" class="row-number">STT</th><th scope="col">Mã KH</th><th scope="col">Họ tên</th><th scope="col">Số đơn</th><th scope="col" class="money">Tổng chi tiêu</th><th scope="col">Hành động</th></tr></thead>
 <tbody>

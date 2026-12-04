@@ -38,9 +38,13 @@ public class AdminVoucherController {
     }
 
     @PostMapping("/status/{id}") @ResponseBody
-    public java.util.Map<String,Object> status(@PathVariable Integer id,@RequestParam boolean active){
-        var value=discounts.voucherStatus(id,active);
-        return java.util.Map.of("active",value.getStatus(),"stateLabel",effectivity.label(effectivity.voucherState(value)),"message","Đã cập nhật hoạt động.");
+    public org.springframework.http.ResponseEntity<java.util.Map<String,Object>> status(@PathVariable Integer id,@RequestParam boolean active){
+        try {
+            var value=discounts.voucherStatus(id,active);
+            return org.springframework.http.ResponseEntity.ok(java.util.Map.of("active",Boolean.TRUE.equals(value.getStatus()) && !effectivity.isVoucherExpired(value),"stateLabel",effectivity.label(effectivity.voucherState(value)),"message","Đã cập nhật hoạt động."));
+        } catch (IllegalArgumentException ex) {
+            return org.springframework.http.ResponseEntity.badRequest().body(java.util.Map.of("active",false,"stateLabel","Hết hạn","message",ex.getMessage()));
+        }
     }
     @GetMapping
     public String list(@RequestParam(defaultValue="") String keyword,
@@ -50,6 +54,7 @@ public class AdminVoucherController {
                        @RequestParam(required=false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
                        @RequestParam(defaultValue="0") String page,
                        Model model) {
+        discounts.deactivateExpired();
         String kw = keyword == null ? "" : keyword.trim();
         String type = (discountType != null && !discountType.isBlank()) ? discountType.trim() : null;
         String st = (state != null && !state.isBlank()) ? state.trim() : null;
@@ -105,6 +110,7 @@ public class AdminVoucherController {
         return form(model);
     }
     @GetMapping("/edit/{id}") public String edit(@PathVariable Integer id,Model model) {
+        discounts.deactivateExpired();
         Voucher v=discounts.voucher(id);VoucherDto f=new VoucherDto();BeanUtils.copyProperties(v,f);
         if(v.getCustomer()!=null) f.setCustomerId(v.getCustomer().getId());model.addAttribute("voucher",f);model.addAttribute("usedCount",v.getUsedCount());return form(model);
     }

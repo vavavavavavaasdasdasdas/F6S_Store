@@ -15,7 +15,7 @@
   input.addEventListener('change',async()=>{
    const desired=input.checked,data=new FormData(form);data.set('active',String(desired));
    input.disabled=true;form.setAttribute('aria-busy','true');message.textContent='';
-   try{const response=await fetch(form.action,{method:'POST',body:data,headers:{'X-Requested-With':'XMLHttpRequest'}});if(!response.ok)throw Error('Chưa cập nhật được. Kiểm tra kết nối và phiên đăng nhập rồi thử lại.');const result=await response.json();input.checked=result.active;form.querySelector('[data-effectivity-label]').textContent=result.stateLabel;}
+   try{const response=await fetch(form.action,{method:'POST',body:data,headers:{'X-Requested-With':'XMLHttpRequest'}});const result=await response.json().catch(()=>null);if(!response.ok)throw Error(result?.message||'Chưa cập nhật được. Kiểm tra kết nối và phiên đăng nhập rồi thử lại.');input.checked=result.active;form.querySelector('[data-effectivity-label]').textContent=result.stateLabel;}
    catch(error){input.checked=!desired;message.textContent=error.message;}
    finally{input.disabled=false;form.removeAttribute('aria-busy');}
   });

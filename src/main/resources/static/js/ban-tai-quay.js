@@ -932,6 +932,8 @@
 
     const cashInput = document.querySelector('#cashReceived');
     const cashWarning = document.querySelector('#cash-warning');
+    const cashDiffBox = document.querySelector('#cash-diff-box');
+    const cashDiffLabel = document.querySelector('#cash-diff-label');
     const cashChange = document.querySelector('#cash-change');
 
     const combinedCashInput = document.querySelector('#combinedCash');
@@ -1053,20 +1055,52 @@
     function updateCashCalculations() {
         if (!cashInput) return;
         const finalAmount = getFinalTotal();
-        const given = parseVND(cashInput.value);
+        const raw = cashInput.value.trim();
 
-        if (cashInput.value) {
-            cashInput.value = formatVND(given).replace(' đ', '');
+        if (!raw) {
+            if (cashDiffBox) {
+                cashDiffBox.classList.remove('d-flex', 'bg-danger-subtle', 'border-danger-subtle');
+                cashDiffBox.classList.add('d-none', 'bg-light');
+            }
+            if (cashWarning) cashWarning.hidden = true;
+            if (btnCheckout) btnCheckout.disabled = (finalAmount > 0 || getSubtotal() <= 0);
+            return;
         }
 
-        const change = given - finalAmount;
-        if (cashChange) cashChange.textContent = formatVND(Math.max(0, change));
+        const given = parseVND(raw);
+        cashInput.value = formatVND(given).replace(' đ', '');
 
-        if (finalAmount > 0 && given < finalAmount) {
-            if (cashWarning) cashWarning.hidden = false;
+        if (cashWarning) cashWarning.hidden = true;
+
+        if (given < finalAmount) {
+            const missing = finalAmount - given;
+            if (cashDiffBox) {
+                cashDiffBox.classList.remove('d-none', 'bg-light');
+                cashDiffBox.classList.add('d-flex', 'bg-danger-subtle', 'border-danger-subtle');
+            }
+            if (cashDiffLabel) {
+                cashDiffLabel.textContent = 'Thiếu:';
+                cashDiffLabel.className = 'small fw-semibold text-danger';
+            }
+            if (cashChange) {
+                cashChange.textContent = formatVND(missing);
+                cashChange.className = 'fs-6 text-danger';
+            }
             if (btnCheckout) btnCheckout.disabled = true;
         } else {
-            if (cashWarning) cashWarning.hidden = true;
+            const change = given - finalAmount;
+            if (cashDiffBox) {
+                cashDiffBox.classList.remove('d-none', 'bg-danger-subtle', 'border-danger-subtle');
+                cashDiffBox.classList.add('d-flex', 'bg-light');
+            }
+            if (cashDiffLabel) {
+                cashDiffLabel.textContent = 'Trả lại:';
+                cashDiffLabel.className = 'small fw-semibold text-muted';
+            }
+            if (cashChange) {
+                cashChange.textContent = formatVND(change);
+                cashChange.className = 'fs-6 text-success';
+            }
             if (btnCheckout) btnCheckout.disabled = (finalAmount <= 0 && getSubtotal() <= 0);
         }
     }
@@ -1154,7 +1188,7 @@
 
         const transferAmountField = document.querySelector('#transferAmount');
         if (transferAmountField) transferAmountField.value = Math.max(0, transferVal);
-        if (cashInput) cashInput.value = Math.max(0, cashVal);
+        if (cashInput) cashInput.value = cashVal > 0 ? Math.max(0, cashVal) : '';
 
         if (cashVal <= 0 || transferVal <= 0 || (cashVal + transferVal !== finalAmount)) {
             if (combinedWarning) combinedWarning.hidden = false;

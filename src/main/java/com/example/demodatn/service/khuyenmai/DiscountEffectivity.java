@@ -11,16 +11,18 @@ public class DiscountEffectivity {
     private final Clock clock;
     public LocalDateTime now(){return LocalDateTime.now(clock.withZone(ZoneId.of("Asia/Ho_Chi_Minh")));}
     private String state(Boolean enabled,LocalDateTime start,LocalDateTime end,boolean endOfDay){
-        if(!Boolean.TRUE.equals(enabled))return "INACTIVE";
-        if(start==null||end==null)return "INVALID";
+        if(start==null||end==null)return !Boolean.TRUE.equals(enabled)?"INACTIVE":"INVALID";
         LocalDateTime expiry=endOfDay?end.toLocalDate().plusDays(1).atStartOfDay():end;
-        if(!expiry.isAfter(start))return "INVALID";
+        if(!expiry.isAfter(start))return !Boolean.TRUE.equals(enabled)?"INACTIVE":"INVALID";
         var current=now();
-        if(current.isBefore(start))return "UPCOMING";
-        return current.isBefore(expiry)?"RUNNING":"EXPIRED";
+        if(!current.isBefore(expiry))return "EXPIRED";
+        if(!Boolean.TRUE.equals(enabled))return "INACTIVE";
+        return current.isBefore(start)?"UPCOMING":"RUNNING";
     }
     public String voucherState(Voucher voucher){return state(voucher.getStatus(),voucher.getStartDate(),voucher.getEndDate(),true);}
     public String promotionState(Promotion promotion){return state(promotion.getStatus(),promotion.getStartDate(),promotion.getEndDate(),false);}
+    public boolean isVoucherExpired(Voucher voucher){return voucher!=null&&"EXPIRED".equals(voucherState(voucher));}
+    public boolean isPromotionExpired(Promotion promotion){return promotion!=null&&"EXPIRED".equals(promotionState(promotion));}
     public boolean active(Promotion promotion){return promotion!=null&&"RUNNING".equals(promotionState(promotion));}
     public String label(String state){return switch(state){case "RUNNING"->"Đang chạy";case "UPCOMING"->"Sắp diễn ra";case "EXPIRED"->"Hết hạn";case "INACTIVE"->"Tạm dừng";default->"Thời hạn không hợp lệ";};}
     public Predicate predicate(Root<?> root,CriteriaBuilder cb,String state,boolean endOfDay){
@@ -29,7 +31,7 @@ public class DiscountEffectivity {
             case "RUNNING"->cb.and(cb.isTrue(root.get("status")),cb.lessThanOrEqualTo(root.get("startDate"),current),endOfDay?cb.greaterThanOrEqualTo(root.get("endDate"),expiryThreshold):cb.greaterThan(root.get("endDate"),expiryThreshold));
             case "UPCOMING"->cb.and(cb.isTrue(root.get("status")),cb.greaterThan(root.get("startDate"),current));
             case "EXPIRED"->endOfDay?cb.lessThan(root.get("endDate"),expiryThreshold):cb.lessThanOrEqualTo(root.get("endDate"),expiryThreshold);
-            case "INACTIVE"->cb.or(cb.isNull(root.get("status")),cb.isFalse(root.get("status")));
+            case "INACTIVE"->cb.and(cb.or(cb.isNull(root.get("status")),cb.isFalse(root.get("status"))),endOfDay?cb.greaterThanOrEqualTo(root.get("endDate"),expiryThreshold):cb.greaterThan(root.get("endDate"),expiryThreshold));
             default->cb.conjunction();
         };
     }

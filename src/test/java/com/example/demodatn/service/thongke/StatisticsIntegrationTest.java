@@ -89,7 +89,7 @@ class StatisticsIntegrationTest {
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Doanh thu theo kênh")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Top sản phẩm theo số lượng")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Top sản phẩm theo doanh thu")))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("Top khách hàng theo chi tiêu")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Khách hàng tiềm năng")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Đánh giá sản phẩm")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Sản phẩm yêu thích")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Sản phẩm sắp hết hàng")));

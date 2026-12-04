@@ -36,7 +36,16 @@ public class DiscountAdminService {
     private final ProductRepository products;
     private final ProductVariantRepository variants;
     private final OrderRepository orders;
+    private final DiscountEffectivity effectivity;
     private final JdbcTemplate jdbc;
+
+    @Transactional
+    public int deactivateExpired() {
+        LocalDateTime now = effectivity.now();
+        int vCount = vouchers.deactivateExpired(now.toLocalDate().atStartOfDay());
+        int pCount = promotions.deactivateExpired(now);
+        return vCount + pCount;
+    }
 
     @Transactional(readOnly = true)
     public synchronized String nextVoucherCode() {
@@ -95,6 +104,9 @@ public class DiscountAdminService {
         v.setMinOrderValue(f.getMinOrderValue()==null ? BigDecimal.ZERO : f.getMinOrderValue());
         v.setMaxDiscount("PERCENT".equals(f.getDiscountType()) ? f.getMaxDiscount() : null);
         v.setStartDate(f.getStartDate());v.setEndDate(f.getEndDate().toLocalDate().atStartOfDay());v.setIsPublic(true);v.setCustomer(null);v.setStatus(f.getStatus());
+        if (effectivity.isVoucherExpired(v)) {
+            v.setStatus(false);
+        }
         // usedCount is deliberately not bindable from the Admin form.
         return vouchers.saveAndFlush(v);
     }
@@ -126,6 +138,9 @@ public class DiscountAdminService {
         }
         Promotion p=f.getId()==null ? new Promotion() : promotions.findForUpdate(f.getId()).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));
         p.setName(f.getName().trim());p.setDiscountType(f.getDiscountType());p.setDiscountValue(f.getDiscountValue());p.setStartDate(f.getStartDate());p.setEndDate(f.getEndDate());p.setStatus(f.getStatus());
+        if (effectivity.isPromotionExpired(p)) {
+            p.setStatus(false);
+        }
         return promotions.saveAndFlush(p);
     }
     @Transactional
@@ -174,9 +189,27 @@ public class DiscountAdminService {
         for(var product:selected){var row=new PromotionDetail();row.setPromotion(promotion);row.setProduct(product);details.save(row);}
     }
     @Transactional
-    public Voucher voucherStatus(Integer id,boolean active){var v=vouchers.findForUpdate(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));v.setStatus(active);return v;}
+    public Voucher voucherStatus(Integer id,boolean active){
+        var v=vouchers.findForUpdate(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));
+        if(effectivity.isVoucherExpired(v)){
+            v.setStatus(false);
+            if(active)throw new IllegalArgumentException("Phiếu giảm giá đã hết hạn. Vui lòng cập nhật ngày kết thúc trước khi kích hoạt.");
+            return v;
+        }
+        v.setStatus(active);
+        return v;
+    }
     @Transactional
-    public Promotion promotionStatus(Integer id,boolean active){var p=promotions.findForUpdate(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));p.setStatus(active);return p;}
+    public Promotion promotionStatus(Integer id,boolean active){
+        var p=promotions.findForUpdate(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));
+        if(effectivity.isPromotionExpired(p)){
+            p.setStatus(false);
+            if(active)throw new IllegalArgumentException("Đợt giảm giá đã hết hạn. Vui lòng cập nhật thời gian kết thúc trước khi kích hoạt.");
+            return p;
+        }
+        p.setStatus(active);
+        return p;
+    }
     @Transactional
     public void deletePromotion(Integer id) {
         Promotion p=promotions.findForUpdate(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));
