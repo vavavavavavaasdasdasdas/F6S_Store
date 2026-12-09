@@ -2,7 +2,7 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
 
-<div th:fragment="card(p)" class="card h-100 shadow-sm border-0 product-card position-relative">
+<div th:fragment="card(p)" class="card h-100 shadow-sm border-0 product-card position-relative" th:data-product-card-id="${p.id}">
     <span class="product-sale-badge position-absolute top-0 start-0 m-2 badge bg-danger rounded-pill px-2 py-1 shadow-sm"
           th:if="${p.hasPromotion}">
         <i class="bi bi-tag-fill me-1"></i><span th:text="|-${p.discountPercentage}%|">GIẢM</span>
@@ -36,7 +36,7 @@
                   th:text="${@money.format(p.minOriginalPrice)} + ' ₫'">0 ₫</span>
         </div>
 
-        <div class="small mb-3">
+        <div class="small mb-3" data-product-stock-badge>
             <span th:if="${p.totalStock > 10}" class="text-success fw-medium"><i class="bi bi-check-circle-fill me-1"></i> Còn hàng</span>
             <span th:if="${p.totalStock > 0 and p.totalStock <= 10}" class="text-warning fw-medium"><i class="bi bi-exclamation-circle-fill me-1"></i> Sắp hết</span>
             <span th:if="${p.totalStock <= 0}" class="text-danger fw-medium"><i class="bi bi-x-circle-fill me-1"></i> Hết hàng</span>
@@ -44,7 +44,7 @@
 
         <div class="mt-auto dropdown">
             <button class="btn btn-outline-primary btn-sm w-100 rounded-pill fw-bold" type="button" data-bs-toggle="dropdown"
-                    data-bs-auto-close="outside" aria-expanded="false" th:disabled="${p.totalStock <= 0}" data-no-prefix>
+                    data-bs-auto-close="outside" aria-expanded="false" th:disabled="${p.totalStock <= 0}" data-no-prefix data-quick-add-trigger>
                 <i class="bi bi-bag me-1"></i> Thêm nhanh
             </button>
             <div class="quick-add-menu dropdown-menu p-3 shadow-lg border-0 rounded-4">
@@ -53,7 +53,7 @@
                     <div class="d-flex flex-wrap gap-2 mb-3" data-material-picker>
                         <th:block th:each="v : ${p.variants}">
                             <input type="radio" class="btn-check" name="variantId"
-                                   th:id="|qa-${p.id}-${v.id}|" th:value="${v.id}" th:data-size-id="${v.sizeId}" th:data-size-name="${v.sizeValue}" th:data-material-id="${v.materialId}" th:data-material-name="${v.materialName}" th:data-color-id="${v.colorId}" th:data-color-name="${v.colorName}" th:data-color-hex="${v.colorHexCode}" th:data-sole-id="${v.soleId}" th:data-sole-name="${v.soleName}" th:disabled="${v.quantity <= 0}">
+                                   th:id="|qa-${p.id}-${v.id}|" th:value="${v.id}" th:data-variant-stock="${v.quantity}" th:data-size-id="${v.sizeId}" th:data-size-name="${v.sizeValue}" th:data-material-id="${v.materialId}" th:data-material-name="${v.materialName}" th:data-color-id="${v.colorId}" th:data-color-name="${v.colorName}" th:data-color-hex="${v.colorHexCode}" th:data-sole-id="${v.soleId}" th:data-sole-name="${v.soleName}" th:disabled="${v.quantity <= 0}">
                             <label class="btn btn-outline-dark btn-sm rounded-pill px-2 py-1" th:for="|qa-${p.id}-${v.id}|"
                                    th:classappend="${v.quantity <= 0} ? 'opacity-50'" th:text="${v.sizeValue}+' · '+${v.materialName}">39</label>
                         </th:block>

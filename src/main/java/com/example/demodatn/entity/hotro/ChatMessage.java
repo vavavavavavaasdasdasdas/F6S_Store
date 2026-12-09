@@ -44,4 +44,5 @@ public class ChatMessage {
     @Column(name="da_xem_luc") private LocalDateTime seenAt;
     @Column(name="client_id",length=64) private String clientId;
     @Column(name="ip_address",length=45) private String ipAddress;
+    @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "faq_id") private ChatbotFaq faq;
 }

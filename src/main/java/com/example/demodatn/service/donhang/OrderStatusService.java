@@ -130,12 +130,18 @@ public class OrderStatusService {
         eventPublisher.publishEvent(new OrderStatusChangedEvent(order.getId(), status, reason, carrier, trackingCode));
     }
 
+    public boolean canCustomerCancel(Order order) {
+        return order != null && "ONLINE".equals(order.getOrderType()) && "PENDING".equals(order.getStatus());
+    }
+
     @Transactional
     public void cancelByCustomer(Integer id,String username) {
         Order order=locked(id);
         if(!"ONLINE".equals(order.getOrderType()) || order.getCustomer()==null || order.getCustomer().getUser()==null
                 || !order.getCustomer().getUser().getUsername().equals(username))
             throw new org.springframework.security.access.AccessDeniedException("Không có quyền hủy đơn hàng này.");
+        if(!"PENDING".equals(order.getStatus()))
+            throw new IllegalArgumentException("Đơn hàng chỉ có thể hủy khi đang ở bước Đã đặt.");
         change(order,"CANCELLED","Khách hàng yêu cầu hủy đơn.",null,null);
     }
 

@@ -1,5 +1,6 @@
 package com.example.demodatn.entity.hotro;
 
+import com.example.demodatn.entity.nhanvien.User;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -25,6 +26,10 @@ public class AdminChatConversation {
 
     @Column(name = "username", nullable = false, length = 100)
     private String username;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    private User user;
 
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();

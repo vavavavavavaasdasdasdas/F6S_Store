@@ -11,6 +11,19 @@ public class AccountStatusFilter extends OncePerRequestFilter {
     private final UserDetailsServiceImpl users;
     public AccountStatusFilter(UserDetailsServiceImpl users) { this.users=users; }
     @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        String path = request.getRequestURI().substring(request.getContextPath().length());
+        return path.startsWith("/api/stock/")
+                || path.startsWith("/ws/")
+                || path.startsWith("/css/")
+                || path.startsWith("/js/")
+                || path.startsWith("/anh/")
+                || path.startsWith("/images/")
+                || path.startsWith("/uploads/")
+                || path.equals("/favicon.ico");
+    }
+
+    @Override
     protected void doFilterInternal(HttpServletRequest request,HttpServletResponse response,FilterChain chain)
             throws ServletException,IOException {
         var auth=SecurityContextHolder.getContext().getAuthentication();

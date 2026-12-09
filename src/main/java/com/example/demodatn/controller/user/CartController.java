@@ -29,6 +29,7 @@ public class CartController {
     private final PricingService pricingService;
 
     private final com.example.demodatn.service.donhang.ShippingFeeService shipping;
+    private final com.example.demodatn.service.donhang.PosStockReservationService stockReservations;
 
     @GetMapping
     public String viewCart(HttpSession session, Model model) {
@@ -56,7 +57,7 @@ public class CartController {
                 hasWarning = true;
             } else {
                 item.setImageUrl(variant.getProduct().getImageUrl());
-                int stock = variant.getQuantity() != null ? variant.getQuantity() : 0;
+                int stock = stockReservations.availableOnline(variant);
                 item.setMaxQuantity(stock);
 
                 PriceInfo priceInfo = pricingService.calculatePrice(variant);
@@ -90,9 +91,10 @@ public class CartController {
         var destination=(com.example.demodatn.dto.donhang.DeliveryAddressForm)session.getAttribute("shippingDestination");
         if(destination==null)destination=new com.example.demodatn.dto.donhang.DeliveryAddressForm();
         com.example.demodatn.service.donhang.ShippingFeeService.Quote quote;
-        try{quote=shipping.quote(destination,com.example.demodatn.service.donhang.ShippingFeeService.quantity(sessionCart),false,"cart");}
-        catch(IllegalArgumentException ex){quote=shipping.quote(new com.example.demodatn.dto.donhang.DeliveryAddressForm(),com.example.demodatn.service.donhang.ShippingFeeService.quantity(sessionCart),false,"cart");}
-        BigDecimal fee=sessionCart.isEmpty()?BigDecimal.ZERO:quote.shippingFee();BigDecimal total=subTotal.add(fee);
+        try{quote=shipping.quote(destination,com.example.demodatn.service.donhang.ShippingFeeService.quantity(sessionCart),subTotal,false,"cart");}
+        catch(IllegalArgumentException ex){quote=shipping.quote(new com.example.demodatn.dto.donhang.DeliveryAddressForm(),com.example.demodatn.service.donhang.ShippingFeeService.quantity(sessionCart),subTotal,false,"cart");}
+        BigDecimal fee = BigDecimal.ZERO;
+        BigDecimal total = subTotal;
 
         model.addAttribute("cartItems", viewCart);
         model.addAttribute("subTotal", subTotal);
@@ -130,19 +132,12 @@ public class CartController {
         if (!ProductSalePolicy.isSelling(variant)) {
             return ResponseEntity.badRequest().body(Map.of("error", ProductSalePolicy.STOPPED));
         }
-        int stock = variant.getQuantity() != null ? variant.getQuantity() : 0;
+        int stock = stockReservations.availableOnline(variant);
         if (quantity > stock) {
             return ResponseEntity.badRequest().body(Map.of("error", "Chỉ còn " + stock + " sản phẩm kích cỡ " + variant.getSize().getSizeValue()));
         }
 
         List<CartItemDto> cart = getCart(session);
-        int newTotal = cart.stream()
-                .mapToInt(item -> item.getVariantId().equals(variantId) ? quantity : item.getQuantity())
-                .sum();
-        if (newTotal > 5) {
-            return ResponseEntity.badRequest().body(Map.of("error", "Đơn hàng online giới hạn tối đa 5 sản phẩm."));
-        }
-
         for (CartItemDto item : cart) {
             if (item.getVariantId().equals(variantId)) {
                 item.setQuantity(quantity);
@@ -195,7 +190,7 @@ public class CartController {
         if (!ProductSalePolicy.isSelling(variant)) {
             return "Sản phẩm không tồn tại hoặc đã ngừng bán";
         }
-        int stock = variant.getQuantity() == null ? 0 : variant.getQuantity();
+        int stock = stockReservations.availableOnline(variant);
         if (stock <= 0) {
             return "Sản phẩm đã hết hàng";
         }
@@ -207,11 +202,6 @@ public class CartController {
         int inCart = existing == null ? 0 : existing.getQuantity();
         if (inCart + quantity > stock) {
             return "Vượt quá tồn kho (còn " + stock + ", trong giỏ đã có " + inCart + ")";
-        }
-
-        int currentTotal = cart.stream().mapToInt(CartItemDto::getQuantity).sum();
-        if (currentTotal + quantity > 5) {
-            return "Đơn hàng online giới hạn tối đa 5 sản phẩm (trong giỏ hiện có " + currentTotal + " sản phẩm).";
         }
 
         BigDecimal finalPrice = pricingService.calculatePrice(variant).getFinalPrice();

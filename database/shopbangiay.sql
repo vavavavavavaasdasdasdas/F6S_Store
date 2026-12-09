@@ -1,4 +1,4 @@
-﻿-- ============================================================================
+-- ============================================================================
 -- DATABASE SCRIPT: shopbangiay
 -- Du an: He thong ban giay Sneaker F6S Store
 -- Script tao moi toan bo database, schema va du lieu khoi tao chuan.
@@ -18,6 +18,39 @@ USE shopbangiay;
 GO
 SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;
+GO
+-- ============================================================
+-- SEQUENCES
+-- ============================================================
+IF NOT EXISTS (SELECT 1 FROM sys.sequences WHERE name = 'product_code_seq')
+    CREATE SEQUENCE [product_code_seq] START WITH 447 INCREMENT BY 1;
+GO
+IF NOT EXISTS (SELECT 1 FROM sys.sequences WHERE name = 'danh_gia_ma_seq')
+    CREATE SEQUENCE [danh_gia_ma_seq] START WITH 157 INCREMENT BY 1;
+GO
+IF NOT EXISTS (SELECT 1 FROM sys.sequences WHERE name = 'categories_ma_seq')
+    CREATE SEQUENCE [categories_ma_seq] START WITH 1017 INCREMENT BY 1;
+GO
+IF NOT EXISTS (SELECT 1 FROM sys.sequences WHERE name = 'sizes_ma_seq')
+    CREATE SEQUENCE [sizes_ma_seq] START WITH 995 INCREMENT BY 1;
+GO
+IF NOT EXISTS (SELECT 1 FROM sys.sequences WHERE name = 'chat_lieu_ma_seq')
+    CREATE SEQUENCE [chat_lieu_ma_seq] START WITH 344 INCREMENT BY 1;
+GO
+IF NOT EXISTS (SELECT 1 FROM sys.sequences WHERE name = 'mau_sac_ma_seq')
+    CREATE SEQUENCE [mau_sac_ma_seq] START WITH 129 INCREMENT BY 1;
+GO
+IF NOT EXISTS (SELECT 1 FROM sys.sequences WHERE name = 'de_giay_ma_seq')
+    CREATE SEQUENCE [de_giay_ma_seq] START WITH 127 INCREMENT BY 1;
+GO
+IF NOT EXISTS (SELECT 1 FROM sys.sequences WHERE name = 'product_variants_ma_seq')
+    CREATE SEQUENCE [product_variants_ma_seq] START WITH 2086 INCREMENT BY 1;
+GO
+IF NOT EXISTS (SELECT 1 FROM sys.sequences WHERE name = 'promotions_ma_seq')
+    CREATE SEQUENCE [promotions_ma_seq] START WITH 7 INCREMENT BY 1;
+GO
+IF NOT EXISTS (SELECT 1 FROM sys.sequences WHERE name = 'seq_chat_ma')
+    CREATE SEQUENCE [seq_chat_ma] START WITH 310 INCREMENT BY 1;
 GO
 -- ------------------------------------------------------------
 -- Table: roles
@@ -275,6 +308,9 @@ CREATE TABLE [cau_hinh_phi_ship] (
     [phi_2] decimal(18,2) NOT NULL,
     [phi_xa] decimal(18,2) NOT NULL,
     [so_luong_mien_phi] int NOT NULL,
+    [tinh_thanh_id] int NULL,
+    [phuong_xa_id] int NULL,
+    [updated_by_user_id] int NULL,
     CONSTRAINT [PK_cau_hinh_phi_ship] PRIMARY KEY CLUSTERED ([id])
 );
 GO
@@ -520,6 +556,7 @@ CREATE TABLE [chatbot_faq] (
     [tra_loi] nvarchar(1500) NOT NULL,
     [hien_thi] bit DEFAULT ((1)) NOT NULL,
     [doi_tuong] nvarchar(20) DEFAULT (N'KHACH') NOT NULL,
+    [created_by_user_id] int NULL,
     CONSTRAINT [PK_chatbot_faq] PRIMARY KEY CLUSTERED ([id])
 );
 GO
@@ -569,6 +606,7 @@ CREATE TABLE [chat_tin_nhan] (
     [da_xem_luc] datetime2 NULL,
     [client_id] nvarchar(64) NULL,
     [ip_address] nvarchar(45) NULL,
+    [faq_id] int NULL,
     CONSTRAINT [PK_chat_tin_nhan] PRIMARY KEY CLUSTERED ([id])
 );
 GO
@@ -623,6 +661,7 @@ CREATE TABLE [admin_chat_hoi_thoai] (
     [id] bigint IDENTITY(1,1) NOT NULL,
     [session_id] nvarchar(100) NOT NULL,
     [username] nvarchar(100) NOT NULL,
+    [user_id] int NULL,
     [created_at] datetime2 DEFAULT (getdate()) NOT NULL,
     [updated_at] datetime2 DEFAULT (getdate()) NOT NULL,
     CONSTRAINT [PK_admin_chat_hoi_thoai] PRIMARY KEY CLUSTERED ([id])
@@ -637,6 +676,7 @@ CREATE TABLE [admin_chat_tin_nhan] (
     [sender] nvarchar(20) NOT NULL,
     [noi_dung] nvarchar(MAX) NOT NULL,
     [created_at] datetime2 DEFAULT (getdate()) NOT NULL,
+    [faq_id] int NULL,
     CONSTRAINT [PK_admin_chat_tin_nhan] PRIMARY KEY CLUSTERED ([id])
 );
 GO
@@ -646,6 +686,8 @@ GO
 CREATE TABLE [admin_chat_audit] (
     [id] bigint IDENTITY(1,1) NOT NULL,
     [username] nvarchar(100) NOT NULL,
+    [user_id] int NULL,
+    [conversation_id] bigint NULL,
     [role] nvarchar(50) NOT NULL,
     [thoi_gian] datetime2 DEFAULT (getdate()) NOT NULL,
     [cau_hoi_tom_tat] nvarchar(500) NOT NULL,
@@ -655,42 +697,17 @@ CREATE TABLE [admin_chat_audit] (
 );
 GO
 -- ============================================================
--- SEQUENCES
--- ============================================================
-IF NOT EXISTS (SELECT 1 FROM sys.sequences WHERE name = 'product_code_seq')
-    CREATE SEQUENCE [product_code_seq] START WITH 446 INCREMENT BY 1;
-GO
-IF NOT EXISTS (SELECT 1 FROM sys.sequences WHERE name = 'danh_gia_ma_seq')
-    CREATE SEQUENCE [danh_gia_ma_seq] START WITH 156 INCREMENT BY 1;
-GO
-IF NOT EXISTS (SELECT 1 FROM sys.sequences WHERE name = 'categories_ma_seq')
-    CREATE SEQUENCE [categories_ma_seq] START WITH 1016 INCREMENT BY 1;
-GO
-IF NOT EXISTS (SELECT 1 FROM sys.sequences WHERE name = 'sizes_ma_seq')
-    CREATE SEQUENCE [sizes_ma_seq] START WITH 994 INCREMENT BY 1;
-GO
-IF NOT EXISTS (SELECT 1 FROM sys.sequences WHERE name = 'chat_lieu_ma_seq')
-    CREATE SEQUENCE [chat_lieu_ma_seq] START WITH 343 INCREMENT BY 1;
-GO
-IF NOT EXISTS (SELECT 1 FROM sys.sequences WHERE name = 'mau_sac_ma_seq')
-    CREATE SEQUENCE [mau_sac_ma_seq] START WITH 128 INCREMENT BY 1;
-GO
-IF NOT EXISTS (SELECT 1 FROM sys.sequences WHERE name = 'de_giay_ma_seq')
-    CREATE SEQUENCE [de_giay_ma_seq] START WITH 126 INCREMENT BY 1;
-GO
-IF NOT EXISTS (SELECT 1 FROM sys.sequences WHERE name = 'product_variants_ma_seq')
-    CREATE SEQUENCE [product_variants_ma_seq] START WITH 2081 INCREMENT BY 1;
-GO
-IF NOT EXISTS (SELECT 1 FROM sys.sequences WHERE name = 'promotions_ma_seq')
-    CREATE SEQUENCE [promotions_ma_seq] START WITH 6 INCREMENT BY 1;
-GO
-IF NOT EXISTS (SELECT 1 FROM sys.sequences WHERE name = 'seq_chat_ma')
-    CREATE SEQUENCE [seq_chat_ma] START WITH 309 INCREMENT BY 1;
-GO
--- ============================================================
 -- FOREIGN KEYS
 -- ============================================================
+ALTER TABLE [admin_chat_audit] ADD CONSTRAINT [FK_admin_chat_audit_hoi_thoai] FOREIGN KEY ([conversation_id]) REFERENCES [admin_chat_hoi_thoai] ([id]) ON DELETE SET NULL;
+ALTER TABLE [admin_chat_audit] ADD CONSTRAINT [FK_admin_chat_audit_users] FOREIGN KEY ([user_id]) REFERENCES [users] ([id]);
+ALTER TABLE [admin_chat_hoi_thoai] ADD CONSTRAINT [FK_admin_chat_hoi_thoai_users] FOREIGN KEY ([user_id]) REFERENCES [users] ([id]);
 ALTER TABLE [admin_chat_tin_nhan] ADD CONSTRAINT [FK__admin_cha__conve__58671BC9] FOREIGN KEY ([conversation_id]) REFERENCES [admin_chat_hoi_thoai] ([id]) ON DELETE CASCADE;
+ALTER TABLE [admin_chat_tin_nhan] ADD CONSTRAINT [FK_admin_chat_tin_nhan_chatbot_faq] FOREIGN KEY ([faq_id]) REFERENCES [chatbot_faq] ([id]) ON DELETE SET NULL;
+ALTER TABLE [cau_hinh_phi_ship] ADD CONSTRAINT [FK_cau_hinh_phi_ship_phuong_xa] FOREIGN KEY ([phuong_xa_id]) REFERENCES [phuong_xa] ([id]);
+ALTER TABLE [cau_hinh_phi_ship] ADD CONSTRAINT [FK_cau_hinh_phi_ship_tinh_thanh] FOREIGN KEY ([tinh_thanh_id]) REFERENCES [tinh_thanh] ([id]);
+ALTER TABLE [cau_hinh_phi_ship] ADD CONSTRAINT [FK_cau_hinh_phi_ship_users] FOREIGN KEY ([updated_by_user_id]) REFERENCES [users] ([id]);
+ALTER TABLE [chatbot_faq] ADD CONSTRAINT [FK_chatbot_faq_users] FOREIGN KEY ([created_by_user_id]) REFERENCES [users] ([id]);
 ALTER TABLE [chat_action_audit] ADD CONSTRAINT [FK__chat_acti__hoi_t__025D5595] FOREIGN KEY ([hoi_thoai_id]) REFERENCES [chat_hoi_thoai] ([id]) ON DELETE CASCADE;
 ALTER TABLE [chat_hoi_thoai] ADD CONSTRAINT [FK__chat_hoi___khach__473C8FC7] FOREIGN KEY ([khach_id]) REFERENCES [customers] ([id]);
 ALTER TABLE [chat_hoi_thoai] ADD CONSTRAINT [FK__chat_hoi___legac__7F80E8EA] FOREIGN KEY ([legacy_ticket_id]) REFERENCES [phieu_ho_tro] ([id]);
@@ -699,6 +716,7 @@ ALTER TABLE [chat_hoi_thoai] ADD CONSTRAINT [FK_chat_customer] FOREIGN KEY ([cus
 ALTER TABLE [chat_hoi_thoai] ADD CONSTRAINT [FK_chat_employee] FOREIGN KEY ([nhan_vien_phu_trach_id]) REFERENCES [employees] ([id]);
 ALTER TABLE [chat_mail_log] ADD CONSTRAINT [FK__chat_mail__hoi_t__062DE679] FOREIGN KEY ([hoi_thoai_id]) REFERENCES [chat_hoi_thoai] ([id]) ON DELETE CASCADE;
 ALTER TABLE [chat_tin_nhan] ADD CONSTRAINT [FK__chat_tin___hoi_t__4C0144E4] FOREIGN KEY ([hoi_thoai_id]) REFERENCES [chat_hoi_thoai] ([id]) ON DELETE CASCADE;
+ALTER TABLE [chat_tin_nhan] ADD CONSTRAINT [FK_chat_tin_nhan_chatbot_faq] FOREIGN KEY ([faq_id]) REFERENCES [chatbot_faq] ([id]) ON DELETE SET NULL;
 ALTER TABLE [danh_gia] ADD CONSTRAINT [FK__danh_gia__custom__12C8C788] FOREIGN KEY ([customer_id]) REFERENCES [customers] ([id]);
 ALTER TABLE [danh_gia] ADD CONSTRAINT [FK__danh_gia__order___13BCEBC1] FOREIGN KEY ([order_id]) REFERENCES [orders] ([id]);
 ALTER TABLE [danh_gia] ADD CONSTRAINT [FK__danh_gia__produc__11D4A34F] FOREIGN KEY ([product_id]) REFERENCES [products] ([id]);
@@ -715,6 +733,7 @@ ALTER TABLE [order_status_history] ADD CONSTRAINT [FK__order_sta__order__3B0BC30
 ALTER TABLE [orders] ADD CONSTRAINT [FK__orders__customer__7E37BEF6] FOREIGN KEY ([customer_id]) REFERENCES [customers] ([id]);
 ALTER TABLE [orders] ADD CONSTRAINT [FK__orders__employee__7F2BE32F] FOREIGN KEY ([employee_id]) REFERENCES [employees] ([id]);
 ALTER TABLE [orders] ADD CONSTRAINT [FK__orders__voucher___01142BA1] FOREIGN KEY ([voucher_id]) REFERENCES [vouchers] ([id]);
+ALTER TABLE [orders] ADD CONSTRAINT [FK_orders_cau_hinh_phi_ship] FOREIGN KEY ([shipping_policy_version]) REFERENCES [cau_hinh_phi_ship] ([id]);
 ALTER TABLE [orders] ADD CONSTRAINT [FK_orders_phuong_xa] FOREIGN KEY ([phuong_xa_id]) REFERENCES [phuong_xa] ([id]);
 ALTER TABLE [orders] ADD CONSTRAINT [FK_orders_tinh_thanh] FOREIGN KEY ([tinh_thanh_id]) REFERENCES [tinh_thanh] ([id]);
 ALTER TABLE [phieu_ho_tro] ADD CONSTRAINT [FK__phieu_ho___khach__408F9238] FOREIGN KEY ([khach_id]) REFERENCES [customers] ([id]);
@@ -899,8 +918,8 @@ GO
 SET IDENTITY_INSERT [roles] ON;
 INSERT INTO [roles] ([id], [name]) VALUES
 (1, N'ROLE_ADMIN'),
-(3, N'ROLE_EMPLOYEE'),
-(2, N'ROLE_USER');
+(2, N'ROLE_USER'),
+(3, N'ROLE_EMPLOYEE');
 SET IDENTITY_INSERT [roles] OFF;
 GO
 -- Data: users (3 rows)
@@ -908,13 +927,13 @@ SET IDENTITY_INSERT [users] ON;
 INSERT INTO [users] ([id], [username], [password], [role_id], [status], [full_name], [email], [phone], [created_at], [must_change_password], [credential_mail_failed], [credential_mail_window], [credential_mail_count], [credential_mail_pending_until]) VALUES
 (1, N'admin', N'$2a$10$kfc6zEgqwI/YFX7uH4kx5.ywSRjYxWJGcSEQaMBIBCoz7hjLYha1C', 1, 1, N'Lê Quản Trị', N'vaAdmin@shop.com', N'0912345678', NULL, 0, 0, NULL, 0, NULL),
 (3027, N'reydathu', N'$2a$10$oP9IU9sH6Q.XiMe9.P4eKe7wkmpOjH3eY7tgtnexvm539/2Td74N.', 2, 1, N'manhchimteo', N'reydathu@gmail.com', N'0123999999', '2026-11-10 23:25:11.983', 0, 0, NULL, 0, NULL),
-(3028, N'vietanhnv', N'$2a$10$6QmG3ATOEHSxS13iLSI/vuAXkV0cnCwfw9qwN.a1.DV25i1Yn7zOC', 3, 1, N'viet anh', N'3.10a10.anhnguyenngocviet@gmail.com', N'0969978084', '2026-11-10 23:34:41.756', 0, 0, NULL, 0, NULL);
+(3028, N'vietanhnv', N'$2a$10$YNh8iG6LAwZehpZsxFxTBehTWskQVqvpBqQkxcGQo1FP3O9QDR.J2', 3, 1, N'viet anh', N'3.10a10.anhnguyenngocviet@gmail.com', N'0969978084', '2026-11-10 23:34:41.756', 0, 0, NULL, 0, NULL);
 SET IDENTITY_INSERT [users] OFF;
 GO
 -- Data: customers (1 rows)
 SET IDENTITY_INSERT [customers] ON;
 INSERT INTO [customers] ([id], [customer_code], [full_name], [phone], [email], [address], [created_at], [status], [user_id], [so_cccd], [ngay_sinh], [gioi_tinh], [danh_gia_cua_so], [danh_gia_so_lan]) VALUES
-(1559, N'KH00001', N'manhchimteo', N'0123999999', N'reydathu@gmail.com', N'nha so 2', '2026-11-10 23:25:11.853', 1, 3027, N'012131232132', '2026-10-29 00:00:00.000', N'Nam', '2026-11-10 23:39:36.420', 1);
+(1559, N'KH00001', N'nguyenducmanh', N'0123999999', N'reydathu@gmail.com', N'nha so 2', '2026-11-10 23:25:11.853', 1, 3027, N'012131232132', '2026-10-29 00:00:00.000', N'Nam', '2026-11-10 23:39:36.420', 1);
 SET IDENTITY_INSERT [customers] OFF;
 GO
 -- Data: employees (2 rows)
@@ -995,29 +1014,29 @@ GO
 SET IDENTITY_INSERT [products] ON;
 INSERT INTO [products] ([id], [code], [name], [description], [category_id], [image_url], [status], [de_giay_id]) VALUES
 (2875, N'SP438', N'Giày New Balance 530 GS Steel Grey GR530KA', N'Giày New Balance 530 GS Steel Grey GR530KA
-Xuất xứ : Mỹ', 6, N'/uploads/products/625d2c06-bb4d-41e0-bd38-5f0daa1b450c.webp', 1, NULL),
+Xuất xứ : Mỹ', 6, N'/uploads/products/f8ff9863-f717-4d0a-9ff0-7f20f37f9fa6.webp', 1, NULL),
 (2876, N'SP439', N'Giày New Balance Pro Court Beige Navy PROCTCCF', N'Giày New Balance Pro Court Beige Navy PROCTCCF
 
-Xuất xứ : Mỹ', 6, N'/uploads/products/3762f3d7-a3b4-45f6-855d-684f3e72a1d9.webp', 1, NULL),
+Xuất xứ : Mỹ', 6, N'/uploads/products/99225aad-c707-438b-9d36-143f9e75089a.webp', 1, NULL),
 (2877, N'SP440', N'Giày New Balance 574 ‘Light Cliff Grey Indigo’ ML574LGI', N'Giày New Balance 574 ‘Light Cliff Grey Indigo’ ML574LGI
 
-Xuất xứ : Mỹ', 6, N'/uploads/products/8a65eda4-db05-4460-9b5d-de4b35d1f225.webp', 1, NULL),
+Xuất xứ : Mỹ', 6, N'/uploads/products/7f313990-1f19-4731-b273-12359419e137.webp', 1, NULL),
 (2878, N'SP441', N'Giày Air Jordan 1 Low SE Coconut Milk Black HQ3437-101', N'Giày Air Jordan 1 Low SE Coconut Milk Black HQ3437-101
-Xuất xứ : Mỹ', 1, N'/uploads/products/c087d685-b440-40d1-952b-73d5c1f33218.webp', 1, NULL),
+Xuất xứ : Mỹ', 1, N'/uploads/products/ae4bd398-7462-4a8d-9111-3506157e735d.webp', 1, NULL),
 (2879, N'SP442', N'Giày Nike Air Force 1 ’07 M All White CW2288-111', N'Giày Nike Air Force 1 ’07 M All White CW2288-111
 
-Xuất xứ : Mỹ', 1, N'/uploads/products/6fa5fade-cc5f-4fdc-95b5-43a50980af7a.webp', 1, NULL),
+Xuất xứ : Mỹ', 1, N'/uploads/products/c386b4b2-0a1a-4044-8fd1-0f6dc3081e2b.webp', 1, NULL),
 (2880, N'SP443', N'Giày Adidas Day Jogger ‘Dash Green Linen’ FW4829', N'Giày Adidas Day Jogger ‘Dash Green Linen’ FW4829
-', 2, N'/uploads/products/ddb1609d-d83a-4998-b30d-0ce30a231f9f.webp', 1, NULL),
+', 2, N'/uploads/products/bc11bd83-aaa0-4689-9bbe-79c25bfe4d86.webp', 1, NULL),
 (2881, N'SP444', N'Giày Adidas Falcon Grey Pink CG6214', N'Giày Adidas Falcon Grey Pink CG6214
-', 2, N'/uploads/products/94225c4e-f3be-45ae-afc8-ff1df6dc9d0e.webp', 1, NULL),
+', 2, N'/uploads/products/f04c0e16-ae49-43f0-963d-c849cde4216e.webp', 1, NULL),
 (2882, N'SP445', N'Giày Puma Bari Mule Black White 371318-01', N'Giày Puma Bari Mule Black White 371318-01
-', 5, N'/uploads/products/39b15c31-2d98-4907-af05-10c9c755923d.webp', 1, NULL),
+', 5, N'/uploads/products/0c4b5c7e-79f4-4f60-b90b-b369eb863f01.webp', 1, NULL),
 (2883, N'SP446', N'Giày Puma RS X The Unity Collection 373308-01', N'Giày Puma RS X The Unity Collection 373308-01
-', 5, N'/uploads/products/2e485086-0fc5-43d1-a8a1-07d077fdd82c.webp', 1, NULL);
+', 5, N'/uploads/products/f141ead2-bf4e-4fc5-b548-f94cec2a7907.webp', 1, NULL);
 SET IDENTITY_INSERT [products] OFF;
 GO
--- Data: product_variants (46 rows)
+-- Data: product_variants (50 rows)
 SET IDENTITY_INSERT [product_variants] ON;
 INSERT INTO [product_variants] ([id], [product_id], [size_id], [price], [quantity], [status], [chat_lieu_id], [mau_sac_id], [de_giay_id], [ma]) VALUES
 (2565, 2875, 3, 1990000.00, 20, 1, 343, 9, 3, N'BT1988'),
@@ -1044,53 +1063,57 @@ INSERT INTO [product_variants] ([id], [product_id], [size_id], [price], [quantit
 (2586, 2878, 6, 3190000.00, 12, 1, 343, 9, 5, N'BT2009'),
 (2587, 2878, 7, 3190000.00, 12, 1, 343, 9, 5, N'BT2010'),
 (2588, 2878, 8, 3190000.00, 12, 1, 343, 9, 5, N'BT2011'),
-(2589, 2879, 2, 2490000.00, 25, 1, 343, 2, 3, N'BT2012'),
+(2589, 2879, 2, 2490000.00, 23, 1, 343, 2, 3, N'BT2012'),
 (2590, 2879, 3, 2490000.00, 25, 1, 343, 2, 3, N'BT2013'),
 (2591, 2879, 4, 2490000.00, 25, 1, 343, 2, 3, N'BT2014'),
 (2592, 2879, 5, 2490000.00, 25, 1, 343, 2, 3, N'BT2015'),
 (2593, 2879, 6, 2490000.00, 25, 1, 343, 2, 3, N'BT2016'),
 (2594, 2879, 7, 2490000.00, 25, 1, 343, 2, 3, N'BT2017'),
-(2595, 2880, 4, 1500000.00, 5, 1, 2, 6, 7, N'BT2018'),
-(2596, 2880, 5, 1500000.00, 8, 1, 2, 6, 7, N'BT2019'),
-(2597, 2880, 6, 1500000.00, 7, 1, 2, 6, 7, N'BT2020'),
-(2598, 2880, 7, 1500000.00, 7, 1, 2, 6, 7, N'BT2021'),
+(2595, 2880, 4, 10000.00, 0, 1, 2, 6, 7, N'BT2018'),
+(2596, 2880, 5, 1500000.00, 10, 1, 2, 6, 7, N'BT2019'),
+(2597, 2880, 6, 1500000.00, 8, 1, 2, 6, 7, N'BT2020'),
+(2598, 2880, 7, 1500000.00, 8, 1, 2, 6, 7, N'BT2021'),
 (2599, 2881, 3, 2000000.00, 10, 1, 6, 3, 3, N'BT2022'),
-(2600, 2881, 4, 2000000.00, 10, 1, 6, 3, 3, N'BT2023'),
+(2600, 2881, 4, 2000000.00, 18, 1, 6, 3, 3, N'BT2023'),
 (2601, 2881, 5, 2000000.00, 10, 1, 6, 3, 3, N'BT2024'),
-(2602, 2882, 2, 1400000.00, 12, 1, 4, 1, 4, N'BT2025'),
+(2602, 2882, 2, 1400000.00, 11, 1, 4, 1, 4, N'BT2025'),
 (2603, 2882, 3, 1400000.00, 12, 1, 4, 1, 4, N'BT2026'),
-(2604, 2882, 4, 1400000.00, 10, 1, 4, 1, 4, N'BT2027'),
+(2604, 2882, 4, 1400000.00, 12, 1, 4, 1, 4, N'BT2027'),
 (2605, 2882, 5, 1400000.00, 12, 1, 4, 1, 4, N'BT2028'),
-(2606, 2883, 4, 1700000.00, 10, 1, 2, 2, 2, N'BT2029'),
+(2606, 2883, 4, 1700000.00, 8, 1, 2, 2, 2, N'BT2029'),
 (2607, 2883, 5, 1700000.00, 8, 1, 2, 2, 2, N'BT2030'),
 (2608, 2883, 6, 1700000.00, 10, 1, 2, 2, 2, N'BT2031'),
 (2609, 2883, 7, 1700000.00, 10, 1, 2, 2, 2, N'BT2032'),
-(2610, 2883, 8, 1700000.00, 10, 1, 2, 2, 2, N'BT2033');
+(2610, 2883, 8, 1700000.00, 10, 1, 2, 2, 2, N'BT2033'),
+(2659, 2883, 4, 1700000.00, 15, 1, 2, 3, 2, N'BT2082'),
+(2660, 2883, 5, 1700000.00, 11, 1, 2, 3, 2, N'BT2083'),
+(2661, 2883, 6, 1700000.00, 15, 1, 2, 3, 2, N'BT2084'),
+(2662, 2883, 7, 1700000.00, 15, 1, 2, 3, 2, N'BT2085');
 SET IDENTITY_INSERT [product_variants] OFF;
 GO
 -- Data: product_images (17 rows)
 SET IDENTITY_INSERT [product_images] ON;
 INSERT INTO [product_images] ([id], [product_id], [duong_dan], [thu_tu], [la_anh_chinh]) VALUES
-(255, 2875, N'/uploads/products/625d2c06-bb4d-41e0-bd38-5f0daa1b450c.webp', 0, 1),
-(256, 2875, N'/uploads/products/a5560fb6-028f-4835-86bb-1a823e3b1f52.webp', 1, 0),
-(257, 2876, N'/uploads/products/3762f3d7-a3b4-45f6-855d-684f3e72a1d9.webp', 0, 1),
-(258, 2876, N'/uploads/products/82cdcd02-6e58-4eab-95f7-e0ce7bb816df.webp', 1, 0),
-(259, 2877, N'/uploads/products/8a65eda4-db05-4460-9b5d-de4b35d1f225.webp', 0, 1),
-(260, 2877, N'/uploads/products/0c343eac-1f3a-4e24-a724-0c3d6470661d.webp', 1, 0),
-(261, 2878, N'/uploads/products/c087d685-b440-40d1-952b-73d5c1f33218.webp', 0, 1),
-(262, 2878, N'/uploads/products/a57bacd5-7f28-48c1-8109-af72d50239e0.webp', 1, 0),
-(263, 2879, N'/uploads/products/6fa5fade-cc5f-4fdc-95b5-43a50980af7a.webp', 0, 1),
-(264, 2879, N'/uploads/products/faa30450-bc9a-47b8-af65-016d1fb2165e.webp', 1, 0),
-(265, 2880, N'/uploads/products/ddb1609d-d83a-4998-b30d-0ce30a231f9f.webp', 0, 1),
-(266, 2880, N'/uploads/products/a189a8a6-688a-4b89-9f84-13e881581d88.webp', 1, 0),
-(267, 2881, N'/uploads/products/94225c4e-f3be-45ae-afc8-ff1df6dc9d0e.webp', 0, 1),
-(268, 2881, N'/uploads/products/c9f81f6c-1793-4048-805f-ce62f2fe9126.webp', 1, 0),
-(269, 2882, N'/uploads/products/39b15c31-2d98-4907-af05-10c9c755923d.webp', 0, 1),
-(270, 2883, N'/uploads/products/2e485086-0fc5-43d1-a8a1-07d077fdd82c.webp', 0, 1),
-(271, 2883, N'/uploads/products/ef69cec7-72a5-4359-a6ae-f3e580601ec1.webp', 1, 0);
+(272, 2883, N'/uploads/products/f141ead2-bf4e-4fc5-b548-f94cec2a7907.webp', 0, 1),
+(273, 2883, N'/uploads/products/8ab7042e-3100-4af8-a107-65d86b50606a.webp', 1, 0),
+(274, 2882, N'/uploads/products/0c4b5c7e-79f4-4f60-b90b-b369eb863f01.webp', 0, 1),
+(275, 2881, N'/uploads/products/f04c0e16-ae49-43f0-963d-c849cde4216e.webp', 0, 1),
+(276, 2881, N'/uploads/products/4b40ea60-cc35-476c-82ab-d1f3f5e96ce3.webp', 1, 0),
+(277, 2880, N'/uploads/products/bc11bd83-aaa0-4689-9bbe-79c25bfe4d86.webp', 0, 1),
+(278, 2880, N'/uploads/products/49d5f8b9-3f56-4259-96fd-001f411f23d2.webp', 1, 0),
+(279, 2879, N'/uploads/products/c386b4b2-0a1a-4044-8fd1-0f6dc3081e2b.webp', 0, 1),
+(280, 2879, N'/uploads/products/ec812db1-0d76-4a98-bada-1daa19439bfa.webp', 1, 0),
+(281, 2878, N'/uploads/products/ae4bd398-7462-4a8d-9111-3506157e735d.webp', 0, 1),
+(282, 2878, N'/uploads/products/cd2e7149-b567-4c5f-b88c-d57f33584d79.webp', 1, 0),
+(283, 2877, N'/uploads/products/7f313990-1f19-4731-b273-12359419e137.webp', 0, 1),
+(284, 2877, N'/uploads/products/a5f542dc-f8b9-488b-855a-d56d07ee5508.webp', 1, 0),
+(285, 2876, N'/uploads/products/99225aad-c707-438b-9d36-143f9e75089a.webp', 0, 1),
+(286, 2876, N'/uploads/products/70d88c85-8527-4e66-9fbc-125619c35fba.webp', 1, 0),
+(287, 2875, N'/uploads/products/f8ff9863-f717-4d0a-9ff0-7f20f37f9fa6.webp', 0, 1),
+(288, 2875, N'/uploads/products/c6c46fe3-e919-404a-8c54-e0e6ef2df790.webp', 1, 0);
 SET IDENTITY_INSERT [product_images] OFF;
 GO
--- Data: inventory_logs (59 rows)
+-- Data: inventory_logs (77 rows)
 SET IDENTITY_INSERT [inventory_logs] ON;
 INSERT INTO [inventory_logs] ([id], [variant_id], [quantity_change], [quantity_before], [quantity_after], [reason], [actor], [created_at]) VALUES
 (2503, 2565, 20, 0, 20, N'Khởi tạo', N'admin', '2026-11-09 23:01:54.643'),
@@ -1152,8 +1175,32 @@ INSERT INTO [inventory_logs] ([id], [variant_id], [quantity_change], [quantity_b
 (2585, 2600, -8, 10, 2, N'Trừ kho đơn DH002206 · ONLINE / COD', N'admin', '2026-11-12 20:47:14.201'),
 (2586, 2596, 1, 7, 8, N'Hoàn kho đơn DH002206 · hủy hoặc giao hàng thất bại', N'admin', '2026-11-12 20:48:56.912'),
 (2587, 2600, 8, 2, 10, N'Hoàn kho đơn DH002206 · hủy hoặc giao hàng thất bại', N'admin', '2026-11-12 20:48:56.921'),
-(2588, 2607, -1, 9, 8, N'Trừ kho đơn DH002207 · ONLINE / COD', N'admin', '2026-11-12 20:53:21.265');
+(2588, 2607, -1, 9, 8, N'Trừ kho đơn DH002207 · ONLINE / COD', N'admin', '2026-11-12 20:53:21.265'),
+(2589, 2595, -1, 5, 4, N'Trừ kho đơn DH002208 · POS / VNPAY', N'admin', '2026-11-13 01:07:34.790'),
+(2590, 2606, -1, 10, 9, N'Trừ kho đơn DH002209 · ONLINE / VNPAY', N'reydathu', '2026-11-13 01:32:41.172'),
+(2591, 2602, -1, 12, 11, N'Trừ kho đơn DH002210 · ONLINE / VNPAY', N'reydathu', '2026-11-13 01:57:19.107'),
+(2592, 2595, -1, 4, 3, N'Trừ kho đơn DH002211 · POS / VNPAY', N'admin', '2026-11-13 01:58:15.450'),
+(2593, 2602, -2, 11, 9, N'Trừ kho đơn DH002212 · ONLINE / COD', N'reydathu', '2026-11-13 09:38:24.707'),
+(2594, 2589, -2, 25, 23, N'Trừ kho đơn DH002213 · ONLINE / VNPAY', N'reydathu', '2026-11-13 10:42:37.399'),
+(2595, 2659, 15, 0, 15, N'Khởi tạo', N'admin', '2026-11-13 12:09:27.440'),
+(2596, 2660, 15, 0, 15, N'Khởi tạo', N'admin', '2026-11-13 12:09:27.448'),
+(2597, 2661, 15, 0, 15, N'Khởi tạo', N'admin', '2026-11-13 12:09:27.454'),
+(2598, 2662, 15, 0, 15, N'Khởi tạo', N'admin', '2026-11-13 12:09:27.458'),
+(2599, 2595, -1, 8, 7, N'Trừ kho đơn DH002214 · POS / VNPAY', N'admin', '2026-11-25 23:40:20.626'),
+(2600, 2660, -2, 15, 13, N'Trừ kho đơn DH002215 · ONLINE / VNPAY', N'reydathu', '2026-12-04 20:34:28.112'),
+(2601, 2595, -5, 7, 2, N'Trừ kho đơn DH002216 · ONLINE / VNPAY', N'reydathu', '2026-12-08 20:15:02.414'),
+(2602, 2595, -2, 2, 0, N'Trừ kho đơn DH002217 · ONLINE / COD', N'reydathu', '2026-12-08 20:18:04.804'),
+(2603, 2606, -2, 10, 8, N'Trừ kho đơn DH002218 · ONLINE / VNPAY', N'reydathu', '2026-12-08 20:23:16.220'),
+(2604, 2607, -3, 11, 8, N'Trừ kho đơn DH002219 · ONLINE / VNPAY', N'reydathu', '2026-12-08 20:26:49.906'),
+(2605, 2602, -1, 12, 11, N'Trừ kho đơn DH002220 · ONLINE / COD', N'reydathu', '2026-12-08 20:30:16.574'),
+(2606, 2660, -2, 13, 11, N'Trừ kho đơn DH002221 · ONLINE / VNPAY', N'reydathu', '2026-12-09 10:07:12.332');
 SET IDENTITY_INSERT [inventory_logs] OFF;
+GO
+-- Data: vung_giao_hang (3 rows)
+INSERT INTO [vung_giao_hang] ([ma], [ten], [ngay_min], [ngay_max]) VALUES
+(N'BAC', N'Miền Bắc', 3, 3),
+(N'NAM', N'Miền Nam', 5, 7),
+(N'TRUNG', N'Miền Trung', 5, 7);
 GO
 -- Data: tinh_thanh (34 rows)
 SET IDENTITY_INSERT [tinh_thanh] ON;
@@ -4660,41 +4707,35 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (3321, N'32248', N'Xã Đất Mũi', 34, NULL, NULL, NULL, NULL);
 SET IDENTITY_INSERT [phuong_xa] OFF;
 GO
--- Data: dia_chi_nhan_hang (2 rows)
+-- Data: dia_chi_nhan_hang (3 rows)
 SET IDENTITY_INSERT [dia_chi_nhan_hang] ON;
 INSERT INTO [dia_chi_nhan_hang] ([id], [customer_id], [ten_nguoi_nhan], [so_dien_thoai], [dia_chi], [la_mac_dinh], [thu_tu], [created_at], [tinh_thanh_id], [phuong_xa_id], [so_nha_duong], [latitude], [longitude], [nguon_toa_do]) VALUES
-(180, 1559, N'manhchimteo', N'0123999999', N'nha so 2', 1, N'1', '2026-11-10 23:25:11.946', 10, 724, N'nha so 2', 20.9552964, 107.0236075, N'TAM_PHUONG_XA'),
-(181, 1559, N'manhchimteo', N'0123999999', N'nha so 22', 0, N'2', '2026-11-12 20:44:36.628', 10, 765, N'nha so 22', NULL, NULL, NULL);
+(180, 1559, N'ducmanh', N'0123999999', N'nha so 2', 1, 1, '2026-11-10 23:25:11.946', 10, 724, N'nha so 2', 20.9552964, 107.0236075, N'TAM_PHUONG_XA'),
+(181, 1559, N'ducmanh2', N'0123999999', N'nha so 22', 0, 2, '2026-11-12 20:44:36.628', 10, 765, N'nha so 22', 21.1314405, 106.5023080, N'TAM_PHUONG_XA'),
+(182, 1559, N'03.Nguyen Ngoc Viet Anh', N'0983893000', N'yuyuf', 0, 3, '2026-11-13 01:32:21.462', 11, 781, N'yuyuf', 21.4636300, 106.1997789, N'TAM_PHUONG_XA');
 SET IDENTITY_INSERT [dia_chi_nhan_hang] OFF;
 GO
 -- Data: cau_hinh_phi_ship (1 rows)
-INSERT INTO [cau_hinh_phi_ship] ([id], [dia_chi_kho], [latitude_kho], [longitude_kho], [moc_1_km], [moc_2_km], [phi_1], [phi_2], [phi_xa], [so_luong_mien_phi]) VALUES
-(1, N'Cao đẳng FPT Polytechnic, Trịnh Văn Bô, Hà Nội', 21.0380100, 105.7469000, 30.00, 50.00, 25000.00, 35000.00, 55000.00, 2);
-GO
--- Data: vung_giao_hang (3 rows)
-INSERT INTO [vung_giao_hang] ([ma], [ten], [ngay_min], [ngay_max]) VALUES
-(N'BAC', N'Miền Bắc', 3, 3),
-(N'NAM', N'Miền Nam', 5, 7),
-(N'TRUNG', N'Miền Trung', 5, 7);
+INSERT INTO [cau_hinh_phi_ship] ([id], [dia_chi_kho], [latitude_kho], [longitude_kho], [moc_1_km], [moc_2_km], [phi_1], [phi_2], [phi_xa], [so_luong_mien_phi], [tinh_thanh_id], [phuong_xa_id], [updated_by_user_id]) VALUES
+(1, N'Cao đẳng FPT Polytechnic, Trịnh Văn Bô, Hà Nội', 21.0380100, 105.7469000, 30.00, 50.00, 25000.00, 35000.00, 55000.00, 2, 1, 54, 1);
 GO
 -- Data: promotions (2 rows)
 SET IDENTITY_INSERT [promotions] ON;
 INSERT INTO [promotions] ([id], [name], [discount_type], [discount_value], [start_date], [end_date], [status], [ma]) VALUES
-(1091, N'giam gia ngay hoi luong ve', N'PERCENT', 17.00, '2026-11-14 00:13:00.000', '2026-11-15 00:13:00.000', 1, N'KM003'),
-(1092, N'giam gia sinh nhat', N'AMOUNT', 140000.00, '2026-11-11 00:14:00.000', '2026-11-13 00:14:00.000', 1, N'KM004');
+(1091, N'giam gia ngay hoi luong ve', N'PERCENT', 17.00, '2026-11-14 00:13:00.000', '2026-11-15 00:13:00.000', 0, N'KM003'),
+(1092, N'giam gia sinh nhat', N'AMOUNT', 140000.00, '2026-11-11 00:14:00.000', '2026-12-16 00:14:00.000', 1, N'KM004');
 SET IDENTITY_INSERT [promotions] OFF;
 GO
 -- Data: vouchers (2 rows)
 SET IDENTITY_INSERT [vouchers] ON;
 INSERT INTO [vouchers] ([id], [code], [name], [discount_type], [discount_value], [min_order_value], [max_discount], [start_date], [end_date], [usage_limit], [used_count], [is_public], [customer_id], [status]) VALUES
-(1092, N'PGG00002', N'giamgiadayroi', N'FIXED', 150000.00, 2000000.00, NULL, '2026-11-11 00:11:00.000', '2026-11-16 00:00:00.000', NULL, 2, 1, NULL, 1),
-(1093, N'PGG00003', N'ngayhoiluongve', N'PERCENT', 15.00, 1750000.00, 200000.00, '2026-11-13 00:12:00.000', '2026-11-15 00:00:00.000', NULL, 0, 1, NULL, 1);
+(1092, N'PGG00002', N'giamgiadayroi', N'FIXED', 150000.00, 2000000.00, NULL, '2026-12-04 00:11:00.000', '2026-12-08 00:00:00.000', NULL, 2, 1, NULL, 0),
+(1093, N'PGG00003', N'ngayhoiluongve', N'PERCENT', 15.00, 1750000.00, 200000.00, '2026-12-04 00:12:00.000', '2026-12-16 00:00:00.000', NULL, 2, 1, NULL, 1);
 SET IDENTITY_INSERT [vouchers] OFF;
 GO
--- Data: promotion_details (39 rows)
+-- Data: promotion_details (44 rows)
 SET IDENTITY_INSERT [promotion_details] ON;
 INSERT INTO [promotion_details] ([id], [promotion_id], [product_id], [product_variant_id]) VALUES
-(1047, 1092, 2878, NULL),
 (1048, 1092, 2879, NULL),
 (1049, 1092, 2880, NULL),
 (1050, 1092, 2881, NULL),
@@ -4726,158 +4767,138 @@ INSERT INTO [promotion_details] ([id], [promotion_id], [product_id], [product_va
 (1081, 1091, 2882, 2604),
 (1082, 1091, 2883, 2609),
 (1083, 1091, 2883, 2610),
-(1084, 1092, 2875, 2565),
-(1085, 1092, 2875, 2566),
-(1086, 1092, 2875, 2567),
-(1087, 1092, 2875, 2568),
-(1088, 1092, 2876, 2572),
-(1089, 1092, 2876, 2573),
-(1090, 1092, 2877, 2576);
+(1091, 1092, 2875, 2565),
+(1092, 1092, 2875, 2568),
+(1093, 1092, 2875, 2570),
+(1094, 1092, 2876, 2571),
+(1095, 1092, 2876, 2572),
+(1096, 1092, 2876, 2573),
+(1097, 1092, 2876, 2574),
+(1104, 1092, 2878, 2583),
+(1105, 1092, 2878, 2584),
+(1106, 1092, 2878, 2585),
+(1107, 1092, 2878, 2586),
+(1108, 1092, 2878, 2587),
+(1109, 1092, 2878, 2588);
 SET IDENTITY_INSERT [promotion_details] OFF;
 GO
--- Data: orders (8 rows)
+-- Data: orders (9 rows)
 SET IDENTITY_INSERT [orders] ON;
 INSERT INTO [orders] ([id], [order_code], [customer_id], [employee_id], [order_type], [status], [total_amount], [discount_amount], [final_amount], [payment_method], [shipping_address], [phone_number], [voucher_id], [created_at], [updated_at], [receiver_name], [email], [payment_status], [shipping_fee], [da_tru_kho], [payment_reference], [tinh_thanh_id], [ten_tinh_thanh], [du_kien_giao_tu], [du_kien_giao_den], [ngay_giao_thuc_te], [phuong_xa_id], [ma_tinh_giao], [ma_phuong_giao], [ten_phuong_giao], [so_nha_duong], [dia_chi_giao_snapshot], [latitude], [longitude], [nguon_toa_do], [distance_km], [is_free_ship], [shipping_policy_version], [shipping_note], [order_source], [sales_note], [tien_mat], [tien_chuyen_khoan], [ghi_chu_thanh_toan]) VALUES
-(2198, N'DH002198', 1559, NULL, N'ONLINE', N'DELIVERED', 1700000.00, 0.00, 1700000.00, N'COD', N'nha so 2', N'0123999999', NULL, '2026-11-10 23:31:30.267', '2026-11-10 23:38:32.053', N'manhchimteo', N'reydathu@gmail.com', N'PAID', 0.00, 1, NULL, 10, N'Quảng Ninh', NULL, NULL, '2026-11-10 00:00:00.000', 724, N'22', N'06673', N'Phường Bãi Cháy', N'nha so 2', N'nha so 2, Phường Bãi Cháy, Quảng Ninh', 20.9552964, 107.0236075, N'TAM_PHUONG_XA', NULL, 0, 1, N'Phí vận chuyển do đơn vị vận chuyển tính và thu riêng', NULL, NULL, 1700000, 0, NULL),
-(2199, N'DH002199', NULL, 1, N'POS', N'CONFIRMED', 3000000.00, 0.00, 3000000.00, N'CASH', N'Tại quầy', NULL, NULL, '2026-11-10 23:57:54.067', '2026-11-10 23:57:54.067', NULL, NULL, N'PAID', 0.00, 1, N'F6SFA725U', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 1, NULL, NULL, NULL, 3000000, 0, N''),
-(2202, N'DH002202', 1559, NULL, N'ONLINE', N'PREPARING', 2800000.00, 150000.00, 2650000.00, N'COD', N'nha so 2', N'0123999999', 1092, '2026-11-12 19:52:52.660', '2026-11-12 19:53:11.343', N'manhchimteo', N'reydathu@gmail.com', N'UNPAID', 0.00, 1, NULL, 10, N'Quảng Ninh', NULL, NULL, NULL, 724, N'22', N'06673', N'Phường Bãi Cháy', N'nha so 2', N'nha so 2, Phường Bãi Cháy, Quảng Ninh', 20.9552964, 107.0236075, N'TAM_PHUONG_XA', NULL, 0, 1, N'Phí vận chuyển do đơn vị vận chuyển tính và thu riêng', NULL, NULL, 2650000, 0, NULL),
-(2203, N'DH002203', 1559, NULL, N'ONLINE', N'PENDING', 1560000.00, 0.00, 1560000.00, N'COD', N'nha so 2', N'0123999999', NULL, '2026-11-12 20:09:15.180', '2026-11-12 20:09:15.180', N'manhchimteo', N'reydathu@gmail.com', N'UNPAID', 0.00, 0, NULL, 10, N'Quảng Ninh', NULL, NULL, NULL, 724, N'22', N'06673', N'Phường Bãi Cháy', N'nha so 2', N'nha so 2, Phường Bãi Cháy, Quảng Ninh', 20.9552964, 107.0236075, N'TAM_PHUONG_XA', NULL, 0, 1, N'Phí vận chuyển do đơn vị vận chuyển tính và thu riêng', NULL, NULL, 1560000, 0, NULL),
-(2204, N'DH002204', NULL, 1, N'POS', N'CONFIRMED', 4360000.00, 0.00, 4360000.00, N'CASH', N'Tại quầy', NULL, NULL, '2026-11-12 20:17:22.573', '2026-11-12 20:17:22.573', NULL, NULL, N'PAID', 0.00, 1, N'F6S8E00NE', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 1, NULL, NULL, NULL, 4360000, 0, N''),
-(2205, N'DH002205', NULL, 1, N'POS', N'DELIVERY_FAILED', 1500000.00, 0.00, 1500000.00, N'TRANSFER', N'Tại quầy', NULL, NULL, '2026-11-12 20:25:37.140', '2026-11-12 20:28:16.723', NULL, NULL, N'PAID', 0.00, 0, N'F6S0US6GX', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 1, NULL, NULL, NULL, 0, 1500000, N''),
-(2206, N'DH002206', 1559, NULL, N'ONLINE', N'DELIVERY_FAILED', 17500000.00, 150000.00, 17350000.00, N'COD', N'nha so 22', N'0123999999', 1092, '2026-11-12 20:44:36.650', '2026-11-12 20:48:56.920', N'manhchimteo', N'reydathu@gmail.com', N'UNPAID', 0.00, 0, NULL, 10, N'Quảng Ninh', NULL, NULL, NULL, 765, N'22', N'07090', N'Phường An Sinh', N'nha so 22', N'nha so 22, Phường An Sinh, Quảng Ninh', NULL, NULL, NULL, NULL, 0, 1, N'Phí vận chuyển do đơn vị vận chuyển tính và thu riêng', NULL, NULL, 17350000, 0, NULL),
-(2207, N'DH002207', 1559, NULL, N'ONLINE', N'DELIVERED', 1560000.00, 0.00, 1560000.00, N'COD', N'nha so 2', N'0123999999', NULL, '2026-11-12 20:52:47.127', '2026-11-12 20:54:38.103', N'manhchimteo', N'reydathu@gmail.com', N'PAID', 0.00, 1, NULL, 10, N'Quảng Ninh', NULL, NULL, '2026-11-12 00:00:00.000', 724, N'22', N'06673', N'Phường Bãi Cháy', N'nha so 2', N'nha so 2, Phường Bãi Cháy, Quảng Ninh', 20.9552964, 107.0236075, N'TAM_PHUONG_XA', NULL, 0, 1, N'Phí vận chuyển do đơn vị vận chuyển tính và thu riêng', NULL, NULL, 1560000, 0, NULL);
+(2213, N'DH002213', 1559, NULL, N'ONLINE', N'PREPARING', 4980000.00, 0.00, 4980000.00, N'VNPAY', N'nha so 2', N'0123999999', NULL, '2026-11-13 10:42:37.283', '2026-11-13 10:43:07.530', N'manhchimteo', N'reydathu@gmail.com', N'PAID', 0.00, 1, N'VP2213T1794541357411', 10, N'Quảng Ninh', NULL, NULL, NULL, 724, N'22', N'06673', N'Phường Bãi Cháy', N'nha so 2', N'nha so 2, Phường Bãi Cháy, Quảng Ninh', 20.9552964, 107.0236075, N'TAM_PHUONG_XA', NULL, 1, 1, N'Miễn phí vận chuyển F6S', NULL, NULL, 0, 4980000, NULL),
+(2214, N'DH002214', NULL, 1, N'POS', N'CONFIRMED', 1500000.00, 0.00, 1500000.00, N'VNPAY', N'Tại quầy', NULL, NULL, '2026-11-25 23:40:20.513', '2026-11-25 23:54:51.997', NULL, NULL, N'PAID', 0.00, 1, N'VP2214T1795624820644', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 1, NULL, NULL, NULL, 0, 1500000, N''),
+(2215, N'DH002215', 1559, NULL, N'ONLINE', N'PENDING', 3400000.00, 200000.00, 3200000.00, N'VNPAY', N'nha so 2', N'0123999999', 1093, '2026-12-04 20:34:28.043', '2026-12-04 20:34:28.043', N'ducmanh', N'reydathu@gmail.com', N'PAID', 0.00, 1, N'LOCAL-QR-1796391271238', 10, N'Quảng Ninh', NULL, NULL, NULL, 724, N'22', N'06673', N'Phường Bãi Cháy', N'nha so 2', N'nha so 2, Phường Bãi Cháy, Quảng Ninh', 20.9552964, 107.0236075, N'TAM_PHUONG_XA', NULL, 1, 1, N'Miễn phí vận chuyển F6S', NULL, NULL, 0, 3200000, N'VNPay Demo đã cọc 10% (320000 ₫ - LOCAL-QR-1796391271238)'),
+(2216, N'DH002216', 1559, NULL, N'ONLINE', N'PENDING', 7500000.00, 0.00, 7500000.00, N'VNPAY', N'nha so 2', N'0123999999', NULL, '2026-12-08 20:15:02.357', '2026-12-08 20:15:02.357', N'manhchimteo', N'reydathu@gmail.com', N'UNPAID', 0.00, 1, N'VP2216T1796735702430', 10, N'Quảng Ninh', NULL, NULL, NULL, 724, N'22', N'06673', N'Phường Bãi Cháy', N'nha so 2', N'nha so 2, Phường Bãi Cháy, Quảng Ninh', 20.9552964, 107.0236075, N'TAM_PHUONG_XA', NULL, 1, 1, N'Miễn phí vận chuyển F6S', NULL, NULL, 0, 7500000, NULL),
+(2217, N'DH002217', 1559, NULL, N'ONLINE', N'CONFIRMED', 20000.00, 0.00, 20000.00, N'COD', N'nha so 2', N'0123999999', NULL, '2026-12-08 20:18:04.767', '2026-12-08 20:18:28.807', N'manhchimteo', N'reydathu@gmail.com', N'UNPAID', 0.00, 1, NULL, 10, N'Quảng Ninh', NULL, NULL, NULL, 724, N'22', N'06673', N'Phường Bãi Cháy', N'nha so 2', N'nha so 2, Phường Bãi Cháy, Quảng Ninh', 20.9552964, 107.0236075, N'TAM_PHUONG_XA', NULL, 1, 1, N'Miễn phí vận chuyển F6S', NULL, NULL, 20000, 0, NULL),
+(2218, N'DH002218', 1559, NULL, N'ONLINE', N'CONFIRMED', 3400000.00, 0.00, 3400000.00, N'VNPAY', N'nha so 2', N'0123999999', NULL, '2026-12-08 20:23:16.183', '2026-12-08 20:23:31.847', N'manhchimteo', N'reydathu@gmail.com', N'PAID', 0.00, 1, N'LOCAL-QR-1796736198985', 10, N'Quảng Ninh', NULL, NULL, NULL, 724, N'22', N'06673', N'Phường Bãi Cháy', N'nha so 2', N'nha so 2, Phường Bãi Cháy, Quảng Ninh', 20.9552964, 107.0236075, N'TAM_PHUONG_XA', NULL, 1, 1, N'Miễn phí vận chuyển F6S', NULL, NULL, 0, 3400000, N'VNPay Demo đã cọc 10% (340000 ₫ - LOCAL-QR-1796736198985)'),
+(2219, N'DH002219', 1559, NULL, N'ONLINE', N'PENDING', 5100000.00, 0.00, 5100000.00, N'VNPAY', N'nha so 2', N'0123999999', NULL, '2026-12-08 20:26:49.867', '2026-12-08 20:26:49.867', N'manhchimteo', N'reydathu@gmail.com', N'PAID', 0.00, 1, N'LOCAL-QR-1796736414491', 10, N'Quảng Ninh', NULL, NULL, NULL, 724, N'22', N'06673', N'Phường Bãi Cháy', N'nha so 2', N'nha so 2, Phường Bãi Cháy, Quảng Ninh', 20.9552964, 107.0236075, N'TAM_PHUONG_XA', NULL, 1, 1, N'Miễn phí vận chuyển F6S', NULL, NULL, 0, 5100000, N'VNPay Demo đã cọc 10% (510000 ₫ - LOCAL-QR-1796736414491)'),
+(2220, N'DH002220', 1559, NULL, N'ONLINE', N'PENDING', 1400000.00, 0.00, 1435000.00, N'COD', N'yuyuf', N'0983893000', NULL, '2026-12-08 20:30:16.530', '2026-12-08 20:30:16.530', N'03.Nguyen Ngoc Viet Anh', N'reydathu@gmail.com', N'UNPAID', 35000.00, 1, NULL, 1, N'Hà Nội', NULL, NULL, NULL, 23, N'01', N'00292', N'Phường Bạch Mai', N'yuyuf', N'yuyuf, Phường Bạch Mai, Hà Nội', NULL, NULL, NULL, NULL, 0, 1, N'Giao Hàng Nhanh (GHN Express)', NULL, NULL, 1435000, 0, NULL),
+(2221, N'DH002221', 1559, NULL, N'ONLINE', N'PREPARING', 3120000.00, 200000.00, 2953500.00, N'VNPAY', N'nha so 2', N'0123999999', 1093, '2026-12-09 10:07:12.240', '2026-12-09 10:10:18.293', N'ducmanh', N'reydathu@gmail.com', N'PAID', 33500.00, 1, N'LOCAL-QR-1796785634444', 10, N'Quảng Ninh', NULL, NULL, NULL, 724, N'22', N'06673', N'Phường Bãi Cháy', N'nha so 2', N'nha so 2, Phường Bãi Cháy, Quảng Ninh', 20.9552964, 107.0236075, N'TAM_PHUONG_XA', 132.86, 0, 1, N'Giao Hàng Nhanh (GHN Express)', NULL, NULL, 0, 2953500, N'VNPay Demo xác nhận thành công (LOCAL-QR-1796785634444)');
 SET IDENTITY_INSERT [orders] OFF;
 GO
--- Data: order_details (11 rows)
+-- Data: order_details (9 rows)
 SET IDENTITY_INSERT [order_details] ON;
 INSERT INTO [order_details] ([id], [order_id], [product_variant_id], [price], [quantity], [total_price], [product_name], [size_name], [ten_chat_lieu], [ten_mau_sac], [ten_de_giay]) VALUES
-(1905, 2198, 2607, 1700000.00, 1, 1700000.00, N'Giày Puma RS X The Unity Collection 373308-01', N'40', N'Da tổng hợp', N'Trắng', N'EVA'),
-(1906, 2199, 2595, 1500000.00, 1, 1500000.00, N'Giày Adidas Day Jogger ‘Dash Green Linen’ FW4829', N'39', N'Da tổng hợp', N'Xanh lá', N'Đế chống trượt'),
-(1907, 2199, 2598, 1500000.00, 1, 1500000.00, N'Giày Adidas Day Jogger ‘Dash Green Linen’ FW4829', N'42', N'Da tổng hợp', N'Xanh lá', N'Đế chống trượt'),
-(1910, 2202, 2604, 1400000.00, 2, 2800000.00, N'Giày Puma Bari Mule Black White 371318-01', N'39', N'Vải canvas', N'Đen', N'TPU'),
-(1911, 2203, 2607, 1560000.00, 1, 1560000.00, N'Giày Puma RS X The Unity Collection 373308-01', N'40', N'Da tổng hợp', N'Trắng', N'EVA'),
-(1912, 2204, 2595, 1500000.00, 2, 3000000.00, N'Giày Adidas Day Jogger ‘Dash Green Linen’ FW4829', N'39', N'Da tổng hợp', N'Xanh lá', N'Đế chống trượt'),
-(1913, 2204, 2597, 1360000.00, 1, 1360000.00, N'Giày Adidas Day Jogger ‘Dash Green Linen’ FW4829', N'41', N'Da tổng hợp', N'Xanh lá', N'Đế chống trượt'),
-(1914, 2205, 2596, 1500000.00, 1, 1500000.00, N'Giày Adidas Day Jogger ‘Dash Green Linen’ FW4829', N'40', N'Da tổng hợp', N'Xanh lá', N'Đế chống trượt'),
-(1915, 2206, 2596, 1500000.00, 1, 1500000.00, N'Giày Adidas Day Jogger ‘Dash Green Linen’ FW4829', N'40', N'Da tổng hợp', N'Xanh lá', N'Đế chống trượt'),
-(1916, 2206, 2600, 2000000.00, 8, 16000000.00, N'Giày Adidas Falcon Grey Pink CG6214', N'39', N'Vải dệt kim', N'Xám', N'PU'),
-(1917, 2207, 2607, 1560000.00, 1, 1560000.00, N'Giày Puma RS X The Unity Collection 373308-01', N'40', N'Da tổng hợp', N'Trắng', N'EVA');
+(1923, 2213, 2589, 2490000.00, 2, 4980000.00, N'Giày Nike Air Force 1 ’07 M All White CW2288-111', N'37', N'Da cao cấp', N'Trắng', N'PU'),
+(1924, 2214, 2595, 1500000.00, 1, 1500000.00, N'Giày Adidas Day Jogger ‘Dash Green Linen’ FW4829', N'39', N'Da tổng hợp', N'Xanh lá', N'Đế chống trượt'),
+(1925, 2215, 2660, 1700000.00, 2, 3400000.00, N'Giày Puma RS X The Unity Collection 373308-01', N'40', N'Da tổng hợp', N'Xám', N'EVA'),
+(1926, 2216, 2595, 1500000.00, 5, 7500000.00, N'Giày Adidas Day Jogger ‘Dash Green Linen’ FW4829', N'39', N'Da tổng hợp', N'Xanh lá', N'Đế chống trượt'),
+(1927, 2217, 2595, 10000.00, 2, 20000.00, N'Giày Adidas Day Jogger ‘Dash Green Linen’ FW4829', N'39', N'Da tổng hợp', N'Xanh lá', N'Đế chống trượt'),
+(1928, 2218, 2606, 1700000.00, 2, 3400000.00, N'Giày Puma RS X The Unity Collection 373308-01', N'39', N'Da tổng hợp', N'Trắng', N'EVA'),
+(1929, 2219, 2607, 1700000.00, 3, 5100000.00, N'Giày Puma RS X The Unity Collection 373308-01', N'40', N'Da tổng hợp', N'Trắng', N'EVA'),
+(1930, 2220, 2602, 1400000.00, 1, 1400000.00, N'Giày Puma Bari Mule Black White 371318-01', N'37', N'Vải canvas', N'Đen', N'TPU'),
+(1931, 2221, 2660, 1560000.00, 2, 3120000.00, N'Giày Puma RS X The Unity Collection 373308-01', N'40', N'Da tổng hợp', N'Xám', N'EVA');
 SET IDENTITY_INSERT [order_details] OFF;
 GO
--- Data: order_status_history (25 rows)
+-- Data: order_status_history (19 rows)
 SET IDENTITY_INSERT [order_status_history] ON;
 INSERT INTO [order_status_history] ([id], [order_id], [status], [changed_at], [actor], [note], [carrier], [tracking_code]) VALUES
-(1334, 2198, N'PENDING', '2026-11-10 23:31:30.284', N'reydathu', N'Đã tạo đơn hàng.', NULL, NULL),
-(1335, 2198, N'CONFIRMED', '2026-11-10 23:32:11.285', N'admin', NULL, NULL, NULL),
-(1336, 2198, N'PREPARING', '2026-11-10 23:32:18.304', N'admin', NULL, NULL, NULL),
-(1337, 2198, N'SHIPPING', '2026-11-10 23:38:18.169', N'admin', NULL, N'VNexpress', N'fasfasda123'),
-(1338, 2198, N'DELIVERED', '2026-11-10 23:38:32.052', N'admin', NULL, NULL, NULL),
-(1339, 2199, N'CONFIRMED', '2026-11-10 23:57:54.115', N'admin', N'Đã tạo đơn hàng.', NULL, NULL),
-(1340, 2202, N'PENDING', '2026-11-12 19:52:52.693', N'reydathu', N'Đã tạo đơn hàng.', NULL, NULL),
-(1341, 2202, N'CONFIRMED', '2026-11-12 19:53:04.320', N'admin', NULL, NULL, NULL),
-(1342, 2202, N'PREPARING', '2026-11-12 19:53:11.342', N'admin', NULL, NULL, NULL),
-(1343, 2203, N'PENDING', '2026-11-12 20:09:15.192', N'reydathu', N'Đã tạo đơn hàng.', NULL, NULL),
-(1344, 2204, N'CONFIRMED', '2026-11-12 20:17:22.583', N'admin', N'Đã tạo đơn hàng.', NULL, NULL),
-(1345, 2205, N'CONFIRMED', '2026-11-12 20:25:37.152', N'admin', N'Đã tạo đơn hàng.', NULL, NULL),
-(1346, 2205, N'PREPARING', '2026-11-12 20:26:02.428', N'admin', NULL, NULL, NULL),
-(1347, 2205, N'SHIPPING', '2026-11-12 20:27:53.485', N'admin', NULL, NULL, NULL),
-(1348, 2205, N'DELIVERY_FAILED', '2026-11-12 20:28:16.724', N'admin', NULL, NULL, NULL),
-(1349, 2206, N'PENDING', '2026-11-12 20:44:36.668', N'reydathu', N'Đã tạo đơn hàng.', NULL, NULL),
-(1350, 2206, N'CONFIRMED', '2026-11-12 20:47:14.201', N'admin', NULL, NULL, NULL),
-(1351, 2206, N'PREPARING', '2026-11-12 20:47:21.458', N'admin', NULL, NULL, NULL),
-(1352, 2206, N'SHIPPING', '2026-11-12 20:48:13.471', N'admin', NULL, N'sadasd', N'sadasd'),
-(1353, 2206, N'DELIVERY_FAILED', '2026-11-12 20:48:56.921', N'admin', N'ko nghe may', NULL, NULL),
-(1354, 2207, N'PENDING', '2026-11-12 20:52:47.138', N'reydathu', N'Đã tạo đơn hàng.', NULL, NULL),
-(1355, 2207, N'CONFIRMED', '2026-11-12 20:53:21.268', N'admin', NULL, NULL, NULL),
-(1356, 2207, N'PREPARING', '2026-11-12 20:53:23.117', N'admin', NULL, NULL, NULL),
-(1357, 2207, N'SHIPPING', '2026-11-12 20:53:26.619', N'admin', NULL, N'aS', N'asdas'),
-(1358, 2207, N'DELIVERED', '2026-11-12 20:54:38.102', N'admin', NULL, NULL, NULL);
+(1369, 2213, N'PENDING', '2026-11-13 10:42:37.354', N'reydathu', N'Đã tạo đơn hàng.', NULL, NULL),
+(1370, 2213, N'PAYMENT_CONFIRMED', '2026-11-13 10:43:02.906', N'admin', N'Đã xác nhận nhận chuyển khoản.', NULL, NULL),
+(1371, 2213, N'CONFIRMED', '2026-11-13 10:43:05.665', N'admin', NULL, NULL, NULL),
+(1372, 2213, N'PREPARING', '2026-11-13 10:43:07.529', N'admin', NULL, NULL, NULL),
+(1373, 2214, N'CONFIRMED', '2026-11-25 23:40:20.548', N'admin', N'Đã tạo đơn hàng.', NULL, NULL),
+(1374, 2214, N'PAYMENT_CONFIRMED', '2026-11-25 23:54:51.997', N'admin', N'Đã xác nhận nhận chuyển khoản.', NULL, NULL),
+(1375, 2215, N'PENDING', '2026-12-04 20:34:28.066', N'reydathu', N'Đã tạo đơn hàng.', NULL, NULL),
+(1376, 2216, N'PENDING', '2026-12-08 20:15:02.385', N'reydathu', N'Đã tạo đơn hàng.', NULL, NULL),
+(1377, 2217, N'PENDING', '2026-12-08 20:18:04.775', N'reydathu', N'Đã tạo đơn hàng.', NULL, NULL),
+(1378, 2217, N'CONFIRMED', '2026-12-08 20:18:28.805', N'admin', NULL, NULL, NULL),
+(1379, 2218, N'PENDING', '2026-12-08 20:23:16.194', N'reydathu', N'Đã tạo đơn hàng.', NULL, NULL),
+(1380, 2218, N'CONFIRMED', '2026-12-08 20:23:31.845', N'admin', NULL, NULL, NULL),
+(1381, 2219, N'PENDING', '2026-12-08 20:26:49.877', N'reydathu', N'Đã tạo đơn hàng.', NULL, NULL),
+(1382, 2220, N'PENDING', '2026-12-08 20:30:16.537', N'reydathu', N'Đã tạo đơn hàng.', NULL, NULL),
+(1383, 2221, N'PENDING', '2026-12-09 10:07:12.299', N'reydathu', N'Đã tạo đơn hàng.', NULL, NULL),
+(1384, 2221, N'CONFIRMED', '2026-12-09 10:08:06.046', N'admin', NULL, NULL, NULL),
+(1385, 2221, N'CONFIRMED', '2026-12-09 10:09:06.624', N'admin', N'Đổi tỉnh/thành từ Quảng Ninh sang Lào Cai.', NULL, NULL),
+(1386, 2221, N'CONFIRMED', '2026-12-09 10:09:14.456', N'admin', N'Đổi tỉnh/thành từ Lào Cai sang Quảng Ninh.', NULL, NULL),
+(1387, 2221, N'PREPARING', '2026-12-09 10:10:18.293', N'admin', NULL, NULL, NULL);
 SET IDENTITY_INSERT [order_status_history] OFF;
 GO
--- Data: order_mail_log (19 rows)
+-- Data: order_mail_log (14 rows)
 SET IDENTITY_INSERT [order_mail_log] ON;
 INSERT INTO [order_mail_log] ([id], [order_id], [status], [email], [sent_at], [thanh_cong], [loi]) VALUES
-(160, 2198, N'PLACED', N'reydathu@gmail.com', '2026-11-10 23:31:30.332', 1, NULL),
-(161, 2198, N'CONFIRMED', N'reydathu@gmail.com', '2026-11-10 23:32:11.323', 1, NULL),
-(162, 2198, N'PREPARING', N'reydathu@gmail.com', '2026-11-10 23:32:18.312', 1, NULL),
-(163, 2198, N'SHIPPING', N'reydathu@gmail.com', '2026-11-10 23:38:18.208', 1, NULL),
-(164, 2198, N'DELIVERED', N'reydathu@gmail.com', '2026-11-10 23:38:32.060', 1, NULL),
-(165, 2202, N'PLACED', N'reydathu@gmail.com', '2026-11-12 19:52:52.736', 1, NULL),
-(166, 2202, N'CONFIRMED', N'reydathu@gmail.com', '2026-11-12 19:53:04.339', 1, NULL),
-(167, 2202, N'PREPARING', N'reydathu@gmail.com', '2026-11-12 19:53:11.367', 1, NULL),
-(168, 2203, N'PLACED', N'reydathu@gmail.com', '2026-11-12 20:09:15.231', 1, NULL),
-(169, 2206, N'PLACED', N'reydathu@gmail.com', '2026-11-12 20:44:36.705', 1, NULL),
-(170, 2206, N'CONFIRMED', N'reydathu@gmail.com', '2026-11-12 20:47:14.225', 1, NULL),
-(171, 2206, N'PREPARING', N'reydathu@gmail.com', '2026-11-12 20:47:21.465', 1, NULL),
-(172, 2206, N'SHIPPING', N'reydathu@gmail.com', '2026-11-12 20:48:13.504', 1, NULL),
-(173, 2206, N'DELIVERY_FAILED', N'reydathu@gmail.com', '2026-11-12 20:48:56.957', 1, NULL),
-(174, 2207, N'PLACED', N'reydathu@gmail.com', '2026-11-12 20:52:47.176', 1, NULL),
-(175, 2207, N'CONFIRMED', N'reydathu@gmail.com', '2026-11-12 20:53:21.302', 1, NULL),
-(176, 2207, N'PREPARING', N'reydathu@gmail.com', '2026-11-12 20:53:23.123', 1, NULL),
-(177, 2207, N'SHIPPING', N'reydathu@gmail.com', '2026-11-12 20:53:26.626', 1, NULL),
-(178, 2207, N'DELIVERED', N'reydathu@gmail.com', '2026-11-12 20:54:38.139', 1, NULL);
+(186, 2213, N'PLACED', N'reydathu@gmail.com', '2026-11-13 10:42:37.426', 1, NULL),
+(187, 2213, N'PAYMENT_CONFIRMED', N'reydathu@gmail.com', '2026-11-13 10:43:02.925', 1, NULL),
+(188, 2213, N'CONFIRMED', N'reydathu@gmail.com', '2026-11-13 10:43:05.673', 1, NULL),
+(189, 2213, N'PREPARING', N'reydathu@gmail.com', '2026-11-13 10:43:07.538', 1, NULL),
+(190, 2215, N'PLACED', N'reydathu@gmail.com', '2026-12-04 20:34:28.155', 1, NULL),
+(191, 2216, N'PLACED', N'reydathu@gmail.com', '2026-12-08 20:15:02.450', 1, NULL),
+(192, 2217, N'PLACED', N'reydathu@gmail.com', '2026-12-08 20:18:04.825', 1, NULL),
+(193, 2217, N'CONFIRMED', N'reydathu@gmail.com', '2026-12-08 20:18:28.831', 1, NULL),
+(194, 2218, N'PLACED', N'reydathu@gmail.com', '2026-12-08 20:23:16.236', 1, NULL),
+(195, 2218, N'CONFIRMED', N'reydathu@gmail.com', '2026-12-08 20:23:31.852', 1, NULL),
+(196, 2219, N'PLACED', N'reydathu@gmail.com', '2026-12-08 20:26:49.924', 1, NULL),
+(197, 2220, N'PLACED', N'reydathu@gmail.com', '2026-12-08 20:30:16.588', 1, NULL),
+(198, 2221, N'CONFIRMED', N'reydathu@gmail.com', '2026-12-09 10:08:06.131', 1, NULL),
+(199, 2221, N'PREPARING', N'reydathu@gmail.com', '2026-12-09 10:10:18.345', 1, NULL);
 SET IDENTITY_INSERT [order_mail_log] OFF;
 GO
--- Data: invoices (8 rows)
+-- Data: invoices (9 rows)
 SET IDENTITY_INSERT [invoices] ON;
 INSERT INTO [invoices] ([id], [order_id], [invoice_code], [issued_at], [customer_name], [customer_phone], [employee_name], [cash_received], [change_amount]) VALUES
-(1616, 2198, N'HD002198', '2026-11-10 23:31:30.267', N'manhchimteo', N'0123999999', N'Đơn trực tuyến', NULL, NULL),
-(1617, 2199, N'HD002199', '2026-11-10 23:57:54.067', N'Khách lẻ', NULL, N'Quản Trị Viên', 3000000.00, 0.00),
-(1618, 2202, N'HD002202', '2026-11-12 19:52:52.660', N'manhchimteo', N'0123999999', N'Đơn trực tuyến', NULL, NULL),
-(1619, 2203, N'HD002203', '2026-11-12 20:09:15.181', N'manhchimteo', N'0123999999', N'Đơn trực tuyến', NULL, NULL),
-(1620, 2204, N'HD002204', '2026-11-12 20:17:22.573', N'Khách lẻ', NULL, N'Quản Trị Viên', 4360000.00, 0.00),
-(1621, 2205, N'HD002205', '2026-11-12 20:25:37.140', N'Khách lẻ', NULL, N'Quản Trị Viên', NULL, NULL),
-(1622, 2206, N'HD002206', '2026-11-12 20:44:36.650', N'manhchimteo', N'0123999999', N'Đơn trực tuyến', NULL, NULL),
-(1623, 2207, N'HD002207', '2026-11-12 20:52:47.127', N'manhchimteo', N'0123999999', N'Đơn trực tuyến', NULL, NULL);
+(1629, 2213, N'HD13112026104237', '2026-11-13 10:42:37.282', N'manhchimteo', N'0123999999', N'Đơn trực tuyến', NULL, NULL),
+(1630, 2214, N'HD234025112026', '2026-11-25 23:40:20.513', N'Khách lẻ', NULL, N'Quản Trị Viên', NULL, NULL),
+(1631, 2215, N'HD203404122026', '2026-12-04 20:34:28.043', N'nguyenducmanh', N'0123999999', N'Đơn trực tuyến', NULL, NULL),
+(1632, 2216, N'HD201508122026', '2026-12-08 20:15:02.356', N'nguyenducmanh', N'0123999999', N'Đơn trực tuyến', NULL, NULL),
+(1633, 2217, N'HD201808122026', '2026-12-08 20:18:04.767', N'nguyenducmanh', N'0123999999', N'Đơn trực tuyến', NULL, NULL),
+(1634, 2218, N'HD202308122026', '2026-12-08 20:23:16.183', N'nguyenducmanh', N'0123999999', N'Đơn trực tuyến', NULL, NULL),
+(1635, 2219, N'HD202608122026', '2026-12-08 20:26:49.865', N'nguyenducmanh', N'0123999999', N'Đơn trực tuyến', NULL, NULL),
+(1636, 2220, N'HD203008122026', '2026-12-08 20:30:16.529', N'nguyenducmanh', N'0123999999', N'Đơn trực tuyến', NULL, NULL),
+(1637, 2221, N'HD100709122026', '2026-12-09 10:07:12.240', N'nguyenducmanh', N'0123999999', N'Đơn trực tuyến', NULL, NULL);
 SET IDENTITY_INSERT [invoices] OFF;
 GO
--- Data: pos_held_orders (3 rows)
+-- Data: pos_held_orders (1 rows)
 SET IDENTITY_INSERT [pos_held_orders] ON;
 INSERT INTO [pos_held_orders] ([id], [code], [staff_user_id], [customer_id], [customer_label], [voucher_code], [payment_method], [note], [created_at], [expires_at], [order_type], [delivery_data], [la_giao_hang], [thong_tin_giao_hang]) VALUES
-(66, N'HC-B73E3340', 1, NULL, N'Khách lẻ', N'', N'CASH', N'', '2026-11-12 20:00:30.718', '2026-11-13 00:00:00.000', N'POS', NULL, 0, NULL),
-(67, N'HC-3D24C13B', 1, NULL, N'Khách lẻ', N'', N'CASH', N'', '2026-11-12 20:00:31.636', '2026-11-13 00:00:00.000', N'POS', NULL, 0, NULL),
-(68, N'HC-A3FCDCC8', 1, NULL, N'Khách lẻ', N'', N'CASH', N'', '2026-11-12 20:00:32.065', '2026-11-13 00:00:00.000', N'POS', NULL, 0, NULL);
+(85, N'HC-20BD63C7', 1, NULL, N'Khách lẻ', NULL, N'CASH', NULL, '2026-12-09 09:45:36.295', '2026-12-10 00:00:00.000', N'POS', NULL, 0, NULL);
 SET IDENTITY_INSERT [pos_held_orders] OFF;
-GO
--- Data: pos_held_items (2 rows)
-SET IDENTITY_INSERT [pos_held_items] ON;
-INSERT INTO [pos_held_items] ([id], [held_id], [variant_id], [quantity]) VALUES
-(51, 68, 2596, 1),
-(52, 68, 2597, 1);
-SET IDENTITY_INSERT [pos_held_items] OFF;
-GO
--- Data: danh_gia (1 rows)
-SET IDENTITY_INSERT [danh_gia] ON;
-INSERT INTO [danh_gia] ([id], [ma], [product_id], [customer_id], [order_id], [so_sao], [noi_dung], [hien_thi], [created_at], [updated_at]) VALUES
-(156, N'DG0156', 2883, 1559, 2198, 5, N'ok giau rat dep va rat em', 1, '2026-11-10 23:39:36.420', '2026-11-10 23:39:36.423');
-SET IDENTITY_INSERT [danh_gia] OFF;
 GO
 -- Data: chatbot_faq (9 rows)
 SET IDENTITY_INSERT [chatbot_faq] ON;
-INSERT INTO [chatbot_faq] ([id], [ma], [cau_hoi], [tu_khoa], [tra_loi], [hien_thi], [doi_tuong]) VALUES
-(1, N'KB001', N'Chính sách đổi trả hàng như thế nào?', N'đổi trả, doi tra, hoàn tiền, hoan tien, trả hàng, tra hang, bảo hành, bao hanh', N'F6S Store hỗ trợ đổi trả trong vòng 7 ngày kể từ khi nhận hàng với điều kiện giày còn nguyên tem mác, hộp và chưa qua sử dụng.', 1, N'KHACH'),
-(2, N'KB002', N'Thời gian và chính sách giao hàng ra sao?', N'giao hàng, giao hang, vận chuyển, van chuyen, ship, phí ship, phi ship, bao lâu nhận', N'F6S Store giao hàng toàn quốc qua các đơn vị vận chuyển uy tín. Thời gian giao từ 2-4 ngày làm việc. Phí vận chuyển do bên thứ ba thu theo biểu phí thực tế.', 1, N'KHACH'),
-(3, N'KB003', N'Cửa hàng hỗ trợ những phương thức thanh toán nào?', N'thanh toán, thanh toan, cod, chuyển khoản, chuyen khoan, quét mã, qr, tiền mặt, tien mat', N'Cửa hàng hỗ trợ thanh toán khi nhận hàng (COD), chuyển khoản ngân hàng qua VietQR tự động, và thanh toán tiền mặt/kết hợp trực tiếp tại quầy.', 1, N'KHACH'),
-(4, N'KB004', N'Chính sách bảo mật thông tin khách hàng?', N'bảo mật, bao mat, thông tin, thong tin, quyền riêng tư, quyen rieng tu', N'Chúng tôi cam kết bảo mật thông tin cá nhân của bạn. Dữ liệu chỉ dùng để xử lý đơn hàng và liên hệ hỗ trợ khi cần thiết.', 1, N'KHACH'),
-(5, N'KB005', N'Làm thế nào để đặt mua hàng trực tuyến?', N'mua hàng, mua hang, đặt hàng, dat hang, cách mua, cach mua, hướng dẫn, huong dan', N'Bạn chỉ cần chọn sản phẩm ưng ý, chọn size và màu sắc, bấm Thêm vào giỏ và tiến hành Đặt hàng tại trang thanh toán.', 1, N'KHACH'),
-(6, N'KB_ADMIN_01', N'Hướng dẫn thao tác bán hàng tại quầy (POS)', N'pos, ban hang tai quay, tao don pos, hoa don cho, que the, quet ma, vietqr, giao hang pos', N'Để bán hàng tại quầy: 1) Truy cập menu Bán hàng tại quầy (/admin/pos); 2) Chọn hóa đơn chờ hoặc tạo mới (tối đa 5 hóa đơn chờ); 3) Chọn khách hàng hoặc dùng Khách lẻ mặc định; 4) Bấm nút "Thêm sản phẩm" (+) để chọn giày và số lượng (tồn kho giảm ngay); 5) Chọn phương thức thanh toán: Tiền mặt, Chuyển khoản (VietQR tự động) hoặc gạt công tắc "Giao hàng" nếu khách muốn ship hàng online; 6) Bấm Hoàn tất đơn hàng.', 1, N'NOI_BO'),
-(7, N'KB_ADMIN_02', N'Hướng dẫn xử lý đơn hàng và hóa đơn', N'don hang, hoa don, xu ly don, xac nhan don, in hoa don, giao hang, huy don, invoices', N'Để quản lý đơn hàng: 1) Vào menu Quản lý hóa đơn (/admin/invoices); 2) Sử dụng các tab trạng thái (Chờ xử lý, Đã xác nhận, Đang chuẩn bị, Đang giao, Đã giao, Đã hủy) hoặc thanh lọc từ khóa/kênh bán; 3) Bấm "Xem chi tiết" để xem hóa đơn; 4) Tiến hành "Xác nhận đơn", chuyển trạng thái hoặc bấm "In hóa đơn" để in phiếu giao hàng cho khách.', 1, N'NOI_BO'),
-(8, N'KB_ADMIN_03', N'Hướng dẫn kiểm tra tồn kho và nhập hàng', N'nhap hang, ton kho, kiem kho, dieu chinh ton, kho, inventory, bao ton', N'Để kiểm tra và cập nhật tồn kho: 1) Truy cập Quản lý tồn kho (/admin/inventory); 2) Lọc theo thương hiệu, kích cỡ, màu sắc hoặc tìm theo mã sản phẩm/biến thể; 3) Bấm "Điều chỉnh tồn" để tăng/giảm số lượng thực tế kèm ghi chú lý do (Nhập hàng mới, Kiểm kê định kỳ, Hàng lỗi/xuất hủy); 4) Mọi lịch sử biến động đều được lưu vết trong Lịch sử kho.', 1, N'NOI_BO'),
-(9, N'KB_ADMIN_04', N'Hướng dẫn xử lý phiếu hỗ trợ khách hàng', N'phieu ho tro, ho tro khach, support ticket, tra loi khach, khach can gap', N'Để tiếp nhận và phản hồi phiếu hỗ trợ: 1) Vào menu Hỗ trợ > Phiếu hỗ trợ (/admin/support-tickets); 2) Lọc các phiếu trạng thái "Mới"; 3) Bấm "Xem chi tiết" để đọc nội dung và trích đoạn 10 tin nhắn gần nhất của khách với Chatbot; 4) Nhập nội dung giải đáp vào ô "Phản hồi" và bấm Gửi (hệ thống tự động gửi email thông báo cho khách nếu có email, hoặc ghi chú liên hệ SĐT).', 1, N'NOI_BO');
+INSERT INTO [chatbot_faq] ([id], [ma], [cau_hoi], [tu_khoa], [tra_loi], [hien_thi], [doi_tuong], [created_by_user_id]) VALUES
+(1, N'KB001', N'Chính sách đổi trả hàng như thế nào?', N'đổi trả, doi tra, hoàn tiền, hoan tien, trả hàng, tra hang, bảo hành, bao hanh', N'F6S Store hỗ trợ đổi trả trong vòng 7 ngày kể từ khi nhận hàng với điều kiện giày còn nguyên tem mác, hộp và chưa qua sử dụng.', 1, N'KHACH', 1),
+(2, N'KB002', N'Thời gian và chính sách giao hàng ra sao?', N'giao hàng, giao hang, vận chuyển, van chuyen, ship, phí ship, phi ship, bao lâu nhận', N'F6S Store giao hàng toàn quốc qua các đơn vị vận chuyển uy tín. Thời gian giao từ 2-4 ngày làm việc. Phí vận chuyển do bên thứ ba thu theo biểu phí thực tế.', 1, N'KHACH', 1),
+(3, N'KB003', N'Cửa hàng hỗ trợ những phương thức thanh toán nào?', N'thanh toán, thanh toan, cod, chuyển khoản, chuyen khoan, quét mã, qr, tiền mặt, tien mat', N'Cửa hàng hỗ trợ thanh toán khi nhận hàng (COD), chuyển khoản ngân hàng qua VietQR tự động, và thanh toán tiền mặt/kết hợp trực tiếp tại quầy.', 1, N'KHACH', 1),
+(4, N'KB004', N'Chính sách bảo mật thông tin khách hàng?', N'bảo mật, bao mat, thông tin, thong tin, quyền riêng tư, quyen rieng tu', N'Chúng tôi cam kết bảo mật thông tin cá nhân của bạn. Dữ liệu chỉ dùng để xử lý đơn hàng và liên hệ hỗ trợ khi cần thiết.', 1, N'KHACH', 1),
+(5, N'KB005', N'Làm thế nào để đặt mua hàng trực tuyến?', N'mua hàng, mua hang, đặt hàng, dat hang, cách mua, cach mua, hướng dẫn, huong dan', N'Bạn chỉ cần chọn sản phẩm ưng ý, chọn size và màu sắc, bấm Thêm vào giỏ và tiến hành Đặt hàng tại trang thanh toán.', 1, N'KHACH', 1),
+(6, N'KB_ADMIN_01', N'Hướng dẫn thao tác bán hàng tại quầy (POS)', N'pos, ban hang tai quay, tao don pos, hoa don cho, que the, quet ma, vietqr, giao hang pos', N'Để bán hàng tại quầy: 1) Truy cập menu Bán hàng tại quầy (/admin/pos); 2) Chọn hóa đơn chờ hoặc tạo mới (tối đa 5 hóa đơn chờ); 3) Chọn khách hàng hoặc dùng Khách lẻ mặc định; 4) Bấm nút "Thêm sản phẩm" (+) để chọn giày và số lượng (tồn kho giảm ngay); 5) Chọn phương thức thanh toán: Tiền mặt, Chuyển khoản (VietQR tự động) hoặc gạt công tắc "Giao hàng" nếu khách muốn ship hàng online; 6) Bấm Hoàn tất đơn hàng.', 1, N'NOI_BO', 1),
+(7, N'KB_ADMIN_02', N'Hướng dẫn xử lý đơn hàng và hóa đơn', N'don hang, hoa don, xu ly don, xac nhan don, in hoa don, giao hang, huy don, invoices', N'Để quản lý đơn hàng: 1) Vào menu Quản lý hóa đơn (/admin/invoices); 2) Sử dụng các tab trạng thái (Chờ xử lý, Đã xác nhận, Đang chuẩn bị, Đang giao, Đã giao, Đã hủy) hoặc thanh lọc từ khóa/kênh bán; 3) Bấm "Xem chi tiết" để xem hóa đơn; 4) Tiến hành "Xác nhận đơn", chuyển trạng thái hoặc bấm "In hóa đơn" để in phiếu giao hàng cho khách.', 1, N'NOI_BO', 1),
+(8, N'KB_ADMIN_03', N'Hướng dẫn kiểm tra tồn kho và nhập hàng', N'nhap hang, ton kho, kiem kho, dieu chinh ton, kho, inventory, bao ton', N'Để kiểm tra và cập nhật tồn kho: 1) Truy cập Quản lý tồn kho (/admin/inventory); 2) Lọc theo thương hiệu, kích cỡ, màu sắc hoặc tìm theo mã sản phẩm/biến thể; 3) Bấm "Điều chỉnh tồn" để tăng/giảm số lượng thực tế kèm ghi chú lý do (Nhập hàng mới, Kiểm kê định kỳ, Hàng lỗi/xuất hủy); 4) Mọi lịch sử biến động đều được lưu vết trong Lịch sử kho.', 1, N'NOI_BO', 1),
+(9, N'KB_ADMIN_04', N'Hướng dẫn xử lý phiếu hỗ trợ khách hàng', N'phieu ho tro, ho tro khach, support ticket, tra loi khach, khach can gap', N'Để tiếp nhận và phản hồi phiếu hỗ trợ: 1) Vào menu Hỗ trợ > Phiếu hỗ trợ (/admin/support-tickets); 2) Lọc các phiếu trạng thái "Mới"; 3) Bấm "Xem chi tiết" để đọc nội dung và trích đoạn 10 tin nhắn gần nhất của khách với Chatbot; 4) Nhập nội dung giải đáp vào ô "Phản hồi" và bấm Gửi (hệ thống tự động gửi email thông báo cho khách nếu có email, hoặc ghi chú liên hệ SĐT).', 1, N'NOI_BO', 1);
 SET IDENTITY_INSERT [chatbot_faq] OFF;
 GO
 -- Data: chat_hoi_thoai (1 rows)
 SET IDENTITY_INSERT [chat_hoi_thoai] ON;
 INSERT INTO [chat_hoi_thoai] ([id], [session_id], [khach_id], [ip_address], [created_at], [updated_at], [session_token_hash], [ma], [customer_id], [ho_ten], [lien_he], [trang_thai], [nhan_vien_phu_trach_id], [last_message_at], [chua_doc_khach], [chua_doc_nhan_vien], [da_co_nhan_vien], [cho_nhan_vien], [assigned_user_id], [legacy_ticket_id], [last_customer_seen_at], [last_mail_at]) VALUES
-(309, N'b16917f3-2d56-4b08-aad6-0223d9bb5b26', NULL, N'0:0:0:0:0:0:0:1', '2026-11-10 23:37:20.181', '2026-11-10 23:37:43.325', NULL, N'CH0309', 1559, N'manhchimteo', N'reydathu@gmail.com', N'DANG_XU_LY', 1, '2026-11-10 23:37:43.325', 0, 0, 1, 0, 1, NULL, '2026-11-12 21:09:36.869', NULL);
+(309, N'b16917f3-2d56-4b08-aad6-0223d9bb5b26', NULL, N'0:0:0:0:0:0:0:1', '2026-11-10 23:37:20.181', '2026-11-10 23:37:43.325', NULL, N'CH0309', 1559, N'manhchimteo', N'reydathu@gmail.com', N'DANG_XU_LY', 1, '2026-11-10 23:37:43.325', 0, 0, 1, 0, 1, NULL, '2026-12-09 10:12:40.217', NULL);
 SET IDENTITY_INSERT [chat_hoi_thoai] OFF;
 GO
 -- Data: chat_tin_nhan (3 rows)
 SET IDENTITY_INSERT [chat_tin_nhan] ON;
-INSERT INTO [chat_tin_nhan] ([id], [hoi_thoai_id], [sender], [noi_dung], [payload_json], [created_at], [nguoi_gui_loai], [nguoi_gui_id], [loai], [tep_dinh_kem], [da_xem_luc], [client_id], [ip_address]) VALUES
-(2851, 309, N'USER', N'chào shop', NULL, '2026-11-10 23:37:28.276', N'KHACH', 1559, N'VAN_BAN', NULL, '2026-11-10 23:37:34.058', N'fb79ee80-9a9d-456d-8583-4a5c4afc8497', N'0:0:0:0:0:0:0:1'),
-(2852, 309, N'SYSTEM', N'Mình đã chuyển tin nhắn cho nhân viên, bạn sẽ được phản hồi sớm', NULL, '2026-11-10 23:37:28.307', N'HE_THONG', NULL, N'VAN_BAN', NULL, '2026-11-10 23:37:28.368', NULL, NULL),
-(2853, 309, N'STAFF', N'có yc gì vậy ạ', NULL, '2026-11-10 23:37:43.318', N'NHAN_VIEN', 1, N'VAN_BAN', NULL, '2026-11-10 23:37:43.373', N'7735e139-98f7-4a26-8563-efe2ad95ca81', N'0:0:0:0:0:0:0:1');
+INSERT INTO [chat_tin_nhan] ([id], [hoi_thoai_id], [sender], [noi_dung], [payload_json], [created_at], [nguoi_gui_loai], [nguoi_gui_id], [loai], [tep_dinh_kem], [da_xem_luc], [client_id], [ip_address], [faq_id]) VALUES
+(2851, 309, N'USER', N'chào shop', NULL, '2026-11-10 23:37:28.276', N'KHACH', 1559, N'VAN_BAN', NULL, '2026-11-10 23:37:34.058', N'fb79ee80-9a9d-456d-8583-4a5c4afc8497', N'0:0:0:0:0:0:0:1', NULL),
+(2852, 309, N'SYSTEM', N'Mình đã chuyển tin nhắn cho nhân viên, bạn sẽ được phản hồi sớm', NULL, '2026-11-10 23:37:28.307', N'HE_THONG', NULL, N'VAN_BAN', NULL, '2026-11-10 23:37:28.368', NULL, NULL, NULL),
+(2853, 309, N'STAFF', N'có yc gì vậy ạ', NULL, '2026-11-10 23:37:43.318', N'NHAN_VIEN', 1, N'VAN_BAN', NULL, '2026-11-10 23:37:43.373', N'7735e139-98f7-4a26-8563-efe2ad95ca81', N'0:0:0:0:0:0:0:1', NULL);
 SET IDENTITY_INSERT [chat_tin_nhan] OFF;
 GO
 -- Data: chat_action_audit (1 rows)
@@ -4888,14 +4909,14 @@ SET IDENTITY_INSERT [chat_action_audit] OFF;
 GO
 -- Data: admin_chat_hoi_thoai (1 rows)
 SET IDENTITY_INSERT [admin_chat_hoi_thoai] ON;
-INSERT INTO [admin_chat_hoi_thoai] ([id], [session_id], [username], [created_at], [updated_at]) VALUES
-(44, N'adm_1794487837169_ouwrh4j', N'admin', '2026-11-12 19:50:37.213', '2026-11-12 19:50:41.889');
+INSERT INTO [admin_chat_hoi_thoai] ([id], [session_id], [username], [created_at], [updated_at], [user_id]) VALUES
+(44, N'adm_1794487837169_ouwrh4j', N'admin', '2026-11-12 19:50:37.213', '2026-11-12 19:50:41.889', 1);
 SET IDENTITY_INSERT [admin_chat_hoi_thoai] OFF;
 GO
 -- Data: admin_chat_tin_nhan (4 rows)
 SET IDENTITY_INSERT [admin_chat_tin_nhan] ON;
-INSERT INTO [admin_chat_tin_nhan] ([id], [conversation_id], [sender], [noi_dung], [created_at]) VALUES
-(209, 44, N'USER', N'Doanh thu hôm nay', '2026-11-12 19:50:37.226'),
+INSERT INTO [admin_chat_tin_nhan] ([id], [conversation_id], [sender], [noi_dung], [created_at], [faq_id]) VALUES
+(209, 44, N'USER', N'Doanh thu hôm nay', '2026-11-12 19:50:37.226', NULL),
 (210, 44, N'BOT', N'📊 **Báo cáo doanh thu hôm nay (12/11/2026)**:
 - **Tổng doanh thu**: **0 đ** (từ **0** đơn hợp lệ)
 - **Theo phương thức thanh toán**:
@@ -4905,17 +4926,17 @@ INSERT INTO [admin_chat_tin_nhan] ([id], [conversation_id], [sender], [noi_dung]
   + Bán tại quầy (POS): **0 đ** (0 đơn)
   + Trực tuyến (Online): **0 đ** (0 đơn)
 
-👉 [Xem chi tiết trên Dashboard](/admin/dashboard?from=2026-11-12&to=2026-11-12)', '2026-11-12 19:50:37.433'),
-(211, 44, N'USER', N'Đơn chờ xử lý', '2026-11-12 19:50:41.889'),
+👉 [Xem chi tiết trên Dashboard](/admin/dashboard?from=2026-11-12&to=2026-11-12)', '2026-11-12 19:50:37.433', NULL),
+(211, 44, N'USER', N'Đơn chờ xử lý', '2026-11-12 19:50:41.889', NULL),
 (212, 44, N'BOT', N'Tuyệt vời! Hiện tại không có đơn hàng nào đang chờ xử lý.
 
-👉 [Xem Quản lý hóa đơn](/admin/invoices)', '2026-11-12 19:50:41.897');
+👉 [Xem Quản lý hóa đơn](/admin/invoices)', '2026-11-12 19:50:41.897', NULL);
 SET IDENTITY_INSERT [admin_chat_tin_nhan] OFF;
 GO
 -- Data: admin_chat_audit (2 rows)
 SET IDENTITY_INSERT [admin_chat_audit] ON;
-INSERT INTO [admin_chat_audit] ([id], [username], [role], [thoi_gian], [cau_hoi_tom_tat], [cong_cu_da_goi], [session_id]) VALUES
-(105, N'admin', N'ROLE_ADMIN', '2026-11-12 19:50:37.430', N'Doanh thu hôm nay', N'getRevenue', N'adm_1794487837169_ouwrh4j'),
-(106, N'admin', N'ROLE_ADMIN', '2026-11-12 19:50:41.896', N'Đơn chờ xử lý', N'getPendingOrders', N'adm_1794487837169_ouwrh4j');
+INSERT INTO [admin_chat_audit] ([id], [username], [role], [thoi_gian], [cau_hoi_tom_tat], [cong_cu_da_goi], [session_id], [user_id], [conversation_id]) VALUES
+(105, N'admin', N'ROLE_ADMIN', '2026-11-12 19:50:37.430', N'Doanh thu hôm nay', N'getRevenue', N'adm_1794487837169_ouwrh4j', 1, 44),
+(106, N'admin', N'ROLE_ADMIN', '2026-11-12 19:50:41.896', N'Đơn chờ xử lý', N'getPendingOrders', N'adm_1794487837169_ouwrh4j', 1, 44);
 SET IDENTITY_INSERT [admin_chat_audit] OFF;
 GO

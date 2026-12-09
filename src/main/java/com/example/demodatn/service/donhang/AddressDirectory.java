@@ -11,6 +11,7 @@ public class AddressDirectory {
     private final ProvinceRepository provinces;
     private final WardRepository wards;
     private final JdbcTemplate jdbc;
+    public Province province(Integer provinceId){return provinceId==null?null:provinces.findById(provinceId).orElse(null);}
     public List<Ward> wards(Integer provinceId){return provinceId==null?List.of():wards.findByProvince_IdOrderByNameAsc(provinceId);}
     public Ward requireWard(Integer provinceId,Integer wardId){
         if(provinceId==null)throw new IllegalArgumentException("Vui lòng chọn Tỉnh/Thành phố.");

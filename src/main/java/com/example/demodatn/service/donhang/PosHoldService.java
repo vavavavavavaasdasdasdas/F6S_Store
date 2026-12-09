@@ -205,6 +205,24 @@ public class PosHoldService {
 
     @Transactional
     public int cleanup() {
-        var expired=holds.findByExpiresAtLessThanEqual(now());holds.deleteAll(expired);holds.flush();return expired.size();
+        return cleanupAndCollectVariants().cleanedCount();
+    }
+
+    public record CleanupResult(int cleanedCount, Set<Integer> affectedVariants) {}
+
+    @Transactional
+    public CleanupResult cleanupAndCollectVariants() {
+        var expired = holds.findByExpiresAtLessThanEqual(now());
+        Set<Integer> affected = new LinkedHashSet<>();
+        for (var h : expired) {
+            for (var item : h.getItems()) {
+                if (item.getVariant() != null && item.getVariant().getId() != null) {
+                    affected.add(item.getVariant().getId());
+                }
+            }
+        }
+        holds.deleteAll(expired);
+        holds.flush();
+        return new CleanupResult(expired.size(), affected);
     }
 }

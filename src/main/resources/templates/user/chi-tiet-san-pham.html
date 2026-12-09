@@ -58,7 +58,7 @@
                     <span class="badge bg-danger ms-2" id="displayDiscount" th:if="${firstPrice != null and firstPrice.hasPromotion}" th:text="'GIẢM -' + ${firstPrice.discountPercentage} + '%'">-0%</span>
                 </div>
 
-                <form id="addToCartForm" novalidate th:action="@{/cart/add}" method="post">
+                <form id="addToCartForm" novalidate th:action="@{/cart/add}" method="post" th:data-product-id="${product.id}">
                     <!-- Lựa chọn biến thể xếp dọc xuống -->
                     <div class="mb-4 d-flex flex-column gap-3">
                         <input type="hidden" name="variantId" id="selectedVariantId" value="">
@@ -101,14 +101,16 @@
                                     <select id="select-size" class="form-select rounded-3 py-2" style="width: 220px !important; max-width: 220px !important;">
                                         <option value="">-- Chọn kích cỡ --</option>
                                         <option th:each="v : ${variants}"
+                                                th:with="availQty=${availableQuantities != null ? availableQuantities.getOrDefault(v.id, v.quantity) : v.quantity}"
                                                 th:value="${v.id}"
-                                                th:data-qty="${v.quantity}"
+                                                th:data-qty="${availQty}"
+                                                th:data-size-value="'Size ' + ${v.sizeValue}"
                                                 th:data-color-id="${v.color != null ? v.color.id : ''}"
                                                 th:data-finalprice="${variantPrices.get(v.id) != null ? variantPrices.get(v.id).finalPrice : v.price}"
                                                 th:data-origprice="${variantPrices.get(v.id) != null ? variantPrices.get(v.id).originalPrice : v.price}"
                                                 th:data-haspromo="${variantPrices.get(v.id) != null ? variantPrices.get(v.id).hasPromotion : false}"
                                                 th:data-discount="${variantPrices.get(v.id) != null ? variantPrices.get(v.id).discountPercentage : 0}"
-                                                th:text="'Size ' + ${v.sizeValue} + (${v.quantity <= 0} ? ' (Tạm hết hàng)' : ' (Còn ' + ${v.quantity} + ' sản phẩm)')">
+                                                th:text="'Size ' + ${v.sizeValue} + (${availQty <= 0} ? ' (Tạm hết hàng)' : ' (Còn ' + ${availQty} + ' sản phẩm)')">
                                             Size 39 (Còn 12 sản phẩm)
                                         </option>
                                     </select>
@@ -189,7 +191,7 @@
                     </div>
                     <div class="tab-pane fade" id="info" role="tabpanel">
                         <ul>
-                            <li><strong>Thương hiệu:</strong> <span th:text="${product.category.name}"></span></li>
+                            <li><strong>Thương hiệu:</strong> <span th:text="${product.category != null ? product.category.name : 'Chưa phân loại'}"></span></li>
                             <li><strong>Chất liệu:</strong> <span th:each="m,it:${productMaterials}" th:text="${m.name} + (${it.last} ? '' : ', ')"></span></li>
                         </ul>
                     </div>

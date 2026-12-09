@@ -53,7 +53,6 @@ public class VnPayService {
         LocalDateTime now = LocalDateTime.now(VIETNAM_ZONE);
 
         long amount = vnpayTargetAmount(order);
-        boolean isDeposit = isOnlineDeposit(order);
         long vnpAmount = amount * 100L;
 
         TreeMap<String, String> params = new TreeMap<>();
@@ -65,9 +64,7 @@ public class VnPayService {
         params.put("vnp_TxnRef", transactionRef);
         params.put("vnp_OrderInfo", "COMBINED".equalsIgnoreCase(order.getPaymentMethod())
                 ? ("Thanh toan ket hop (CK " + amount + "d) don hang " + order.getOrderCode())
-                : isDeposit
-                        ? ("Dat coc 10% (" + amount + "d) don hang " + order.getOrderCode())
-                        : ("Thanh toan don hang " + order.getOrderCode()));
+                : ("Thanh toan don hang " + order.getOrderCode()));
         params.put("vnp_OrderType", "other");
         params.put("vnp_Locale", "vn");
         params.put("vnp_ReturnUrl", properties.baseUrl() + "/payment/vnpay/return");
@@ -140,11 +137,9 @@ public class VnPayService {
         }
 
         long receivedAmount = parseLong(params.get("vnp_Amount")) / 100L;
-        long fullAmount = order.getFinalAmount() != null ? order.getFinalAmount().longValue() : 0L;
-        boolean isDeposit = isOnlineDeposit(order);
         long expectedAmount = vnpayTargetAmount(order);
 
-        if (receivedAmount != expectedAmount && receivedAmount != fullAmount) {
+        if (receivedAmount != expectedAmount) {
             log.warn("VNPay return amount mismatch: order {} expects {} but got {}", order.getOrderCode(), expectedAmount, receivedAmount);
             return new PaymentResult(false, false, order, "Số tiền thanh toán không khớp");
         }
@@ -160,11 +155,8 @@ public class VnPayService {
                 order.setPaymentReference(transNo);
             }
             String bankCode = params.get("vnp_BankCode");
-            String payDate = params.get("vnp_PayDate");
             if ("COMBINED".equalsIgnoreCase(order.getPaymentMethod())) {
                 order.setPaymentNote("Kết hợp: VNPay đã thanh toán phần chuyển khoản (" + receivedAmount + " ₫) qua " + (bankCode != null ? bankCode : "VNPAY") + " (GD: " + transNo + ")");
-            } else if (isDeposit) {
-                order.setPaymentNote("VNPay đã cọc 10% (" + receivedAmount + " ₫) qua " + (bankCode != null ? bankCode : "VNPAY") + " (GD: " + transNo + ")");
             } else {
                 order.setPaymentNote("VNPay thanh toán thành công qua " + (bankCode != null ? bankCode : "VNPAY") + " (GD: " + transNo + ")");
             }
@@ -189,9 +181,8 @@ public class VnPayService {
         }
 
         long receivedAmount = parseLong(params.get("vnp_Amount")) / 100L;
-        long fullAmount = order.getFinalAmount() != null ? order.getFinalAmount().longValue() : 0L;
         long expectedAmount = vnpayTargetAmount(order);
-        if (receivedAmount != expectedAmount && receivedAmount != fullAmount) {
+        if (receivedAmount != expectedAmount) {
             return Map.of("RspCode", "04", "Message", "Invalid amount");
         }
 
@@ -227,11 +218,8 @@ public class VnPayService {
             order.setPaymentStatus("PAID");
             String transNo = prefix + System.currentTimeMillis();
             order.setPaymentReference(transNo);
-            boolean isDeposit = isOnlineDeposit(order);
             if ("COMBINED".equalsIgnoreCase(order.getPaymentMethod())) {
                 order.setPaymentNote("Kết hợp: VNPay Demo xác nhận phần chuyển khoản (" + vnpayTargetAmount(order) + " ₫ - " + transNo + ")");
-            } else if (isDeposit) {
-                order.setPaymentNote("VNPay Demo đã cọc 10% (" + vnpayTargetAmount(order) + " ₫ - " + transNo + ")");
             } else {
                 order.setPaymentNote("VNPay Demo xác nhận thành công (" + transNo + ")");
             }
@@ -242,20 +230,13 @@ public class VnPayService {
         }
     }
 
-    private boolean isOnlineDeposit(Order order) {
-        return "ONLINE".equalsIgnoreCase(order.getOrderType())
-                && order.getFinalAmount() != null
-                && order.getFinalAmount().compareTo(new java.math.BigDecimal("3000000")) >= 0;
-    }
-
     private long vnpayTargetAmount(Order order) {
         if ("COMBINED".equalsIgnoreCase(order.getPaymentMethod())
                 && order.getTransferAmount() != null
                 && order.getTransferAmount() > 0) {
             return order.getTransferAmount();
         }
-        long fullAmount = order.getFinalAmount() != null ? order.getFinalAmount().longValue() : 0L;
-        return isOnlineDeposit(order) ? Math.round(fullAmount * 0.1) : fullAmount;
+        return order.getFinalAmount() != null ? order.getFinalAmount().longValue() : 0L;
     }
 
     public LocalCheckoutStatus localCheckoutStatus(Map<String, String> params) {

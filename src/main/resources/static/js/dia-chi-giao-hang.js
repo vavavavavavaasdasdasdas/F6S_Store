@@ -57,10 +57,12 @@
    data.set('latitude',lat.value);data.set('longitude',lng.value);data.set('coordinateSource',source.value);
    data.set('scope',root.dataset.scope);data.set('voucherCode',appliedVoucher);
    try{const result=await jsonPost('/shipping/quote',data,quoteRequest.signal);if(current!==revision)return;const q=result.shipping;
-    text(form,'[data-delivery-fee]',q.freeShip?'Miễn phí vận chuyển':money(q.shippingFee));text(root,'[data-delivery-distance]',q.distanceKm==null?'Chưa xác định':new Intl.NumberFormat('vi-VN').format(q.distanceKm)+' km (đường chim bay)');text(root,'[data-delivery-note]',q.note);text(root,'[data-delivery-hint]',q.hint);
-    form.querySelectorAll('[data-subtotal]').forEach(el=>{el.textContent=money(result.subtotal);el.dataset.subtotal=result.subtotal;});
-    form.querySelectorAll('[data-total]').forEach(el=>{el.textContent=money(result.total);el.dataset.amount=result.total;});
-    form.querySelectorAll('[data-discount-row]').forEach(el=>el.hidden=!result.valid||Number(result.discountAmount)===0);text(form,'[data-discount]','− '+money(result.discountAmount));text(form,'[data-voucher-message]',result.message);
+    text(form,'[data-delivery-fee]',q.freeShip?'Miễn phí vận chuyển':money(q.shippingFee));text(root,'[data-delivery-note]',q.note);text(root,'[data-delivery-hint]',q.hint);
+    if(root.dataset.scope!=='admin'){
+     form.querySelectorAll('[data-subtotal]').forEach(el=>{el.textContent=money(result.subtotal);el.dataset.subtotal=result.subtotal;});
+     form.querySelectorAll('[data-total]').forEach(el=>{el.textContent=money(result.total);el.dataset.amount=result.total;});
+     form.querySelectorAll('[data-discount-row]').forEach(el=>el.hidden=!result.valid||Number(result.discountAmount)===0);text(form,'[data-discount]','− '+money(result.discountAmount));text(form,'[data-voucher-message]',result.message);
+    }
     if(!['GPS','GHIM_TAY'].includes(source.value)){lat.value=q.latitude??'';lng.value=q.longitude??'';source.value=q.coordinateSource||'';drawPoint();}
    }catch(error){if(error.name!=='AbortError'&&current===revision){text(root,'[data-delivery-note]',error.message||'Chưa báo được phí. Cửa hàng sẽ tính lại khi đặt đơn.');}}
    finally{if(current===revision)busy(false);}

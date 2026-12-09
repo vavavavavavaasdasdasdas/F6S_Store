@@ -41,12 +41,14 @@ class DiscountWorkflowIntegrationTest {
   int promotion=jdbc.queryForObject("INSERT promotions(name,discount_type,discount_value,start_date,end_date,status) OUTPUT INSERTED.id VALUES(N'Đợt kiểm thử chọn sản phẩm','PERCENT',10,'20000101','21000101',1)",Integer.class);
   int variant=com.example.demodatn.CatalogTestFixtures.variant(jdbc);
   int product=jdbc.queryForObject("SELECT product_id FROM product_variants WHERE id=?",Integer.class,variant);
-  com.example.demodatn.CatalogTestFixtures.variant(jdbc);
+  int activeVariant=com.example.demodatn.CatalogTestFixtures.variant(jdbc);
   jdbc.update("UPDATE products SET status=0 WHERE id=?",product);
   String html=mvc.perform(get("/admin/promotions/"+promotion+"/products").with(user("admin").roles("ADMIN"))).andExpect(status().isOk()).andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
   assertFalse(html.contains("id=\"product-"+product+"\""));assertFalse(html.contains("<th>Trạng thái</th>"));assertTrue(html.contains("role=\"switch\""));
   var original=jdbc.queryForList("SELECT id,product_id FROM promotion_details WHERE promotion_id=? ORDER BY id",promotion);
   mvc.perform(post("/admin/promotions/"+promotion+"/products").with(user("admin").roles("ADMIN")).with(csrf()).param("visibleIds",""+product).param("productIds",""+product)).andExpect(status().isFound()).andExpect(flash().attributeExists("error"));
   assertEquals(original,jdbc.queryForList("SELECT id,product_id FROM promotion_details WHERE promotion_id=? ORDER BY id",promotion));
+  mvc.perform(post("/admin/promotions/"+promotion+"/products").with(user("admin").roles("ADMIN")).with(csrf()).param("visibleIds",""+activeVariant).param("productIds",""+activeVariant))
+          .andExpect(status().isFound()).andExpect(redirectedUrl("/admin/promotions")).andExpect(flash().attributeExists("message"));
  }
 }

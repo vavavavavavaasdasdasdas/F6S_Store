@@ -31,6 +31,13 @@ public class ShippingFeeService {
         this.ghnService = ghnService;
     }
     private static final double EARTH_RADIUS_KM=6371.0088;
+    public static final BigDecimal FREE_SHIP_THRESHOLD = new BigDecimal("3000000");
+    public static final String FREE_SHIP_NOTE = "Miễn phí vận chuyển (đơn trên 3.000.000 đ)";
+
+    public static boolean isFreeShipEligible(BigDecimal orderValue) {
+        return orderValue != null && orderValue.compareTo(FREE_SHIP_THRESHOLD) > 0;
+    }
+
     public record Quote(BigDecimal shippingFee,BigDecimal distanceKm,BigDecimal latitude,BigDecimal longitude,String coordinateSource,boolean freeShip,String note,String hint,String fullAddress,String provinceCode,String wardCode,String wardName) {}
     public ShippingSettings settings(){return settings.findById(1).orElseThrow(()->new IllegalStateException("Thiếu cấu hình phí vận chuyển. Chạy migration016."));}
     public static int quantity(List<CartItemDto> items){int n=0;for(var item:items){if(item.getQuantity()==null || item.getQuantity()<1)throw new IllegalArgumentException("Số lượng sản phẩm không hợp lệ.");n=Math.addExact(n,item.getQuantity());}return n;}
@@ -57,19 +64,25 @@ public class ShippingFeeService {
     }
     public void prepare(DeliveryAddressForm form,String client){var w=validateAddress(form);if(form.getLatitude()==null || "TAM_PHUONG_XA".equals(form.getCoordinateSource()))geocoding.wardCenter(w,client);}
     public Quote quote(DeliveryAddressForm form,int quantity,boolean allowGeocoding,String client){
-        var s=settings();validatePoint(form);Ward ward=form.getWardId()==null?null:directory.requireWard(form.getProvinceId(),form.getWardId());
+        return quote(form, quantity, BigDecimal.ZERO, allowGeocoding, client);
+    }
+    public Quote quote(DeliveryAddressForm form,int quantity,BigDecimal orderValue,boolean allowGeocoding,String client){
+        var s=settings();validatePoint(form);
+        Ward ward=form.getWardId()==null?null:directory.requireWard(form.getProvinceId(),form.getWardId());
+        Province province=ward!=null?ward.getProvince():directory.province(form.getProvinceId());
         GeocodingService.Point point=null;String source=null;
         if(form.getLatitude()!=null && Set.of("GPS","GHIM_TAY").contains(Objects.toString(form.getCoordinateSource(),""))){point=GeocodingService.point(form.getLatitude(),form.getLongitude());source=form.getCoordinateSource();}
         else if(ward!=null){var found=ward.getLatitude()!=null && ward.getLongitude()!=null?Optional.of(GeocodingService.point(ward.getLatitude(),ward.getLongitude())):allowGeocoding?geocoding.wardCenter(ward,client):Optional.<GeocodingService.Point>empty();if(found.isPresent()){point=found.get();source="TAM_PHUONG_XA";}}
         BigDecimal distance=point==null?null:haversine(s.getOriginLatitude(),s.getOriginLongitude(),point.latitude(),point.longitude());
-        boolean free=quantity>=s.getFreeQuantity();
+        BigDecimal safeOrderValue = orderValue != null ? orderValue : BigDecimal.ZERO;
+        boolean free = isFreeShipEligible(safeOrderValue);
         String address=ward==null || form.getStreetAddress()==null || form.getStreetAddress().isBlank()?null:form.getStreetAddress().trim()+", "+ward.getName()+", "+ward.getProvince().getName();
 
-        var ghnQuote = ghnService.calculateFee(ward, quantity, BigDecimal.ZERO);
+        var ghnQuote = ghnService.calculateFee(province, ward, distance, quantity, safeOrderValue);
         BigDecimal fee = free ? BigDecimal.ZERO : ghnQuote.fee();
-        String note = free ? "Miễn phí vận chuyển F6S" : ghnQuote.serviceName();
+        String note = free ? FREE_SHIP_NOTE : ghnQuote.serviceName();
 
-        return new Quote(fee,distance,point==null?null:point.latitude(),point==null?null:point.longitude(),source,free,note,"",address,ward==null?null:ward.getProvince().getAdministrativeCode(),ward==null?null:ward.getCode(),ward==null?null:ward.getName());
+        return new Quote(fee,distance,point==null?null:point.latitude(),point==null?null:point.longitude(),source,free,note,"",address,province==null?null:province.getAdministrativeCode(),ward==null?null:ward.getCode(),ward==null?null:ward.getName());
     }
     public void apply(Order order,DeliveryAddressForm form,int quantity){
         var ward=validateAddress(form);
@@ -79,15 +92,35 @@ public class ShippingFeeService {
         order.setLatitude(form.getLatitude());order.setLongitude(form.getLongitude());order.setCoordinateSource(form.getCoordinateSource());
 
         var s=settings();
-        boolean free=quantity>=s.getFreeQuantity();
-        var ghnQuote = ghnService.calculateFee(ward, quantity, order.getTotalAmount());
+        GeocodingService.Point point=null;
+        if(form.getLatitude()!=null && form.getLongitude()!=null){point=GeocodingService.point(form.getLatitude(),form.getLongitude());}
+        else if(ward.getLatitude()!=null && ward.getLongitude()!=null){point=GeocodingService.point(ward.getLatitude(),ward.getLongitude());}
+        BigDecimal distance=point==null?null:haversine(s.getOriginLatitude(),s.getOriginLongitude(),point.latitude(),point.longitude());
+
+        BigDecimal orderVal = order.getTotalAmount() != null ? order.getTotalAmount() : BigDecimal.ZERO;
+        boolean free = isFreeShipEligible(orderVal);
+        var ghnQuote = ghnService.calculateFee(ward.getProvince(), ward, distance, quantity, orderVal);
         BigDecimal fee = free ? BigDecimal.ZERO : ghnQuote.fee();
 
-        order.setDistanceKm(null);
+        order.setDistanceKm(distance);
         order.setShippingFee(fee);
         order.setFreeShip(free);
-        order.setShippingNote(free ? "Miễn phí vận chuyển F6S" : ghnQuote.serviceName());
+        order.setShippingNote(free ? FREE_SHIP_NOTE : ghnQuote.serviceName());
         order.setShippingPolicyVersion(1);
+    }
+    public void reconcileOrderValue(Order order, int quantity, BigDecimal netOrderValue) {
+        if (order == null || "POS".equals(order.getOrderType())) return;
+        BigDecimal safeVal = netOrderValue != null ? netOrderValue : BigDecimal.ZERO;
+        if (isFreeShipEligible(safeVal)) {
+            order.setFreeShip(true);
+            order.setShippingFee(BigDecimal.ZERO);
+            order.setShippingNote(FREE_SHIP_NOTE);
+        } else if (order.getProvince() != null) {
+            var ghnQuote = ghnService.calculateFee(order.getProvince(), order.getWard(), order.getDistanceKm(), quantity, safeVal);
+            order.setFreeShip(false);
+            order.setShippingFee(ghnQuote.fee());
+            order.setShippingNote(ghnQuote.serviceName());
+        }
     }
     @Transactional public void update(ShippingSettingsForm form){
         var errors=validator.validate(form);if(!errors.isEmpty()){var e=errors.iterator().next();throw new PeopleValidationException(e.getPropertyPath().toString(),"Kiểm tra giá trị cấu hình vận chuyển.");}

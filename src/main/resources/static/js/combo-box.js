@@ -530,6 +530,9 @@
 
     select.addEventListener('combo:sync', () => {
       syncFromSelect();
+      if (!listbox.hidden) {
+        renderListbox(isFiltering ? input.value : '');
+      }
     });
 
     const observer = new MutationObserver(() => {

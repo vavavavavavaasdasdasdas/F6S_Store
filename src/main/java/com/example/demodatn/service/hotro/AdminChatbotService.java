@@ -6,9 +6,11 @@ import com.example.demodatn.dto.hotro.ChatbotMessageResponse;
 import com.example.demodatn.entity.hotro.AdminChatAudit;
 import com.example.demodatn.entity.hotro.AdminChatConversation;
 import com.example.demodatn.entity.hotro.AdminChatMessage;
+import com.example.demodatn.entity.nhanvien.User;
 import com.example.demodatn.repository.hotro.AdminChatAuditRepository;
 import com.example.demodatn.repository.hotro.AdminChatConversationRepository;
 import com.example.demodatn.repository.hotro.AdminChatMessageRepository;
+import com.example.demodatn.repository.nhanvien.UserRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
@@ -32,6 +34,7 @@ public class AdminChatbotService {
     private final AdminChatConversationRepository conversationRepository;
     private final AdminChatMessageRepository messageRepository;
     private final AdminChatAuditRepository auditRepository;
+    private final UserRepository userRepository;
 
     @Value("${shop.chatbot.provider:${CHATBOT_PROVIDER:RULES}}")
     private String configuredProvider;
@@ -46,12 +49,14 @@ public class AdminChatbotService {
                                @Qualifier("adminLlmChatbotEngine") AdminChatbotEngine llmEngine,
                                AdminChatConversationRepository conversationRepository,
                                AdminChatMessageRepository messageRepository,
-                               AdminChatAuditRepository auditRepository) {
+                               AdminChatAuditRepository auditRepository,
+                               UserRepository userRepository) {
         this.rulesEngine = rulesEngine;
         this.llmEngine = llmEngine;
         this.conversationRepository = conversationRepository;
         this.messageRepository = messageRepository;
         this.auditRepository = auditRepository;
+        this.userRepository = userRepository;
     }
 
     public void setConfiguredProvider(String provider) {
@@ -84,6 +89,9 @@ public class AdminChatbotService {
         }
 
         String username = authentication != null ? authentication.getName() : "anonymous";
+        User actorUser = (authentication != null && !"anonymous".equals(username))
+                ? userRepository.findByUsername(username).orElse(null)
+                : null;
         String roleStr = authentication != null
                 ? authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).collect(Collectors.joining(","))
                 : "NONE";
@@ -95,11 +103,15 @@ public class AdminChatbotService {
                     AdminChatConversation c = new AdminChatConversation();
                     c.setSessionId(finalSessionId);
                     c.setUsername(username);
+                    c.setUser(actorUser);
                     c.setCreatedAt(LocalDateTime.now());
                     c.setUpdatedAt(LocalDateTime.now());
                     return conversationRepository.save(c);
                 });
 
+        if (conversation.getUser() == null && actorUser != null) {
+            conversation.setUser(actorUser);
+        }
         conversation.setUpdatedAt(LocalDateTime.now());
         conversationRepository.save(conversation);
 
@@ -119,6 +131,8 @@ public class AdminChatbotService {
         try {
             AdminChatAudit audit = new AdminChatAudit();
             audit.setUsername(username);
+            audit.setUser(actorUser);
+            audit.setConversation(conversation);
             audit.setRole(roleStr);
             audit.setThoiGian(LocalDateTime.now());
             String summary = maskSensitiveInfo(msg);
@@ -146,6 +160,7 @@ public class AdminChatbotService {
     public void clearConversation(String sessionId) {
         if (sessionId == null || sessionId.isBlank()) return;
         conversationRepository.findBySessionId(sessionId).ifPresent(c -> {
+            auditRepository.detachConversation(c.getId());
             messageRepository.deleteAll(messageRepository.findAllBySessionId(sessionId));
             conversationRepository.delete(c);
         });

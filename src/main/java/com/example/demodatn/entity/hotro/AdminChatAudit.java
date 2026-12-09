@@ -1,5 +1,6 @@
 package com.example.demodatn.entity.hotro;
 
+import com.example.demodatn.entity.nhanvien.User;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -22,6 +23,14 @@ public class AdminChatAudit {
 
     @Column(name = "username", nullable = false, length = 100)
     private String username;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    private User user;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "conversation_id")
+    private AdminChatConversation conversation;
 
     @Column(name = "role", nullable = false, length = 50)
     private String role;

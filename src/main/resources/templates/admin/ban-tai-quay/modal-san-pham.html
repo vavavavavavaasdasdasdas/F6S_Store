@@ -10,8 +10,6 @@
                     <th scope="col" style="width: 90px;">Mã SP</th>
                     <th scope="col">Tên sản phẩm</th>
                     <th scope="col" style="width: 100px;">Màu sắc</th>
-                    <th scope="col" style="width: 100px;">Chất liệu</th>
-                    <th scope="col" style="width: 100px;">Đế giày</th>
                     <th scope="col" style="width: 75px;" class="text-center">Kích cỡ</th>
                     <th scope="col" style="width: 85px;" class="text-center">Tồn kho</th>
                     <th scope="col" style="width: 130px;">Giá bán</th>
@@ -21,24 +19,22 @@
             </thead>
             <tbody>
                 <tr th:if="${isEmpty}">
-                    <td colspan="11" class="text-center py-4 text-muted">Không có sản phẩm nào phù hợp với bộ lọc hiện tại.</td>
+                    <td colspan="9" class="text-center py-4 text-muted">Không có sản phẩm nào phù hợp với bộ lọc hiện tại.</td>
                 </tr>
                 <tr th:each="v,iter : ${variants}" class="pos-modal-row" th:data-variant-id="${v.id}">
                     <td class="row-number text-center" th:text="${currentPage * 12 + iter.count}">1</td>
                     <td class="small fw-semibold text-muted" th:text="${v.productCode}">SP001</td>
                     <td>
-                        <span class="fw-semibold text-dark" th:text="${v.productName}">Tên sản phẩm</span>
+                        <span class="fw-semibold text-dark" data-modal-name th:text="${v.productName}">Tên sản phẩm</span>
                     </td>
                     <td>
                         <div class="d-flex align-items-center gap-2">
                             <span class="pos-color-dot" th:style="'background-color:' + ${v.colorHex}"></span>
-                            <span th:text="${v.colorName}">Trắng</span>
+                            <span data-modal-color th:text="${v.colorName}">Trắng</span>
                         </div>
                     </td>
-                    <td th:text="${v.materialName}">Da</td>
-                    <td th:text="${v.soleName}">Cao su</td>
                     <td class="text-center">
-                        <span class="badge bg-secondary-subtle text-dark border px-2 py-1" th:text="${v.sizeValue}">40</span>
+                        <span class="badge bg-secondary-subtle text-dark border px-2 py-1" data-modal-size th:text="${v.sizeValue}">40</span>
                     </td>
                     <td class="text-center">
                         <span class="pos-modal-stock-badge badge"

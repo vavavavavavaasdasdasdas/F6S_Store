@@ -52,6 +52,7 @@ public class AdminPosController {
     private final com.example.demodatn.repository.donhang.ProvinceRepository provinces;
     private final com.example.demodatn.repository.khachhang.ShippingAddressRepository shippingAddresses;
     private final com.example.demodatn.service.donhang.VnPayService vnPayService;
+    private final com.example.demodatn.service.donhang.PosStockReservationService stockReservations;
 
     @GetMapping("/admin/ban-online")
     public String banOnlineRedirect() {
@@ -59,23 +60,38 @@ public class AdminPosController {
     }
 
     private void clearCart(HttpSession session) {
+        Set<Integer> affected = new LinkedHashSet<>();
+        Object rawCart = session.getAttribute("posCart");
+        if (rawCart instanceof List<?> list) {
+            for (Object o : list) {
+                if (o instanceof CartItemDto ci && ci.getVariantId() != null) {
+                    affected.add(ci.getVariantId());
+                }
+            }
+        }
         for (String key : List.of("posCart", "posCheckoutToken", "posLoadedHold", "posHeldRequest", "posHoldReview", "posPaymentReference")) {
             session.removeAttribute(key);
+        }
+        stockReservations.clearSession(session);
+        if (!affected.isEmpty()) {
+            stockReservations.notifyVariantsChanged(affected);
         }
     }
 
     private void syncLoadedHold(HttpSession session, Principal principal) {
         Long loadedId = (Long) session.getAttribute("posLoadedHold");
-        if (loadedId == null || principal == null) return;
-        try {
-            var req = (PosCheckoutRequest) session.getAttribute("posHeldRequest");
-            if (req == null) {
-                req = new PosCheckoutRequest();
-                req.setPaymentMethod("CASH");
+        if (loadedId != null && principal != null) {
+            try {
+                var req = (PosCheckoutRequest) session.getAttribute("posHeldRequest");
+                if (req == null) {
+                    req = new PosCheckoutRequest();
+                    req.setPaymentMethod("CASH");
+                }
+                holds.save(principal.getName(), cart(session), req, loadedId, "POS", null);
+            } catch (Exception ignored) {
             }
-            holds.save(principal.getName(), cart(session), req, loadedId, "POS", null);
-        } catch (Exception ignored) {
         }
+        stockReservations.syncSession(session);
     }
 
     @SuppressWarnings("unchecked")
@@ -96,6 +112,35 @@ public class AdminPosController {
             session.setAttribute("posCart", cart);
         }
         return cart;
+    }
+
+    private String activePromoNames(List<CartItemDto> cart) {
+        if (cart == null || cart.isEmpty()) return "";
+        return cart.stream()
+                .filter(CartItemDto::isHasPromotion)
+                .map(CartItemDto::getPromotionName)
+                .filter(s -> s != null && !s.isBlank())
+                .distinct()
+                .collect(java.util.stream.Collectors.joining(", "));
+    }
+
+    private List<VoucherService.CheckoutVoucher> posVouchers(List<CartItemDto> cart, Integer customerId) {
+        if (cart == null || cart.isEmpty()) return List.of();
+        BigDecimal subtotal = cart.stream().map(CartItemDto::getTotalPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
+        var customer = customerId == null ? null : customers.findById(customerId).filter(c -> Boolean.TRUE.equals(c.getStatus())).orElse(null);
+        return vouchers.checkoutOptions(customer, subtotal);
+    }
+
+    @GetMapping("/admin/pos/vouchers")
+    @ResponseBody
+    public ResponseEntity<?> listPosVouchers(@RequestParam(required = false) Integer customerId, HttpSession session) {
+        synchronized (session) {
+            var cart = cart(session);
+            if (!cart.isEmpty()) {
+                try { pricing.refreshCart(cart); } catch (Exception ignored) {}
+            }
+            return ResponseEntity.ok(posVouchers(cart, customerId));
+        }
     }
 
     @GetMapping("/admin/pos")
@@ -137,12 +182,14 @@ public class AdminPosController {
                             lineWarnings.put(item.getVariantId(), "Giá đã thay đổi. Xác nhận giá mới trước khi thanh toán.");
                         }
                         item.setPrice(current);
-                        if (v.getQuantity() < item.getQuantity()) {
-                            lineWarnings.put(item.getVariantId(), v.getQuantity() == 0 ? "Hết hàng. Xóa dòng hoặc chờ nhập hàng." : "Không đủ tồn kho. Giảm số lượng và lưu lại.");
+                        int maxForTab = stockReservations.maxQuantityForPosSession(v, session);
+                        if (maxForTab < item.getQuantity()) {
+                            lineWarnings.put(item.getVariantId(), maxForTab == 0 ? "Hết hàng. Xóa dòng hoặc chờ nhập hàng." : "Không đủ tồn kho khả dụng. Giảm số lượng và lưu lại.");
                         }
                     }
                 }
             }
+            stockReservations.syncSession(session);
             try {
                 pricing.refreshCart(cart);
             } catch (IllegalArgumentException ex) {
@@ -164,10 +211,11 @@ public class AdminPosController {
             model.addAttribute("total", subtotalAmount);
             model.addAttribute("originalTotal", originalTotalAmount);
             model.addAttribute("promoDiscount", promoDiscountAmount);
+            model.addAttribute("promoNames", activePromoNames(cart));
 
             Map<Integer, Integer> physicalStockMap = new HashMap<>();
             for (var item : cart) {
-                variants.findById(item.getVariantId()).ifPresent(v -> physicalStockMap.put(v.getId(), v.getQuantity()));
+                variants.findById(item.getVariantId()).ifPresent(v -> physicalStockMap.put(v.getId(), stockReservations.maxQuantityForPosSession(v, session)));
             }
             model.addAttribute("physicalStockMap", physicalStockMap);
 
@@ -182,6 +230,8 @@ public class AdminPosController {
                 }
                 model.addAttribute("posCheckoutRequest", request);
             }
+            var activeReq = (PosCheckoutRequest) model.getAttribute("posCheckoutRequest");
+            model.addAttribute("availableVouchers", posVouchers(cart, activeReq != null ? activeReq.getCustomerId() : null));
             model.addAttribute("checkoutToken", session.getAttribute("posCheckoutToken"));
             if (session.getAttribute("posPaymentReference") == null) {
                 session.setAttribute("posPaymentReference", VietQrService.newReference());
@@ -247,6 +297,7 @@ public class AdminPosController {
         var pageResult = catalogQuery.variants(keyword, categoryId, colorId, materialId, soleId, sizeId, priceRange, page);
         var nf = java.text.NumberFormat.getInstance(new Locale("vi", "VN"));
         var cart = cart(session);
+        stockReservations.syncSession(session);
         Map<Integer, Integer> inCartMap = new HashMap<>();
         for (var item : cart) {
             inCartMap.merge(item.getVariantId(), item.getQuantity(), Integer::sum);
@@ -256,7 +307,8 @@ public class AdminPosController {
         for (var v : pageResult.getContent()) {
             var pInfo = pricing.calculatePrice(v);
             int inCart = inCartMap.getOrDefault(v.getId(), 0);
-            int available = Math.max(0, v.getQuantity() - inCart);
+            int maxForSession = stockReservations.maxQuantityForPosSession(v, session);
+            int available = Math.max(0, maxForSession - inCart);
             dtoList.add(new ModalVariantDto(
                     v.getId(),
                     v.getProduct().getName(),
@@ -316,16 +368,17 @@ public class AdminPosController {
             if (!ProductSalePolicy.isSelling(variant)) {
                 return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Sản phẩm đã ngừng bán: " + variant.getProduct().getName()));
             }
-            if (variant.getQuantity() <= 0) {
-                return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Biến thể đã hết hàng trong kho."));
+            int maxAllowed = stockReservations.maxQuantityForPosSession(variant, session);
+            if (maxAllowed <= 0) {
+                return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Biến thể đã hết hàng khả dụng trong kho."));
             }
 
             final Integer targetVariantId = variant.getId();
             var cart = cart(session);
             var item = cart.stream().filter(i -> i.getVariantId().equals(targetVariantId)).findFirst().orElse(null);
             int currentQty = item == null ? 0 : item.getQuantity();
-            if (currentQty + 1 > variant.getQuantity()) {
-                return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Số lượng vượt quá tồn kho hiện tại (" + variant.getQuantity() + ")."));
+            if (currentQty + 1 > maxAllowed) {
+                return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Số lượng vượt quá tồn kho khả dụng hiện tại (" + maxAllowed + ")."));
             }
 
             var pInfo = pricing.calculatePrice(variant);
@@ -359,28 +412,32 @@ public class AdminPosController {
             session.removeAttribute("posCheckoutToken");
             pricing.refreshCart(cart);
             syncLoadedHold(session, principal);
+            stockReservations.notifyVariantsChanged(List.of(variant.getId()));
             BigDecimal total = cart.stream().map(CartItemDto::getTotalPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
             BigDecimal originalTotal = cart.stream().map(CartItemDto::getOriginalTotalPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
             BigDecimal promoDiscount = originalTotal.subtract(total);
             if (promoDiscount.compareTo(BigDecimal.ZERO) < 0) promoDiscount = BigDecimal.ZERO;
             int totalItems = cart.stream().mapToInt(CartItemDto::getQuantity).sum();
-            int newAvailable = Math.max(0, variant.getQuantity() - (currentQty + 1));
-            return ResponseEntity.ok(Map.of(
-                    "success", true,
-                    "message", "Đã thêm " + variant.getProduct().getName() + " (" + variant.getSize().getSizeValue() + " - " + variant.getColor().getName() + ") vào giỏ hàng.",
-                    "variantId", variant.getId(),
-                    "availableQuantity", newAvailable,
-                    "inCartQuantity", currentQty + 1,
-                    "total", total,
-                    "originalTotal", originalTotal,
-                    "promoDiscount", promoDiscount,
-                    "totalItems", totalItems
-            ));
+            int newAvailable = Math.max(0, maxAllowed - (currentQty + 1));
+            Map<String, Object> scanPayload = new LinkedHashMap<>();
+            scanPayload.put("success", true);
+            scanPayload.put("message", "Đã thêm " + variant.getProduct().getName() + " (" + variant.getSize().getSizeValue() + " - " + variant.getColor().getName() + ") vào giỏ hàng.");
+            scanPayload.put("variantId", variant.getId());
+            scanPayload.put("availableQuantity", newAvailable);
+            scanPayload.put("inCartQuantity", currentQty + 1);
+            scanPayload.put("total", total);
+            scanPayload.put("originalTotal", originalTotal);
+            scanPayload.put("promoDiscount", promoDiscount);
+            scanPayload.put("promoNames", activePromoNames(cart));
+            scanPayload.put("totalItems", totalItems);
+            scanPayload.put("availableVouchers", posVouchers(cart, null));
+            return ResponseEntity.ok(scanPayload);
         }
     }
 
     @PostMapping("/admin/pos/add")
     public Object add(@RequestParam Integer variantId, @RequestParam(defaultValue = "1") Integer quantity,
+                      @RequestParam(required = false) Integer customerId,
                       @RequestHeader(value = "X-Requested-With", required = false) String requestedWith,
                       HttpSession session, Principal principal, RedirectAttributes flash) {
         synchronized (session) {
@@ -393,8 +450,9 @@ public class AdminPosController {
                 var item = cart.stream().filter(i -> i.getVariantId().equals(variantId)).findFirst().orElse(null);
                 long currentQty = item == null ? 0L : item.getQuantity();
                 long totalQty = quantity + currentQty;
-                if (totalQty > v.getQuantity()) {
-                    throw new IllegalArgumentException("Số lượng vượt quá tồn kho hiện tại (" + v.getQuantity() + ").");
+                int maxAllowed = stockReservations.maxQuantityForPosSession(v, session);
+                if (totalQty > maxAllowed) {
+                    throw new IllegalArgumentException("Số lượng vượt quá tồn kho khả dụng hiện tại (" + maxAllowed + ").");
                 }
                 var pInfo = pricing.calculatePrice(v);
                 if (item == null) {
@@ -427,6 +485,7 @@ public class AdminPosController {
                 session.removeAttribute("posCheckoutToken");
                 pricing.refreshCart(cart);
                 syncLoadedHold(session, principal);
+                stockReservations.notifyVariantsChanged(List.of(v.getId()));
 
                 if ("XMLHttpRequest".equalsIgnoreCase(requestedWith)) {
                     pricing.refreshCart(cart);
@@ -435,7 +494,7 @@ public class AdminPosController {
                     BigDecimal promoDiscount = originalTotal.subtract(subtotal);
                     if (promoDiscount.compareTo(BigDecimal.ZERO) < 0) promoDiscount = BigDecimal.ZERO;
                     int totalItems = cart.stream().mapToInt(CartItemDto::getQuantity).sum();
-                    int newAvailable = Math.max(0, v.getQuantity() - (int) totalQty);
+                    int newAvailable = Math.max(0, maxAllowed - (int) totalQty);
 
                     List<Map<String, Object>> cartList = cart.stream().map(ci -> {
                         Map<String, Object> m = new HashMap<>();
@@ -454,23 +513,25 @@ public class AdminPosController {
                         m.put("totalPrice", ci.getTotalPrice());
                         m.put("hasPromotion", ci.isHasPromotion());
                         m.put("promotionName", ci.getPromotionName() != null ? ci.getPromotionName() : "");
-                        int phys = variants.findById(ci.getVariantId()).map(ProductVariant::getQuantity).orElse(99);
-                        m.put("maxQuantity", phys);
+                        int maxQty = variants.findById(ci.getVariantId()).map(pv -> stockReservations.maxQuantityForPosSession(pv, session)).orElse(99);
+                        m.put("maxQuantity", maxQty);
                         return m;
                     }).toList();
 
-                    return ResponseEntity.ok(Map.of(
-                            "success", true,
-                            "message", "Đã thêm " + v.getProduct().getName() + " (" + v.getSize().getSizeValue() + " - " + v.getColor().getName() + ") vào giỏ hàng.",
-                            "variantId", v.getId(),
-                            "availableQuantity", newAvailable,
-                            "inCartQuantity", (int) totalQty,
-                            "total", subtotal,
-                            "originalTotal", originalTotal,
-                            "promoDiscount", promoDiscount,
-                            "totalItems", totalItems,
-                            "cartItems", cartList
-                    ));
+                    Map<String, Object> payload = new LinkedHashMap<>();
+                    payload.put("success", true);
+                    payload.put("message", "Đã thêm " + v.getProduct().getName() + " (" + v.getSize().getSizeValue() + " - " + v.getColor().getName() + ") vào giỏ hàng.");
+                    payload.put("variantId", v.getId());
+                    payload.put("availableQuantity", newAvailable);
+                    payload.put("inCartQuantity", (int) totalQty);
+                    payload.put("total", subtotal);
+                    payload.put("originalTotal", originalTotal);
+                    payload.put("promoDiscount", promoDiscount);
+                    payload.put("promoNames", activePromoNames(cart));
+                    payload.put("totalItems", totalItems);
+                    payload.put("cartItems", cartList);
+                    payload.put("availableVouchers", posVouchers(cart, customerId));
+                    return ResponseEntity.ok(payload);
                 }
             } catch (IllegalArgumentException ex) {
                 if ("XMLHttpRequest".equalsIgnoreCase(requestedWith)) {
@@ -484,13 +545,15 @@ public class AdminPosController {
 
     @PostMapping("/admin/pos/quantity")
     public Object quantity(@RequestParam Integer variantId, @RequestParam Integer quantity,
+                           @RequestParam(required = false) Integer customerId,
                            @RequestHeader(value = "X-Requested-With", required = false) String requestedWith,
                            HttpSession session, Principal principal, RedirectAttributes flash) {
         synchronized (session) {
             try {
                 var v = variants.findById(variantId).orElseThrow(() -> new IllegalArgumentException("Sản phẩm không tồn tại."));
-                if (quantity <= 0 || quantity > v.getQuantity()) {
-                    throw new IllegalArgumentException("Số lượng phải từ 1 đến tồn kho hiện tại (" + v.getQuantity() + ").");
+                int maxAllowed = stockReservations.maxQuantityForPosSession(v, session);
+                if (quantity <= 0 || quantity > maxAllowed) {
+                    throw new IllegalArgumentException("Số lượng phải từ 1 đến tồn kho khả dụng hiện tại (" + maxAllowed + ").");
                 }
                 var item = cart(session).stream().filter(i -> i.getVariantId().equals(variantId)).findFirst()
                         .orElseThrow(() -> new IllegalArgumentException("Sản phẩm không còn trong giỏ."));
@@ -498,23 +561,26 @@ public class AdminPosController {
                 session.removeAttribute("posCheckoutToken");
                 pricing.refreshCart(cart(session));
                 syncLoadedHold(session, principal);
+                stockReservations.notifyVariantsChanged(List.of(variantId));
                 if ("XMLHttpRequest".equalsIgnoreCase(requestedWith)) {
                     BigDecimal total = cart(session).stream().map(CartItemDto::getTotalPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
                     BigDecimal originalTotal = cart(session).stream().map(CartItemDto::getOriginalTotalPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
                     BigDecimal promoDiscount = originalTotal.subtract(total);
                     if (promoDiscount.compareTo(BigDecimal.ZERO) < 0) promoDiscount = BigDecimal.ZERO;
                     int totalItems = cart(session).stream().mapToInt(CartItemDto::getQuantity).sum();
-                    int newAvailable = Math.max(0, v.getQuantity() - quantity);
-                    return ResponseEntity.ok(Map.of(
-                            "success", true,
-                            "variantId", variantId,
-                            "availableQuantity", newAvailable,
-                            "total", total,
-                            "originalTotal", originalTotal,
-                            "promoDiscount", promoDiscount,
-                            "totalItems", totalItems,
-                            "itemTotal", item.getTotalPrice()
-                    ));
+                    int newAvailable = Math.max(0, maxAllowed - quantity);
+                    Map<String, Object> qtyPayload = new LinkedHashMap<>();
+                    qtyPayload.put("success", true);
+                    qtyPayload.put("variantId", variantId);
+                    qtyPayload.put("availableQuantity", newAvailable);
+                    qtyPayload.put("total", total);
+                    qtyPayload.put("originalTotal", originalTotal);
+                    qtyPayload.put("promoDiscount", promoDiscount);
+                    qtyPayload.put("promoNames", activePromoNames(cart(session)));
+                    qtyPayload.put("totalItems", totalItems);
+                    qtyPayload.put("itemTotal", item.getTotalPrice());
+                    qtyPayload.put("availableVouchers", posVouchers(cart(session), customerId));
+                    return ResponseEntity.ok(qtyPayload);
                 }
             } catch (IllegalArgumentException ex) {
                 if ("XMLHttpRequest".equalsIgnoreCase(requestedWith)) {
@@ -528,6 +594,7 @@ public class AdminPosController {
 
     @PostMapping("/admin/pos/remove")
     public Object remove(@RequestParam Integer variantId,
+                         @RequestParam(required = false) Integer customerId,
                          @RequestHeader(value = "X-Requested-With", required = false) String requestedWith,
                          HttpSession session, Principal principal) {
         synchronized (session) {
@@ -535,22 +602,25 @@ public class AdminPosController {
             session.removeAttribute("posCheckoutToken");
             pricing.refreshCart(cart(session));
             syncLoadedHold(session, principal);
+            stockReservations.notifyVariantsChanged(List.of(variantId));
             if ("XMLHttpRequest".equalsIgnoreCase(requestedWith)) {
                 BigDecimal total = cart(session).stream().map(CartItemDto::getTotalPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
                 BigDecimal originalTotal = cart(session).stream().map(CartItemDto::getOriginalTotalPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
                 BigDecimal promoDiscount = originalTotal.subtract(total);
                 if (promoDiscount.compareTo(BigDecimal.ZERO) < 0) promoDiscount = BigDecimal.ZERO;
                 int totalItems = cart(session).stream().mapToInt(CartItemDto::getQuantity).sum();
-                int physical = variants.findById(variantId).map(ProductVariant::getQuantity).orElse(0);
-                return ResponseEntity.ok(Map.of(
-                        "success", true,
-                        "variantId", variantId,
-                        "availableQuantity", physical,
-                        "total", total,
-                        "originalTotal", originalTotal,
-                        "promoDiscount", promoDiscount,
-                        "totalItems", totalItems
-                ));
+                int availNow = variants.findById(variantId).map(pv -> stockReservations.maxQuantityForPosSession(pv, session)).orElse(0);
+                Map<String, Object> rmPayload = new LinkedHashMap<>();
+                rmPayload.put("success", true);
+                rmPayload.put("variantId", variantId);
+                rmPayload.put("availableQuantity", availNow);
+                rmPayload.put("total", total);
+                rmPayload.put("originalTotal", originalTotal);
+                rmPayload.put("promoDiscount", promoDiscount);
+                rmPayload.put("promoNames", activePromoNames(cart(session)));
+                rmPayload.put("totalItems", totalItems);
+                rmPayload.put("availableVouchers", posVouchers(cart(session), customerId));
+                return ResponseEntity.ok(rmPayload);
             }
         }
         return "redirect:/admin/pos";
@@ -581,7 +651,18 @@ public class AdminPosController {
                 var customer = customerId == null ? null : customers.findById(customerId).orElseThrow(() -> new IllegalArgumentException("Khách hàng không tồn tại."));
                 var subtotal = pricing.refreshCart(cart(session));
                 var result = vouchers.validateAndCalculate(code, customer, subtotal);
-                return ResponseEntity.ok(Map.of("valid", result.valid, "message", result.message, "discountAmount", result.discountAmount, "subtotal", subtotal, "shippingFee", BigDecimal.ZERO, "total", subtotal.subtract(result.discountAmount)));
+                String resolvedCode = result.voucher != null ? result.voucher.getCode() : VoucherService.normalize(code);
+                String resolvedName = result.voucher != null && result.voucher.getName() != null ? result.voucher.getName() : "";
+                return ResponseEntity.ok(Map.of(
+                        "valid", result.valid,
+                        "code", resolvedCode,
+                        "name", resolvedName,
+                        "message", result.message,
+                        "discountAmount", result.discountAmount,
+                        "subtotal", subtotal,
+                        "shippingFee", BigDecimal.ZERO,
+                        "total", subtotal.subtract(result.discountAmount)
+                ));
             } catch (IllegalArgumentException ex) {
                 return ResponseEntity.badRequest().body(Map.of("valid", false, "message", ex.getMessage()));
             }
@@ -736,6 +817,14 @@ public class AdminPosController {
                     throw new IllegalArgumentException("Xác nhận giá đã tính lại trước khi thanh toán.");
                 }
 
+                for (var ci : cart) {
+                    var pv = variants.findById(ci.getVariantId()).orElseThrow(() -> new IllegalArgumentException("Sản phẩm không tồn tại."));
+                    int maxAllowed = stockReservations.maxQuantityForPosSession(pv, session);
+                    if (ci.getQuantity() > maxAllowed) {
+                        throw new IllegalArgumentException("Không đủ tồn kho khả dụng cho " + pv.getProduct().getName() + " (còn " + maxAllowed + ").");
+                    }
+                }
+                Set<Integer> checkedOutVariants = cart.stream().map(CartItemDto::getVariantId).filter(Objects::nonNull).collect(java.util.stream.Collectors.toCollection(LinkedHashSet::new));
                 var order = heldId == null
                         ? (request.isDelivery()
                                 ? orders.createPosDeliveryOrder(cart, customer, employee, request.getVoucherCode(), request.getPaymentMethod(),
@@ -746,6 +835,7 @@ public class AdminPosController {
                                 : orders.createPosOrder(cart, customer, employee, request.getVoucherCode(), request.getPaymentMethod(), "Tại quầy", request.getCashReceived(), request.getTransferAmount(), request.getPaymentReference(), request.getNote()))
                         : holds.checkout(principal.getName(), heldId, cart, request);
                 clearCart(session);
+                stockReservations.notifyVariantsChanged(checkedOutVariants);
 
                 if ("VNPAY".equalsIgnoreCase(request.getPaymentMethod()) || "COMBINED".equalsIgnoreCase(request.getPaymentMethod())) {
                     String clientIp = VnPayService.getClientIp(servletRequest);
@@ -870,6 +960,14 @@ public class AdminPosController {
     @PostMapping("/admin/pos/holds/{id}/delete")
     public String deleteHold(@PathVariable Long id, HttpSession session, Principal principal, RedirectAttributes flash) {
         synchronized (session) {
+            Set<Integer> deletedVariants = new LinkedHashSet<>();
+            try {
+                var snapshot = holds.open(principal.getName(), id, "POS");
+                for (var ci : snapshot.cart()) {
+                    if (ci.getVariantId() != null) deletedVariants.add(ci.getVariantId());
+                }
+            } catch (Exception ignored) {
+            }
             try {
                 holds.delete(principal.getName(), id, "POS");
             } catch (Exception ignored) {
@@ -886,6 +984,10 @@ public class AdminPosController {
                     } catch (Exception ignored) {
                     }
                 }
+            }
+            stockReservations.syncSession(session);
+            if (!deletedVariants.isEmpty()) {
+                stockReservations.notifyVariantsChanged(deletedVariants);
             }
         }
         flash.addFlashAttribute("success", "Đã xóa hóa đơn chờ.");

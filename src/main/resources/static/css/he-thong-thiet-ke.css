@@ -388,6 +388,14 @@ a,button,label.btn{touch-action:manipulation}button,a.btn,label.btn,[data-bs-tog
 .table-wrap,.table-responsive,.data-table-scroll{position:relative;max-width:100%;min-width:0;overflow-x:auto;overscroll-behavior-x:contain}
 .admin-panel,.admin-content,.admin-shell,.pos-layout>*,.pos-basket{min-width:0}
 .data-table{width:max-content;min-width:100%;table-layout:auto}
+.table-responsive .data-table{width:100%;min-width:100%}
+.user-order-table{width:100%!important;min-width:680px!important;table-layout:fixed!important}
+.user-order-table th:nth-child(1),.user-order-table td:nth-child(1){width:8%!important;text-align:center}
+.user-order-table th:nth-child(2),.user-order-table td:nth-child(2){width:18%!important}
+.user-order-table th:nth-child(3),.user-order-table td:nth-child(3){width:22%!important}
+.user-order-table th:nth-child(4),.user-order-table td:nth-child(4){width:19%!important}
+.user-order-table th:nth-child(5),.user-order-table td:nth-child(5){width:18%!important;text-align:center}
+.user-order-table th:nth-child(6),.user-order-table td:nth-child(6),.user-order-table td.table-actions{width:15%!important;text-align:center}
 .data-table th,.data-table td{white-space:nowrap;vertical-align:middle}
 .data-table .row-number{width:3rem;text-align:center;font-variant-numeric:tabular-nums}
 .data-table .catalog-name,.data-table .catalog-reason{white-space:normal;min-width:12rem;max-width:24rem}

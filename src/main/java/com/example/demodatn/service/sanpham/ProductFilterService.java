@@ -33,6 +33,7 @@ public class ProductFilterService {
     private final ProductVariantRepository productVariantRepository;
     private final PricingService pricingService;
     private final OrderDetailRepository orderDetailRepository;
+    private final com.example.demodatn.service.donhang.PosStockReservationService stockReservations;
 
     public Page<ProductDto> filterProducts(String keyword, Integer categoryId, Integer sizeId,
                                            BigDecimal minPrice, BigDecimal maxPrice,
@@ -68,6 +69,7 @@ public class ProductFilterService {
         Map<Integer, Long> variantSoldMap = orderDetailRepository.eligibleSoldQuantities().stream()
                 .collect(Collectors.toMap(row -> ((Number) row.get("variantId")).intValue(),
                         row -> ((Number) row.get("quantity")).longValue()));
+        Map<Integer, Integer> reservedMap = stockReservations != null ? stockReservations.reservedMap() : Map.of();
 
         List<ProductDto> dtoList = new ArrayList<>();
 
@@ -102,7 +104,8 @@ public class ProductFilterService {
             List<ProductDto.VariantDto> varDtos = new ArrayList<>();
 
             for (ProductVariant v : variants) {
-                int q = v.getQuantity() == null ? 0 : v.getQuantity();
+                int physicalQty = v.getQuantity() == null ? 0 : v.getQuantity();
+                int q = Math.max(0, physicalQty - reservedMap.getOrDefault(v.getId(), 0));
                 stock += q;
                 sold += variantSoldMap.getOrDefault(v.getId(), 0L);
 

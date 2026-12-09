@@ -205,7 +205,11 @@ public class OrderService {
             order.setVoucher(result.voucher);
             order.setDiscountAmount(result.discountAmount);
         }
-        order.setFinalAmount(subtotal.subtract(order.getDiscountAmount()).add(order.getShippingFee()));
+        BigDecimal netMerchandise = subtotal.subtract(order.getDiscountAmount()).max(BigDecimal.ZERO);
+        if (!"POS".equals(order.getOrderType())) {
+            shipping.reconcileOrderValue(order, ShippingFeeService.quantity(sorted), netMerchandise);
+        }
+        order.setFinalAmount(netMerchandise.add(order.getShippingFee() != null ? order.getShippingFee() : BigDecimal.ZERO));
         if ("POS".equals(order.getOrderType())) {
             if ("CASH".equals(order.getPaymentMethod())) {
                 if (cashReceived == null || cashReceived.compareTo(order.getFinalAmount()) < 0)

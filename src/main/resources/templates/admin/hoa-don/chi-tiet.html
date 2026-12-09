@@ -170,15 +170,26 @@
 
             <!-- Dải nút chuyển bước hợp lệ -->
             <div th:if="${!allowedStatuses.empty}" class="d-flex gap-2 flex-wrap align-items-center">
-                <!-- Nút bước tiếp theo chuẩn -->
-                <button th:if="${nextLinearStatus != null}"
+                <!-- Nút chuyển sang Giao hàng: bàn giao toàn bộ cho Giao Hàng Nhanh, không hiện bảng nhập vận đơn -->
+                <form th:if="${nextLinearStatus == 'SHIPPING'}"
+                      th:action="@{/admin/invoices/{id}/status(id=${invoice.id})}"
+                      method="post" class="d-inline" novalidate>
+                    <input type="hidden" name="status" value="SHIPPING">
+                    <input type="hidden" name="carrier" value="Giao Hàng Nhanh">
+                    <button type="submit" class="btn btn-primary"
+                            th:text="'Chuyển bước tiếp theo: ' + ${nextLinearStatusLabel}">
+                    </button>
+                </form>
+
+                <!-- Nút bước tiếp theo chuẩn (các bước khác ngoài SHIPPING) -->
+                <button th:if="${nextLinearStatus != null and nextLinearStatus != 'SHIPPING'}"
                         type="button" class="btn btn-primary"
                         th:data-transition="${nextLinearStatus}"
                         th:text="'Chuyển bước tiếp theo: ' + ${nextLinearStatusLabel}">
                 </button>
 
-                <!-- Nút Hủy đơn nếu được phép -->
-                <button th:if="${allowedStatuses.contains('CANCELLED')}"
+                <!-- Nút Hủy đơn nếu đơn mới ở bước Đã đặt -->
+                <button th:if="${o.status == 'PENDING' and allowedStatuses.contains('CANCELLED')}"
                         type="button" class="btn btn-outline-danger"
                         data-transition="CANCELLED">
                     Hủy đơn
@@ -478,15 +489,6 @@
             <h3 id="order-transition-title" data-transition-title>Xử lý đơn hàng</h3>
             <p>Thao tác sẽ được ghi vào lịch sử xử lý. Hủy đơn hoặc giao hàng thất bại sẽ hoàn lại tồn kho.</p>
             <input type="hidden" name="status">
-            <div data-shipping-fields hidden>
-                <label for="order-carrier" class="form-label">Đơn vị vận chuyển (tùy chọn)</label>
-                <input class="form-control" id="order-carrier" name="carrier" maxlength="100" th:value="${latestCarrier}" aria-describedby="order-carrier-error">
-                <p class="field-error" id="order-carrier-error" aria-live="polite"></p>
-
-                <label for="order-tracking" class="form-label mt-2">Mã vận đơn (tùy chọn)</label>
-                <input class="form-control" id="order-tracking" name="trackingCode" maxlength="100" th:value="${latestTrackingCode}" aria-describedby="order-tracking-error">
-                <p class="field-error" id="order-tracking-error" aria-live="polite"></p>
-            </div>
             <div data-reason-field hidden>
                 <label for="order-reason" class="form-label">Lý do *</label>
                 <textarea class="form-control resize-none" rows="3" aria-describedby="order-reason-error" id="order-reason" name="reason" maxlength="900" placeholder="Nhập lý do hủy hoặc lý do giao hàng thất bại"></textarea>

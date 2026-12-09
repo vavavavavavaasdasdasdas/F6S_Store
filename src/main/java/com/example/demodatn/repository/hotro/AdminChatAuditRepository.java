@@ -19,4 +19,8 @@ public interface AdminChatAuditRepository extends JpaRepository<AdminChatAudit, 
     @Modifying
     @Query("DELETE FROM AdminChatAudit a WHERE a.thoiGian < :cutoff")
     int deleteOldAudits(@Param("cutoff") LocalDateTime cutoff);
+
+    @Modifying
+    @Query("UPDATE AdminChatAudit a SET a.conversation = null WHERE a.conversation.id = :conversationId")
+    int detachConversation(@Param("conversationId") Long conversationId);
 }

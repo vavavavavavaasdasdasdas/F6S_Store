@@ -33,4 +33,8 @@ public class AdminChatMessage {
 
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "faq_id")
+    private ChatbotFaq faq;
 }

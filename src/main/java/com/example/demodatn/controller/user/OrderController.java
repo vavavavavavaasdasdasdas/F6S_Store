@@ -56,6 +56,7 @@ public class OrderController {
 
     @org.springframework.beans.factory.annotation.Autowired private com.example.demodatn.service.donhang.ShippingFeeService shipping;
     @org.springframework.beans.factory.annotation.Autowired private com.example.demodatn.service.donhang.ShippingPreviewService shippingPreview;
+    @org.springframework.beans.factory.annotation.Autowired private com.example.demodatn.service.donhang.PosStockReservationService stockReservations;
 
     @Value("${shop.bank.name:}")
     private String bankName;
@@ -84,15 +85,21 @@ public class OrderController {
             redirectAttributes.addFlashAttribute("error", "Giỏ hàng rỗng.");
             return "redirect:/cart";
         }
-
-        int totalCartQty = cart.stream().mapToInt(CartItemDto::getQuantity).sum();
-        if (totalCartQty > 5) {
-            redirectAttributes.addFlashAttribute("error", "Đơn hàng online giới hạn tối đa 5 sản phẩm. Vui lòng giảm bớt số lượng trong giỏ hàng.");
-            return "redirect:/cart";
-        }
         
         BigDecimal subTotal;
-        try { subTotal=pricingService.refreshCart(cart); }
+        try {
+            subTotal=pricingService.refreshCart(cart);
+            if (stockReservations != null) {
+                for (CartItemDto item : cart) {
+                    var pv = productVariants.findById(item.getVariantId()).orElse(null);
+                    int avail = stockReservations.availableOnline(pv);
+                    if (pv == null || item.getQuantity() > avail) {
+                        model.addAttribute("cartWarning", "Sản phẩm " + item.getProductName() + " (Size " + item.getSize() + ") chỉ còn " + avail + " sản phẩm khả dụng.");
+                        break;
+                    }
+                }
+            }
+        }
         catch(IllegalArgumentException ex) {
             model.addAttribute("cartWarning",ex.getMessage());
             subTotal=cart.stream().map(CartItemDto::getTotalPrice).reduce(BigDecimal.ZERO,BigDecimal::add);
@@ -131,9 +138,30 @@ public class OrderController {
         model.addAttribute("itemCount",cart.stream().mapToInt(CartItemDto::getQuantity).sum());
         var form=(CheckoutRequest)model.getAttribute("checkoutRequest");
         com.example.demodatn.service.donhang.ShippingFeeService.Quote quote;
-        try{quote=shipping.quote(form,com.example.demodatn.service.donhang.ShippingFeeService.quantity(cart),false,"checkout");}
-        catch(IllegalArgumentException ex){model.addAttribute("error",ex.getMessage());quote=shipping.quote(new com.example.demodatn.dto.donhang.DeliveryAddressForm(),com.example.demodatn.service.donhang.ShippingFeeService.quantity(cart),false,"checkout");}
-        model.addAttribute("shippingQuote",quote);model.addAttribute("shippingFee",quote.shippingFee());model.addAttribute("total",subTotal.add(quote.shippingFee()));
+        try{quote=shipping.quote(form,com.example.demodatn.service.donhang.ShippingFeeService.quantity(cart),subTotal,false,"checkout");}
+        catch(IllegalArgumentException ex){model.addAttribute("error",ex.getMessage());quote=shipping.quote(new com.example.demodatn.dto.donhang.DeliveryAddressForm(),com.example.demodatn.service.donhang.ShippingFeeService.quantity(cart),subTotal,false,"checkout");}
+        var checkoutVouchers = voucherService.checkoutOptions(customer, subTotal);
+        VoucherService.CheckoutVoucher recommendedVoucher = null;
+        if (form != null && (form.getVoucherCode() == null || form.getVoucherCode().isBlank())) {
+            recommendedVoucher = checkoutVouchers.stream().filter(v -> v.eligible() && v.best()).findFirst()
+                    .or(() -> checkoutVouchers.stream().filter(VoucherService.CheckoutVoucher::eligible).findFirst())
+                    .orElse(null);
+            if (recommendedVoucher != null) {
+                form.setVoucherCode(recommendedVoucher.code());
+            }
+        } else if (form != null && form.getVoucherCode() != null) {
+            String activeCode = form.getVoucherCode().trim();
+            recommendedVoucher = checkoutVouchers.stream()
+                    .filter(v -> v.eligible() && v.code().equalsIgnoreCase(activeCode))
+                    .findFirst().orElse(null);
+        }
+        BigDecimal initialDiscount = recommendedVoucher != null ? recommendedVoucher.discountAmount() : BigDecimal.ZERO;
+        model.addAttribute("shippingQuote", quote);
+        model.addAttribute("shippingFee", quote.shippingFee());
+        model.addAttribute("selectedVoucher", recommendedVoucher);
+        model.addAttribute("initialDiscount", initialDiscount);
+        model.addAttribute("total", subTotal.subtract(initialDiscount).max(BigDecimal.ZERO).add(quote.shippingFee()));
+        model.addAttribute("checkoutVouchers", checkoutVouchers);
         
         model.addAttribute("bankName", bankName);
         model.addAttribute("bankAccount", bankAccount);
@@ -185,25 +213,24 @@ public class OrderController {
             redirectAttributes.addFlashAttribute("error", "Giỏ hàng rỗng.");
             return "redirect:/cart";
         }
-
-        int totalCartQty = cart.stream().mapToInt(CartItemDto::getQuantity).sum();
-        if (totalCartQty > 5) {
-            redirectAttributes.addFlashAttribute("error", "Đơn hàng online giới hạn tối đa 5 sản phẩm. Vui lòng giảm bớt số lượng trong giỏ hàng.");
-            return "redirect:/cart";
-        }
         
         BigDecimal subTotal;
-        try { subTotal=pricingService.refreshCart(cart); }
+        try {
+            subTotal=pricingService.refreshCart(cart);
+            if (stockReservations != null) {
+                for (CartItemDto item : cart) {
+                    var pv = productVariants.findById(item.getVariantId()).orElse(null);
+                    int avail = stockReservations.availableOnline(pv);
+                    if (pv == null || item.getQuantity() > avail) {
+                        throw new IllegalArgumentException("Sản phẩm " + item.getProductName() + " (Size " + item.getSize() + ") chỉ còn " + avail + " sản phẩm khả dụng.");
+                    }
+                }
+            }
+        }
         catch(IllegalArgumentException ex) { redirectAttributes.addFlashAttribute("error",ex.getMessage());return "redirect:/cart"; }
 
         if (result.hasErrors()) {
             redirectAttributes.addFlashAttribute("org.springframework.validation.BindingResult.checkoutRequest", result);
-            redirectAttributes.addFlashAttribute("checkoutRequest", request);
-            return "redirect:/checkout";
-        }
-
-        if ("COD".equalsIgnoreCase(request.getPaymentMethod()) && subTotal.compareTo(new BigDecimal("3000000")) >= 0) {
-            redirectAttributes.addFlashAttribute("error", "Đơn hàng từ 3.000.000 ₫ yêu cầu cọc trước 10% qua VNPay để xác nhận đơn.");
             redirectAttributes.addFlashAttribute("checkoutRequest", request);
             return "redirect:/checkout";
         }
@@ -312,7 +339,7 @@ public class OrderController {
         Order order = customerOrder(id,principal);
         model.addAttribute("order",order);model.addAttribute("orderDetails",order.getOrderDetails());
         model.addAttribute("statusLabels",OrderStatusService.LABELS);
-        model.addAttribute("canCancel",statuses.allowedStatuses(order).contains("CANCELLED"));
+        model.addAttribute("canCancel",statuses.canCustomerCancel(order));
         model.addAttribute("invoice",invoices.findByOrder_Id(id).orElse(null));
         return "user/chi-tiet-don-hang";
     }

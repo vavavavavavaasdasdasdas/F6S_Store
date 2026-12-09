@@ -1,5 +1,6 @@
 package com.example.demodatn.entity.hotro;
 
+import com.example.demodatn.entity.nhanvien.User;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -38,4 +39,8 @@ public class ChatbotFaq {
 
     @Column(name = "doi_tuong", nullable = false, length = 20)
     private String doiTuong = "KHACH";
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "created_by_user_id")
+    private User createdBy;
 }

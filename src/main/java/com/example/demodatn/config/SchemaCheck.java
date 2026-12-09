@@ -80,6 +80,12 @@ public class SchemaCheck implements BeanPostProcessor {
     }
 
     private static String migration(String table, String column) {
+        if ((table.equals("cau_hinh_phi_ship") && java.util.Set.of("tinh_thanh_id", "phuong_xa_id", "updated_by_user_id").contains(column))
+                || (table.equals("admin_chat_hoi_thoai") && column.equals("user_id"))
+                || (table.equals("admin_chat_audit") && java.util.Set.of("user_id", "conversation_id").contains(column))
+                || (table.equals("chatbot_faq") && column.equals("created_by_user_id"))
+                || (java.util.Set.of("chat_tin_nhan", "admin_chat_tin_nhan").contains(table) && column.equals("faq_id")))
+            return "029_lien_ket_khoa_ngoai_day_du.sql";
         if(java.util.Set.of("chat_action_audit","chat_mail_log").contains(table)||table.equals("chat_hoi_thoai")&&java.util.Set.of("assigned_user_id","legacy_ticket_id","last_customer_seen_at","last_mail_at").contains(column))return "028_hop_thu_nhan_vien.sql";
         if(java.util.Set.of("admin_chat_audit", "admin_chat_hoi_thoai", "admin_chat_tin_nhan").contains(table) || (table.equals("chatbot_faq") && column.equals("doi_tuong"))) return "026_tro_ly_admin.sql";
         if(table.equals("chat_tin_nhan") && column.equals("ip_address"))return "027_chat_ho_tro_thoi_gian_thuc.sql";

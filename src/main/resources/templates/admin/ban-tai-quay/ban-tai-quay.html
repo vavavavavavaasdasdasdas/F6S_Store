@@ -318,25 +318,44 @@
                         </div>
 
                         <!-- Dòng giảm khuyến mãi -->
-                        <div id="pos-promo-discount-row" class="d-flex justify-content-between text-danger mb-2" th:hidden="${promoDiscount == null or promoDiscount <= 0}">
-                            <span>Giảm khuyến mãi:</span>
+                        <div id="pos-promo-discount-row"
+                             th:class="${(promoDiscount == null or promoDiscount <= 0) ? 'd-none' : 'd-flex'} + ' justify-content-between text-danger mb-2'">
+                            <span id="pos-promo-discount-label"
+                                  th:text="${promoNames != null and !promoNames.isEmpty() ? 'Giảm khuyến mãi (' + promoNames + '):' : 'Giảm khuyến mãi:'}">Giảm khuyến mãi:</span>
                             <strong id="pos-promo-discount-display" th:text="'-' + ${@money.format(promoDiscount)} + ' đ'">-0 đ</strong>
                         </div>
 
                         <!-- Mã giảm giá -->
                         <div class="sales-field mb-2">
                             <label for="posVoucher" class="small fw-semibold text-muted">Mã giảm giá</label>
+                            <input type="hidden" id="posVoucherCode" th:field="*{voucherCode}">
                             <div class="input-group input-group-sm">
-                                <input class="form-control" id="posVoucher" th:field="*{voucherCode}" placeholder="Nhập mã voucher..." maxlength="50">
+                                <input class="form-control" id="posVoucher" th:value="${posCheckoutRequest.voucherCode}" placeholder="Nhập mã voucher..." maxlength="100" autocomplete="off">
                                 <button class="btn btn-outline-primary" type="button" id="btn-apply-voucher" th:disabled="${posCart.empty}">
                                     Áp dụng
                                 </button>
                             </div>
-                            <p id="pos-voucher-message" class="small mb-1" role="status"></p>
+                            <p id="pos-voucher-message" class="small mb-1 mt-1" role="status"></p>
+                            <div id="pos-available-vouchers" class="mt-1 d-flex flex-column gap-1" aria-live="polite"></div>
+                            <div hidden id="pos-seed-vouchers">
+                                <span th:if="${availableVouchers != null}" th:each="v : ${availableVouchers}"
+                                      data-pos-seed-voucher
+                                      th:data-code="${v.code}"
+                                      th:data-name="${v.name}"
+                                      th:data-discount-type="${v.discountType}"
+                                      th:data-discount-value="${v.discountValue}"
+                                      th:data-max-discount="${v.maxDiscount}"
+                                      th:data-min-order-value="${v.minOrderValue}"
+                                      th:data-discount-amount="${v.discountAmount}"
+                                      th:data-missing-amount="${v.missingAmount}"
+                                      th:data-eligible="${v.eligible}"
+                                      th:data-best="${v.best}"
+                                      th:data-message="${v.message}"></span>
+                            </div>
                         </div>
 
                         <!-- Dòng giảm phiếu giảm giá -->
-                        <div id="pos-discount-row" class="d-flex justify-content-between text-success mb-2" hidden>
+                        <div id="pos-discount-row" class="d-none justify-content-between text-success mb-2">
                             <span id="pos-voucher-label">Giảm phiếu giảm giá:</span>
                             <strong id="pos-discount-display">-0 đ</strong>
                         </div>
@@ -450,21 +469,7 @@
                     <option th:each="c : ${colors}" th:value="${c.id}" th:text="${c.name}"></option>
                 </select>
             </div>
-            <div class="col-6 col-md-3 col-lg-2">
-                <label for="modal-material" class="form-label small fw-semibold">Chất liệu</label>
-                <select class="form-select form-select-sm" id="modal-material">
-                    <option value="">Tất cả</option>
-                    <option th:each="m : ${materials}" th:value="${m.id}" th:text="${m.name}"></option>
-                </select>
-            </div>
-            <div class="col-6 col-md-3 col-lg-2">
-                <label for="modal-sole" class="form-label small fw-semibold">Đế giày</label>
-                <select class="form-select form-select-sm" id="modal-sole">
-                    <option value="">Tất cả</option>
-                    <option th:each="s : ${soles}" th:value="${s.id}" th:text="${s.name}"></option>
-                </select>
-            </div>
-            <div class="col-6 col-md-3 col-lg-2">
+            <div class="col-6 col-md-3 col-lg-1">
                 <label for="modal-size" class="form-label small fw-semibold">Kích cỡ</label>
                 <select class="form-select form-select-sm" id="modal-size">
                     <option value="">Tất cả</option>

@@ -119,6 +119,7 @@
                                       th:with="nextStep=${@orderStatusService.nextLinearStatus(i.order)}, nextStepLabel=${@orderStatusService.nextLinearStatusLabel(nextStep)}">
                                 <form method="post" th:action="@{/admin/invoices/{id}/status(id=${i.id})}" class="d-inline" novalidate>
                                     <input type="hidden" name="status" th:value="${nextStep}">
+                                    <input th:if="${nextStep == 'SHIPPING'}" type="hidden" name="carrier" value="Giao Hàng Nhanh">
                                     <input type="hidden" name="returnTo" th:value="${currentUrl}">
                                     <button type="button" class="btn btn-sm btn-outline-primary"
                                             data-confirm

@@ -258,4 +258,59 @@ class PosModalPricingIntegrationTest {
                     .andExpect(content().string(containsString("In hóa đơn")));
         }
     }
+
+    @Test
+    @WithMockUser(username = "admin", roles = "ADMIN")
+    @Transactional
+    void testPosCartDeductsAvailableStockAcrossOtherPosTabsAndOnlineStorefront() throws Exception {
+        var mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
+        ProductVariant v = createTestVariant("SYNC", new BigDecimal("500000"), 6);
+
+        MockHttpSession posSession1 = new MockHttpSession();
+        MockHttpSession posSession2 = new MockHttpSession();
+        MockHttpSession customerSession = new MockHttpSession();
+
+        // POS Tab 1 tạo hóa đơn chờ và thêm 2 sản phẩm vào giỏ
+        mvc.perform(post("/admin/pos/holds/new-tab").session(posSession1).with(csrf()).param("paymentMethod", "CASH"))
+                .andExpect(status().is3xxRedirection());
+        mvc.perform(post("/admin/pos/add").session(posSession1).with(csrf())
+                        .header("X-Requested-With", "XMLHttpRequest")
+                        .param("variantId", v.getId().toString())
+                        .param("quantity", "2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.availableQuantity").value(4));
+
+        // 1. POS phiên/tab khác nhìn thấy tồn khả dụng giảm còn 4
+        mvc.perform(get("/admin/pos/products-modal").session(posSession2).param("keyword", v.getProduct().getCode()))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("variants", hasItem(hasProperty("availableQuantity", is(4)))));
+
+        // 2. Trang chi tiết sản phẩm online của khách nhìn thấy số lượng còn lại giảm còn 4
+        mvc.perform(get("/products/" + v.getProduct().getId()).session(customerSession))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("data-qty=\"4\"")));
+
+        // 3. API đồng bộ tồn kho trực tiếp trả về 4
+        mvc.perform(get("/api/stock/products/" + v.getProduct().getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalStock").value(4));
+
+        // 4. Khách online cố mua 5 đôi (vượt quá 4 khả dụng) bị chặn ngay khi thêm vào giỏ
+        mvc.perform(post("/cart/add-ajax").session(customerSession).with(csrf())
+                        .param("variantId", v.getId().toString())
+                        .param("quantity", "5"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error", containsString("4")));
+
+        // 5. Khi POS xóa sản phẩm khỏi giỏ, cả POS và trang online khách tự hồi lại về 6
+        mvc.perform(post("/admin/pos/remove").session(posSession1).with(csrf())
+                        .header("X-Requested-With", "XMLHttpRequest")
+                        .param("variantId", v.getId().toString()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.availableQuantity").value(6));
+
+        mvc.perform(get("/api/stock/products/" + v.getProduct().getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalStock").value(6));
+    }
 }

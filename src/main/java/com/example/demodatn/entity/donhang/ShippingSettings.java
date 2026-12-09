@@ -1,4 +1,5 @@
 package com.example.demodatn.entity.donhang;
+import com.example.demodatn.entity.nhanvien.User;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -15,4 +16,7 @@ public class ShippingSettings {
     @Column(name="phi_2",nullable=false,precision=18,scale=2) private BigDecimal secondFee;
     @Column(name="phi_xa",nullable=false,precision=18,scale=2) private BigDecimal fallbackFee;
     @Column(name="so_luong_mien_phi",nullable=false) private int freeQuantity;
+    @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "tinh_thanh_id") private Province originProvince;
+    @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "phuong_xa_id") private Ward originWard;
+    @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "updated_by_user_id") private User updatedBy;
 }

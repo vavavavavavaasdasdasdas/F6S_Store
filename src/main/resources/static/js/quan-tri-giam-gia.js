@@ -35,6 +35,7 @@
   for(const [id,chosen] of Object.entries(draft))if(!visible.has(id)){
    for(const name of chosen?['visibleIds','productIds']:['visibleIds']){const hidden=document.createElement('input');hidden.type='hidden';hidden.name=name;hidden.value=id;hidden.dataset.draftField='true';selection.append(hidden);}
   }
+  try{sessionStorage.removeItem(key);}catch(_){}
  });
  update();
 })();

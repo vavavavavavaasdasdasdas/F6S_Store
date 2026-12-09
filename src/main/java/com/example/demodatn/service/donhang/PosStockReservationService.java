@@ -1,0 +1,286 @@
+package com.example.demodatn.service.donhang;
+
+import com.example.demodatn.dto.donhang.CartItemDto;
+import com.example.demodatn.entity.sanpham.ProductVariant;
+import com.example.demodatn.repository.donhang.PosHeldItemRepository;
+import com.example.demodatn.repository.sanpham.ProductVariantRepository;
+import jakarta.servlet.http.HttpSession;
+import jakarta.servlet.http.HttpSessionEvent;
+import jakarta.servlet.http.HttpSessionListener;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.MediaType;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
+
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class PosStockReservationService implements HttpSessionListener {
+
+    private final PosHeldItemRepository heldItems;
+    private final ProductVariantRepository variants;
+    private final Clock clock;
+
+    /**
+     * Tracks POS session carts that are not currently persisted inside a PosHeldOrder
+     * (i.e. when session attribute "posLoadedHold" == null).
+     * Key: HttpSession ID -> Map<VariantId, Quantity>.
+     */
+    private final Map<String, Map<Integer, Integer>> standaloneSessionCarts = new ConcurrentHashMap<>();
+    private final List<SseEmitter> emitters = new CopyOnWriteArrayList<>();
+
+    public LocalDateTime now() {
+        return LocalDateTime.now(clock);
+    }
+
+    @SuppressWarnings("unchecked")
+    public void syncSession(HttpSession session) {
+        if (session == null) return;
+        String sessionId = session.getId();
+        Long loadedHoldId = (Long) session.getAttribute("posLoadedHold");
+        if (loadedHoldId != null) {
+            // Persisted in pos_held_items via syncLoadedHold; avoid double-counting
+            standaloneSessionCarts.remove(sessionId);
+            return;
+        }
+        Object rawCart = session.getAttribute("posCart");
+        if (!(rawCart instanceof List<?> list) || list.isEmpty()) {
+            standaloneSessionCarts.remove(sessionId);
+            return;
+        }
+        Map<Integer, Integer> snapshot = new HashMap<>();
+        for (Object obj : list) {
+            if (obj instanceof CartItemDto item && item.getVariantId() != null && item.getQuantity() != null && item.getQuantity() > 0) {
+                snapshot.merge(item.getVariantId(), item.getQuantity(), Integer::sum);
+            }
+        }
+        if (snapshot.isEmpty()) {
+            standaloneSessionCarts.remove(sessionId);
+        } else {
+            standaloneSessionCarts.put(sessionId, Collections.unmodifiableMap(snapshot));
+        }
+    }
+
+    public void clearSession(HttpSession session) {
+        if (session == null) return;
+        Map<Integer, Integer> removed = standaloneSessionCarts.remove(session.getId());
+        if (removed != null && !removed.isEmpty()) {
+            notifyVariantsChanged(removed.keySet());
+        }
+    }
+
+    @Override
+    public void sessionDestroyed(HttpSessionEvent se) {
+        if (se == null || se.getSession() == null) return;
+        Map<Integer, Integer> removed = standaloneSessionCarts.remove(se.getSession().getId());
+        if (removed != null && !removed.isEmpty()) {
+            notifyVariantsChanged(removed.keySet());
+        }
+    }
+
+    public Map<Integer, Integer> reservedMap() {
+        Map<Integer, Integer> map = new HashMap<>();
+        for (Map<String, Object> row : heldItems.sumActiveReservedByVariant(now())) {
+            Number vId = (Number) row.get("variantId");
+            Number qty = (Number) row.get("quantity");
+            if (vId != null && qty != null && qty.intValue() > 0) {
+                map.merge(vId.intValue(), qty.intValue(), Integer::sum);
+            }
+        }
+        for (Map<Integer, Integer> sessionMap : standaloneSessionCarts.values()) {
+            for (Map.Entry<Integer, Integer> e : sessionMap.entrySet()) {
+                if (e.getValue() != null && e.getValue() > 0) {
+                    map.merge(e.getKey(), e.getValue(), Integer::sum);
+                }
+            }
+        }
+        return map;
+    }
+
+    public int reservedForVariant(Integer variantId) {
+        if (variantId == null) return 0;
+        int dbReserved = heldItems.sumActiveReservedForVariant(variantId, now());
+        int memReserved = 0;
+        for (Map<Integer, Integer> sessionMap : standaloneSessionCarts.values()) {
+            memReserved += sessionMap.getOrDefault(variantId, 0);
+        }
+        return dbReserved + memReserved;
+    }
+
+    public int reservedByOthersInPos(Integer variantId, HttpSession currentPosSession) {
+        if (variantId == null) return 0;
+        Long currentHoldId = currentPosSession != null ? (Long) currentPosSession.getAttribute("posLoadedHold") : null;
+        String currentSessionId = currentPosSession != null ? currentPosSession.getId() : null;
+
+        int dbOther = heldItems.sumActiveReservedForVariantExcludingHold(variantId, now(), currentHoldId);
+        int memOther = 0;
+        for (Map.Entry<String, Map<Integer, Integer>> entry : standaloneSessionCarts.entrySet()) {
+            if (currentHoldId == null && currentSessionId != null && currentSessionId.equals(entry.getKey())) {
+                continue;
+            }
+            memOther += entry.getValue().getOrDefault(variantId, 0);
+        }
+        return dbOther + memOther;
+    }
+
+    public int maxQuantityForPosSession(ProductVariant variant, HttpSession currentPosSession) {
+        if (variant == null || variant.getId() == null) return 0;
+        int physical = variant.getQuantity() != null ? variant.getQuantity() : 0;
+        return Math.max(0, physical - reservedByOthersInPos(variant.getId(), currentPosSession));
+    }
+
+    public int availableOnline(ProductVariant variant) {
+        if (variant == null || variant.getId() == null) return 0;
+        int physical = variant.getQuantity() != null ? variant.getQuantity() : 0;
+        return Math.max(0, physical - reservedForVariant(variant.getId()));
+    }
+
+    public Map<Integer, Integer> availableMapForVariants(Collection<ProductVariant> variantList) {
+        if (variantList == null || variantList.isEmpty()) return Map.of();
+        Map<Integer, Integer> reserved = reservedMap();
+        Map<Integer, Integer> result = new HashMap<>();
+        for (ProductVariant v : variantList) {
+            if (v == null || v.getId() == null) continue;
+            int physical = v.getQuantity() != null ? v.getQuantity() : 0;
+            result.put(v.getId(), Math.max(0, physical - reserved.getOrDefault(v.getId(), 0)));
+        }
+        return result;
+    }
+
+    public Map<String, Object> productStockSnapshot(Integer productId) {
+        if (productId == null) return Map.of();
+        List<ProductVariant> active = variants.findByProduct_IdAndStatusTrue(productId);
+        Map<Integer, Integer> reserved = reservedMap();
+        Map<String, Integer> variantMap = new LinkedHashMap<>();
+        int totalStock = 0;
+        for (ProductVariant v : active) {
+            int physical = v.getQuantity() != null ? v.getQuantity() : 0;
+            int avail = Math.max(0, physical - reserved.getOrDefault(v.getId(), 0));
+            variantMap.put(String.valueOf(v.getId()), avail);
+            totalStock += avail;
+        }
+        return Map.of(
+                "productId", productId,
+                "totalStock", totalStock,
+                "variants", variantMap
+        );
+    }
+
+    private static final int MAX_SSE_EMITTERS = 60;
+    private static final long SSE_TIMEOUT_MS = 300_000L;
+
+    public SseEmitter subscribe() {
+        while (emitters.size() >= MAX_SSE_EMITTERS) {
+            SseEmitter oldest = emitters.remove(0);
+            try {
+                oldest.complete();
+            } catch (Exception ignored) {
+            }
+        }
+        SseEmitter emitter = new SseEmitter(SSE_TIMEOUT_MS);
+        emitters.add(emitter);
+        emitter.onCompletion(() -> emitters.remove(emitter));
+        emitter.onTimeout(() -> {
+            emitters.remove(emitter);
+            emitter.complete();
+        });
+        emitter.onError(e -> emitters.remove(emitter));
+        try {
+            emitter.send(SseEmitter.event().name("connected").data("ok", MediaType.TEXT_PLAIN));
+        } catch (Exception e) {
+            emitters.remove(emitter);
+        }
+        return emitter;
+    }
+
+    @Scheduled(fixedDelay = 25_000L)
+    public void heartbeat() {
+        if (emitters.isEmpty()) return;
+        List<SseEmitter> dead = new ArrayList<>();
+        for (SseEmitter emitter : emitters) {
+            try {
+                emitter.send(SseEmitter.event().comment("ping"));
+            } catch (Exception ex) {
+                dead.add(emitter);
+            }
+        }
+        if (!dead.isEmpty()) {
+            emitters.removeAll(dead);
+        }
+    }
+
+    public void notifyVariantsChangedAfterCommit(Collection<Integer> variantIds) {
+        if (variantIds == null || variantIds.isEmpty()) return;
+        Set<Integer> idsCopy = new LinkedHashSet<>(variantIds);
+        if (TransactionSynchronizationManager.isActualTransactionActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    notifyVariantsChanged(idsCopy);
+                }
+            });
+        } else {
+            notifyVariantsChanged(idsCopy);
+        }
+    }
+
+    public void notifyVariantsChanged(Collection<Integer> variantIds) {
+        if (variantIds == null || variantIds.isEmpty() || emitters.isEmpty()) return;
+        try {
+            List<ProductVariant> affected = variants.findAllById(variantIds);
+            if (affected.isEmpty()) return;
+            Map<Integer, Integer> reserved = reservedMap();
+
+            Map<String, Integer> variantQuantities = new LinkedHashMap<>();
+            Set<Integer> productIds = new LinkedHashSet<>();
+            for (ProductVariant v : affected) {
+                int physical = v.getQuantity() != null ? v.getQuantity() : 0;
+                int avail = Math.max(0, physical - reserved.getOrDefault(v.getId(), 0));
+                variantQuantities.put(String.valueOf(v.getId()), avail);
+                if (v.getProduct() != null && v.getProduct().getId() != null) {
+                    productIds.add(v.getProduct().getId());
+                }
+            }
+
+            Map<String, Integer> productTotals = new LinkedHashMap<>();
+            for (Integer pid : productIds) {
+                int sum = 0;
+                for (ProductVariant pv : variants.findByProduct_IdAndStatusTrue(pid)) {
+                    int phys = pv.getQuantity() != null ? pv.getQuantity() : 0;
+                    sum += Math.max(0, phys - reserved.getOrDefault(pv.getId(), 0));
+                }
+                productTotals.put(String.valueOf(pid), sum);
+            }
+
+            Map<String, Object> payload = Map.of(
+                    "variants", variantQuantities,
+                    "products", productTotals,
+                    "timestamp", System.currentTimeMillis()
+            );
+
+            List<SseEmitter> dead = new ArrayList<>();
+            for (SseEmitter emitter : emitters) {
+                try {
+                    emitter.send(SseEmitter.event().name("stock-update").data(payload, MediaType.APPLICATION_JSON));
+                } catch (Exception ex) {
+                    dead.add(emitter);
+                }
+            }
+            if (!dead.isEmpty()) {
+                emitters.removeAll(dead);
+            }
+        } catch (Exception ex) {
+            log.debug("Không thể gửi sự kiện đồng bộ tồn kho SSE: {}", ex.getMessage());
+        }
+    }
+}

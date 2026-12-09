@@ -21,6 +21,7 @@ public class InventoryService {
     private final InventoryLogRepository logs;
     private final com.example.demodatn.repository.donhang.OrderRepository orders;
     private final jakarta.persistence.EntityManager entityManager;
+    private final com.example.demodatn.service.donhang.PosStockReservationService stockReservations;
     @org.springframework.beans.factory.annotation.Value("${shop.time-zone:Asia/Ho_Chi_Minh}") private String timeZone;
 
     public ProductVariant lock(Integer id) {
@@ -61,6 +62,9 @@ public class InventoryService {
             record(variant,before,variant.getQuantity(),"Trừ kho đơn " + lockedOrder.getOrderCode() + " · " + lockedOrder.getOrderType() + " / " + lockedOrder.getPaymentMethod());
         }
         lockedOrder.setDaTruKho(true);
+        if (stockReservations != null) {
+            stockReservations.notifyVariantsChangedAfterCommit(quantities(lockedOrder).keySet());
+        }
     }
     @Transactional
     public void hoanKhoChoDon(com.example.demodatn.entity.donhang.Order order) {
@@ -78,6 +82,9 @@ public class InventoryService {
             record(variant,before,variant.getQuantity(),"Hoàn kho đơn " + lockedOrder.getOrderCode() + " · hủy hoặc giao hàng thất bại");
         }
         lockedOrder.setDaTruKho(false);
+        if (stockReservations != null) {
+            stockReservations.notifyVariantsChangedAfterCommit(quantities(lockedOrder).keySet());
+        }
     }
     private com.example.demodatn.entity.donhang.Order lockOrder(com.example.demodatn.entity.donhang.Order order) {
         if(order==null || order.getId()==null)throw new IllegalArgumentException("Đơn hàng chưa được lưu.");
@@ -104,6 +111,9 @@ public class InventoryService {
         variant.setQuantity((int) target);
         variants.save(variant);
         record(variant,before,(int)target,reason);
+        if (stockReservations != null && variant.getId() != null) {
+            stockReservations.notifyVariantsChangedAfterCommit(java.util.List.of(variant.getId()));
+        }
     }
     // The newly inserted variant belongs to saveProduct's transaction, including zero stock.
     public void initialize(ProductVariant variant, int quantity) {

@@ -42,4 +42,29 @@ class SchemaCheckTest {
         actual.get("chat_hoi_thoai").remove("session_token_hash");actual.get("chat_tin_nhan").remove("ip_address");
         var missing=SchemaCheck.missing(required,actual);org.junit.jupiter.api.Assertions.assertEquals(2,missing.size());org.junit.jupiter.api.Assertions.assertTrue(missing.stream().allMatch(message->message.contains("027_chat_ho_tro_thoi_gian_thuc.sql")));
     }
+    @Test void missingForeignKeyLinkColumnsPointTo029() {
+        var types = List.<Class<?>>of(
+                com.example.demodatn.entity.donhang.ShippingSettings.class,
+                com.example.demodatn.entity.hotro.AdminChatConversation.class,
+                com.example.demodatn.entity.hotro.AdminChatMessage.class,
+                com.example.demodatn.entity.hotro.AdminChatAudit.class,
+                com.example.demodatn.entity.hotro.ChatbotFaq.class,
+                com.example.demodatn.entity.hotro.ChatMessage.class
+        );
+        var required = SchemaCheck.requiredColumns(types);
+        var actual = new HashMap<String, Set<String>>();
+        required.forEach((table, cols) -> actual.put(table, new HashSet<>(cols)));
+        actual.get("cau_hinh_phi_ship").remove("tinh_thanh_id");
+        actual.get("cau_hinh_phi_ship").remove("phuong_xa_id");
+        actual.get("cau_hinh_phi_ship").remove("updated_by_user_id");
+        actual.get("admin_chat_hoi_thoai").remove("user_id");
+        actual.get("admin_chat_tin_nhan").remove("faq_id");
+        actual.get("admin_chat_audit").remove("user_id");
+        actual.get("admin_chat_audit").remove("conversation_id");
+        actual.get("chatbot_faq").remove("created_by_user_id");
+        actual.get("chat_tin_nhan").remove("faq_id");
+        var missing = SchemaCheck.missing(required, actual);
+        assertEquals(9, missing.size());
+        assertTrue(missing.stream().allMatch(message -> message.contains("029_lien_ket_khoa_ngoai_day_du.sql")));
+    }
 }

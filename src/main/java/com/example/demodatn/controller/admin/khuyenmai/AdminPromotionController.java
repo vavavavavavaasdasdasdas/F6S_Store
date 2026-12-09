@@ -187,7 +187,8 @@ public class AdminPromotionController {
         try { 
             discounts.selectVariantPage(id, visibleIds == null ? List.of() : visibleIds, chosen);
             flash.addFlashAttribute("message", "Đã lưu biến thể áp dụng.");
-            flash.addFlashAttribute("selectionSaved", true); 
+            flash.addFlashAttribute("selectionSaved", true);
+            return "redirect:/admin/promotions";
         }
         catch(IllegalArgumentException ex) { flash.addFlashAttribute("error",ex.getMessage()); }
         String redirect = "redirect:/admin/promotions/"+id+"/products?page="+java.net.URLEncoder.encode(page,java.nio.charset.StandardCharsets.UTF_8)+"&q="+java.net.URLEncoder.encode(q,java.nio.charset.StandardCharsets.UTF_8);

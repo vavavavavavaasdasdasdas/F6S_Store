@@ -52,4 +52,54 @@
  window.addEventListener('pageshow',()=>document.querySelectorAll('form[data-user-form]').forEach(form=>{delete form.dataset.busy;busy(form,false);}));
  const filter=document.getElementById('filterForm');filter?.querySelectorAll('[type=radio]').forEach(input=>input.addEventListener('change',()=>filter.requestSubmit()));
  document.getElementById('sortSelect')?.addEventListener('change',event=>{document.getElementById('sortInput').value=event.target.value;filter.requestSubmit();});
+
+ if (window.EventSource && (document.querySelector('[data-product-card-id]') || document.getElementById('select-size') || document.querySelector('.cart-qty-input[data-variant-id]'))) {
+  let stockSource = null;
+  try {
+   stockSource = new EventSource('/api/stock/stream');
+   stockSource.addEventListener('stock-update', event => {
+    let payload;
+    try { payload = JSON.parse(event.data); } catch (_) { return; }
+    if (!payload) return;
+    window.dispatchEvent(new CustomEvent('shop:stock-update', { detail: payload }));
+
+    if (payload.products) {
+     for (const [pid, totalRaw] of Object.entries(payload.products)) {
+      const total = Number(totalRaw) || 0;
+      document.querySelectorAll(`[data-product-card-id="${CSS.escape(pid)}"]`).forEach(card => {
+       const badgeWrap = card.querySelector('[data-product-stock-badge]');
+       if (badgeWrap) {
+        if (total > 10) badgeWrap.innerHTML = '<span class="text-success fw-medium"><i class="bi bi-check-circle-fill me-1"></i> Còn hàng</span>';
+        else if (total > 0) badgeWrap.innerHTML = '<span class="text-warning fw-medium"><i class="bi bi-exclamation-circle-fill me-1"></i> Sắp hết</span>';
+        else badgeWrap.innerHTML = '<span class="text-danger fw-medium"><i class="bi bi-x-circle-fill me-1"></i> Hết hàng</span>';
+       }
+       const trigger = card.querySelector('[data-quick-add-trigger]');
+       if (trigger) trigger.disabled = (total <= 0);
+      });
+     }
+    }
+
+    if (payload.variants) {
+     for (const [vid, qtyRaw] of Object.entries(payload.variants)) {
+      const qty = Math.max(0, Number(qtyRaw) || 0);
+      document.querySelectorAll(`input[name="variantId"][value="${CSS.escape(vid)}"][data-variant-stock]`).forEach(radio => {
+       radio.dataset.variantStock = String(qty);
+       radio.disabled = (qty <= 0);
+       if (qty <= 0 && radio.checked) radio.checked = false;
+       const lbl = radio.id ? document.querySelector(`label[for="${CSS.escape(radio.id)}"]`) : null;
+       if (lbl) lbl.classList.toggle('opacity-50', qty <= 0);
+      });
+      document.querySelectorAll(`.cart-qty-input[data-variant-id="${CSS.escape(vid)}"]`).forEach(input => {
+       input.max = String(qty);
+       const cur = Number(input.value) || 0;
+       if (cur > qty) {
+        message(qty <= 0 ? 'Một sản phẩm trong giỏ vừa hết hàng khả dụng.' : `Tồn kho vừa cập nhật: chỉ còn ${qty} sản phẩm khả dụng.`);
+       }
+      });
+     }
+    }
+   });
+   window.addEventListener('pagehide', () => stockSource?.close());
+  } catch (_) {}
+ }
 })();

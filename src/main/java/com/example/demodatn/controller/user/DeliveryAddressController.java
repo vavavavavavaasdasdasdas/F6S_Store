@@ -26,11 +26,11 @@ public class DeliveryAddressController {
     }
     @PostMapping("/quote") public ResponseEntity<?> quote(@ModelAttribute DeliveryAddressForm address,BindingResult errors,@RequestParam(defaultValue="USER") String scope,@RequestParam(defaultValue="") String voucherCode,@RequestParam(defaultValue="") String phone,HttpSession session,Principal principal,HttpServletRequest request){
         if(errors.hasErrors())return ResponseEntity.badRequest().body(Map.of("message","Kiểm tra Tỉnh/Thành phố, Phường/Xã và tọa độ."));
-        boolean pos="POS_ONLINE".equals(scope);
+        boolean pos="POS_ONLINE".equals(scope)||"admin".equals(scope);
         if(pos){var auth=SecurityContextHolder.getContext().getAuthentication();if(!access.allowed(auth,"GET","/admin/pos"))throw new org.springframework.security.access.AccessDeniedException("Không có quyền dùng POS.");}
         else if(!"USER".equals(scope))return ResponseEntity.badRequest().body(Map.of("message","Ngữ cảnh giao hàng không hợp lệ."));
         synchronized(session){try{
-            @SuppressWarnings("unchecked") var cart=(List<CartItemDto>)session.getAttribute(pos?"online-posCart":"cart");if(cart==null)cart=List.of();
+            @SuppressWarnings("unchecked") var cart=(List<CartItemDto>)session.getAttribute("POS_ONLINE".equals(scope)?"online-posCart":("admin".equals(scope)?"posCart":"cart"));if(cart==null)cart=List.of();
             var customer=pos?online.byPhone(phone).stream().findFirst().orElse(null):customers.findByUser_Username(principal.getName()).orElse(null);
             var result=preview.preview(cart,address,customer,voucherCode,true,request.getRemoteAddr());
             if(!pos){var saved=new DeliveryAddressForm();org.springframework.beans.BeanUtils.copyProperties(address,saved);session.setAttribute("shippingDestination",saved);}

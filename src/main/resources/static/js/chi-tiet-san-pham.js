@@ -94,7 +94,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
         if (qty > 0) {
             if (qtyInput) {
-                qtyInput.max = Math.min(qty, 5);
+                qtyInput.max = qty;
                 qtyInput.value = 1;
             }
             updateStockDisplay();
@@ -193,17 +193,12 @@ document.addEventListener("DOMContentLoaded", function() {
     if (btnPlus && qtyInput) {
         btnPlus.addEventListener('click', function() {
             let val = parseInt(qtyInput.value, 10) || 0;
-            let effectiveMax = Math.min(currentMaxQty, 5);
-            if (currentMaxQty > 0 && val < effectiveMax) {
+            if (currentMaxQty > 0 && val < currentMaxQty) {
                 qtyInput.value = val + 1;
                 updateStockDisplay();
-            } else if (currentMaxQty > 0 && val >= effectiveMax) {
+            } else if (currentMaxQty > 0 && val >= currentMaxQty) {
                 if (stockStatus) {
-                    if (effectiveMax === 5 && currentMaxQty > 5) {
-                        stockStatus.textContent = "Đơn hàng online giới hạn tối đa 5 sản phẩm";
-                    } else {
-                        stockStatus.textContent = "Đã chọn tối đa số lượng trong kho (" + currentMaxQty + " sản phẩm)";
-                    }
+                    stockStatus.textContent = "Đã chọn tối đa số lượng trong kho (" + currentMaxQty + " sản phẩm)";
                     stockStatus.className = "ms-3 text-warning-emphasis fw-bold";
                 }
             }
@@ -262,4 +257,64 @@ document.addEventListener("DOMContentLoaded", function() {
     document.getElementById('btn-add-cart')?.addEventListener('click', () => submitForm(false));
     document.getElementById('btn-buy-now')?.addEventListener('click', () => submitForm(true));
     document.getElementById('btn-mobile-buy')?.addEventListener('click', () => submitForm(false));
+
+    function applyLiveVariantStocks(variantMap) {
+        if (!selectSize || !variantMap) return;
+        let changed = false;
+        for (let i = 1; i < selectSize.options.length; i++) {
+            const opt = selectSize.options[i];
+            if (Object.prototype.hasOwnProperty.call(variantMap, opt.value)) {
+                const nextQty = Math.max(0, parseInt(variantMap[opt.value], 10) || 0);
+                if (String(opt.dataset.qty) !== String(nextQty)) {
+                    opt.dataset.qty = String(nextQty);
+                    changed = true;
+                }
+            }
+        }
+        if (!changed) return;
+
+        if (selectedVariantId && selectedVariantId.value && Object.prototype.hasOwnProperty.call(variantMap, selectedVariantId.value)) {
+            currentMaxQty = Math.max(0, parseInt(variantMap[selectedVariantId.value], 10) || 0);
+            if (currentMaxQty > 0) {
+                if (qtyInput) {
+                    qtyInput.max = currentMaxQty;
+                    const cur = parseInt(qtyInput.value, 10) || 1;
+                    qtyInput.value = Math.min(Math.max(1, cur), currentMaxQty);
+                }
+                if (btnAddCart) btnAddCart.disabled = false;
+                if (btnBuyNow) btnBuyNow.disabled = false;
+                if (btnMobileBuy) btnMobileBuy.disabled = false;
+            } else {
+                if (qtyInput) {
+                    qtyInput.max = 0;
+                    qtyInput.value = 0;
+                }
+                if (btnAddCart) btnAddCart.disabled = true;
+                if (btnBuyNow) btnBuyNow.disabled = true;
+                if (btnMobileBuy) btnMobileBuy.disabled = true;
+            }
+        }
+        restoreOptionTexts();
+        updateStockDisplay();
+        selectSize.dispatchEvent(new Event('combo:sync'));
+    }
+
+    window.addEventListener('shop:stock-update', function(e) {
+        if (e.detail && e.detail.variants) {
+            applyLiveVariantStocks(e.detail.variants);
+        }
+    });
+
+    const addToCartForm = document.getElementById('addToCartForm');
+    const productId = addToCartForm?.dataset?.productId;
+    if (productId) {
+        window.addEventListener('pageshow', function(e) {
+            if (e.persisted) {
+                fetch('/api/stock/products/' + encodeURIComponent(productId), { headers: { 'Accept': 'application/json' } })
+                    .then(r => r.ok ? r.json() : null)
+                    .then(data => { if (data && data.variants) applyLiveVariantStocks(data.variants); })
+                    .catch(() => {});
+            }
+        });
+    }
 });

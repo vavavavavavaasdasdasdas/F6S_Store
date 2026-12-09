@@ -49,4 +49,79 @@ class ShippingFeeTest {
             w.setLatitude(null);w.setLongitude(null);q=service.quote(f,1,false,"test");assertNull(q.distanceKm());assertTrue(q.note().contains("đơn vị vận chuyển"));assertEquals(java.math.BigDecimal.ZERO,q.shippingFee());verifyNoInteractions(geocoder);
         }
     }
+
+    private Province province(String code, String name, String regionCode) {
+        var r = new ShippingRegion(); r.setCode(regionCode); r.setName(regionCode);
+        var p = new Province(); p.setAdministrativeCode(code); p.setName(name); p.setRegion(r);
+        return p;
+    }
+
+    @Test void ghnHanoiTariffScalesByDistanceRegionAndQuantityAndOnlyPendingOrderCanCancel() {
+        var hanoi = province("01", "Hà Nội", "BAC");
+        var bacNinh = province("24", "Bắc Ninh", "BAC");
+        var quangNinh = province("22", "Quảng Ninh", "BAC");
+        var daNang = province("48", "Đà Nẵng", "TRUNG");
+        var hcm = province("79", "Hồ Chí Minh", "NAM");
+
+        assertEquals(n("18000"), GhnService.calculateHanoiStandardTariff(hanoi, n("5.0"), 1));
+        assertEquals(n("22000"), GhnService.calculateHanoiStandardTariff(hanoi, n("25.0"), 1));
+        assertEquals(n("25000"), GhnService.calculateHanoiStandardTariff(bacNinh, n("35.0"), 1));
+        assertEquals(n("30000"), GhnService.calculateHanoiStandardTariff(quangNinh, n("130.0"), 1));
+        assertEquals(n("38000"), GhnService.calculateHanoiStandardTariff(daNang, n("610.0"), 1));
+        assertEquals(n("42000"), GhnService.calculateHanoiStandardTariff(hcm, n("1140.0"), 1));
+        assertTrue(GhnService.calculateHanoiStandardTariff(hcm, null, 1)
+                .compareTo(GhnService.calculateHanoiStandardTariff(bacNinh, null, 1)) > 0);
+        // 6 pairs (> 5) allowed and adds weight surcharge
+        assertEquals(n("40000"), GhnService.calculateHanoiStandardTariff(bacNinh, n("35.0"), 6));
+
+        var statusService = new OrderStatusService(null, null, null, null, null, null, null);
+        var order = new com.example.demodatn.entity.donhang.Order();
+        order.setOrderType("ONLINE");
+        order.setStatus("PENDING");
+        assertTrue(statusService.canCustomerCancel(order));
+        for (String st : List.of("CONFIRMED", "PREPARING", "SHIPPING", "DELIVERED", "CANCELLED")) {
+            order.setStatus(st);
+            assertFalse(statusService.canCustomerCancel(order), "Must not allow customer cancel at " + st);
+        }
+    }
+
+    @Test void freeShipAppliesOnlyWhenOrderExceedsThreeMillion() {
+        assertFalse(ShippingFeeService.isFreeShipEligible(null));
+        assertFalse(ShippingFeeService.isFreeShipEligible(n("0")));
+        assertFalse(ShippingFeeService.isFreeShipEligible(n("2999999")));
+        assertFalse(ShippingFeeService.isFreeShipEligible(n("3000000")));
+        assertTrue(ShippingFeeService.isFreeShipEligible(n("3000001")));
+        assertTrue(ShippingFeeService.isFreeShipEligible(n("4500000")));
+
+        var repo = mock(ShippingSettingsRepository.class);
+        when(repo.findById(1)).thenReturn(Optional.of(settings()));
+        var directory = mock(AddressDirectory.class);
+        var ghn = mock(GhnService.class);
+        var bacNinh = province("24", "Bắc Ninh", "BAC");
+        bacNinh.setId(2);
+        var ward = new Ward();
+        ward.setId(10);
+        ward.setProvince(bacNinh);
+        ward.setName("Phường Võ Cường");
+        ward.setCode("07900");
+        when(directory.requireWard(2, 10)).thenReturn(ward);
+        when(ghn.calculateFee(any(), any(), any(), anyInt(), any()))
+                .thenReturn(new GhnService.GhnFeeQuote(n("25000"), "Giao Hàng Nhanh (GHN Express)", "Tariff"));
+
+        try (var validation = Validation.buildDefaultValidatorFactory()) {
+            var service = new ShippingFeeService(repo, directory, mock(GeocodingService.class), validation.getValidator(), ghn);
+            var form = new DeliveryAddressForm();
+            form.setProvinceId(2);
+            form.setWardId(10);
+            form.setStreetAddress("Số 10 Lý Thái Tổ");
+
+            var under3M = service.quote(form, 2, n("3000000"), false, "test");
+            assertFalse(under3M.freeShip());
+            assertEquals(0, n("25000").compareTo(under3M.shippingFee()));
+
+            var over3M = service.quote(form, 2, n("3000001"), false, "test");
+            assertTrue(over3M.freeShip());
+            assertEquals(0, BigDecimal.ZERO.compareTo(over3M.shippingFee()));
+        }
+    }
 }

@@ -47,6 +47,7 @@ public class ProductController {
     private final MaterialRepository materialRepository;
     private final ProductGalleryService gallery;
     private final com.example.demodatn.repository.sanpham.SoleRepository soleRepository;
+    private final com.example.demodatn.service.donhang.PosStockReservationService stockReservations;
 
     private final com.example.demodatn.repository.sanpham.ColorRepository colors;
     @GetMapping({"/products", "/search"})
@@ -123,6 +124,7 @@ public class ProductController {
         model.addAttribute("product", product);
         model.addAttribute("productImages", gallery.list(id));
         model.addAttribute("variants", variants);
+        model.addAttribute("availableQuantities", stockReservations.availableMapForVariants(variants));
         model.addAttribute("variantPrices", variantPrices);
         model.addAttribute("productMaterials", variants.stream().map(ProductVariant::getMaterial).filter(Objects::nonNull).collect(Collectors.toMap(Material::getId,m -> m,(a,b) -> a,LinkedHashMap::new)).values());
         model.addAttribute("availableSizes", variants.stream().map(ProductVariant::getSize).filter(Objects::nonNull).collect(Collectors.toMap(Size::getId, s -> s, (a, b) -> a, LinkedHashMap::new)).values());
