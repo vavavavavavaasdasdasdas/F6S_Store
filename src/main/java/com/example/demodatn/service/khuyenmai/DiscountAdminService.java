@@ -38,6 +38,25 @@ public class DiscountAdminService {
     private final OrderRepository orders;
     private final DiscountEffectivity effectivity;
     private final JdbcTemplate jdbc;
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.example.demodatn.service.donhang.PosStockReservationService stockReservations;
+
+    private void notifyPromotionVariants(Integer promotionId) {
+        if (stockReservations == null || promotionId == null) return;
+        var rows = details.findByPromotion_Id(promotionId);
+        Set<Integer> variantIds = new HashSet<>();
+        for (var row : rows) {
+            if (row.getProductVariant() != null && row.getProductVariant().getId() != null) {
+                variantIds.add(row.getProductVariant().getId());
+            } else if (row.getProduct() != null && row.getProduct().getId() != null) {
+                variants.findByProduct_IdAndStatusTrue(row.getProduct().getId())
+                        .forEach(v -> variantIds.add(v.getId()));
+            }
+        }
+        if (!variantIds.isEmpty()) {
+            stockReservations.notifyVariantsChangedAfterCommit(variantIds);
+        }
+    }
 
     @Transactional
     public int deactivateExpired() {
@@ -141,7 +160,9 @@ public class DiscountAdminService {
         if (effectivity.isPromotionExpired(p)) {
             p.setStatus(false);
         }
-        return promotions.saveAndFlush(p);
+        Promotion saved = promotions.saveAndFlush(p);
+        notifyPromotionVariants(saved.getId());
+        return saved;
     }
     @Transactional
     public void selectProducts(Integer id,List<Integer> ids) {
@@ -177,6 +198,9 @@ public class DiscountAdminService {
             row.setProduct(variant.getProduct());
             details.save(row);
         }
+        if (stockReservations != null && visible != null && !visible.isEmpty()) {
+            stockReservations.notifyVariantsChangedAfterCommit(visible);
+        }
     }
 
     @Transactional
@@ -208,6 +232,7 @@ public class DiscountAdminService {
             return p;
         }
         p.setStatus(active);
+        notifyPromotionVariants(p.getId());
         return p;
     }
     @Transactional

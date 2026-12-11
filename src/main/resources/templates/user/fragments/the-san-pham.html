@@ -4,8 +4,9 @@
 
 <div th:fragment="card(p)" class="card h-100 shadow-sm border-0 product-card position-relative" th:data-product-card-id="${p.id}">
     <span class="product-sale-badge position-absolute top-0 start-0 m-2 badge bg-danger rounded-pill px-2 py-1 shadow-sm"
-          th:if="${p.hasPromotion}">
-        <i class="bi bi-tag-fill me-1"></i><span th:text="|-${p.discountPercentage}%|">GIẢM</span>
+          data-product-sale-badge
+          th:classappend="${!p.hasPromotion} ? ' d-none' : ''">
+        <i class="bi bi-tag-fill me-1"></i><span data-product-discount-pct th:text="|-${p.discountPercentage}%|">GIẢM</span>
     </span>
 
     <div class="position-absolute top-0 end-0 m-2 z-2">
@@ -30,9 +31,10 @@
         <p class="small text-muted mb-2 text-truncate" th:if="${!#strings.isEmpty(p.materialNames)}" th:text="'Chất liệu: '+${p.materialNames}"></p>
 
         <div class="mb-2 d-flex align-items-baseline gap-2">
-            <span class="price-now"
+            <span class="price-now" data-product-price-now
                   th:text="${@money.format(p.minFinalPrice)} + ' ₫'">0 ₫</span>
-            <span class="price-old" th:if="${p.hasPromotion}"
+            <span class="price-old" data-product-price-old
+                  th:classappend="${!p.hasPromotion} ? ' d-none' : ''"
                   th:text="${@money.format(p.minOriginalPrice)} + ' ₫'">0 ₫</span>
         </div>
 

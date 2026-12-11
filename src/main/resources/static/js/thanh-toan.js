@@ -296,4 +296,5 @@
  if(!blocked){
   preview(voucher.value);
  }else lock();
+ window.addEventListener('shop:stock-update',()=>{if(!blocked&&!form.dataset.submitting)schedule();});
 })();

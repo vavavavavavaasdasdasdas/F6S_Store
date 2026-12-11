@@ -121,6 +121,9 @@ public class InventoryService {
         variant.setQuantity(quantity);
         variants.save(variant);
         record(variant,0,quantity,"Khởi tạo");
+        if (stockReservations != null && variant.getId() != null) {
+            stockReservations.notifyVariantsChangedAfterCommit(java.util.List.of(variant.getId()));
+        }
     }
     private void record(ProductVariant variant,int before,int target,String reason) {
         InventoryLog log = new InventoryLog();

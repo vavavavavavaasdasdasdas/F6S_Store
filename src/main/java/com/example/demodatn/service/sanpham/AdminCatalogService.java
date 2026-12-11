@@ -43,6 +43,8 @@ public class AdminCatalogService {
     private final InventoryService inventory;
     private final ProductImageStorage images;
     private final ProductGalleryService gallery;
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.example.demodatn.service.donhang.PosStockReservationService stockReservations;
 
     private void requireAdminForCreation() {
         var auth = SecurityContextHolder.getContext().getAuthentication();
@@ -313,6 +315,9 @@ public class AdminCatalogService {
         variant.setProduct(product); variant.setSize(size); variant.setMaterial(material); variant.setColor(color); variant.setSole(sole); variant.setPrice(form.getPrice()); variant.setStatus(form.getStatus());
         variants.saveAndFlush(variant);
         if(form.getId()==null) inventory.initialize(variant,form.getQuantity());
+        if (stockReservations != null && variant.getId() != null) {
+            stockReservations.notifyVariantsChangedAfterCommit(java.util.List.of(variant.getId()));
+        }
         return variant;
     }
     @Transactional

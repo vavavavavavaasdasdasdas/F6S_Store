@@ -53,8 +53,9 @@
  const filter=document.getElementById('filterForm');filter?.querySelectorAll('[type=radio]').forEach(input=>input.addEventListener('change',()=>filter.requestSubmit()));
  document.getElementById('sortSelect')?.addEventListener('change',event=>{document.getElementById('sortInput').value=event.target.value;filter.requestSubmit();});
 
- if (window.EventSource && (document.querySelector('[data-product-card-id]') || document.getElementById('select-size') || document.querySelector('.cart-qty-input[data-variant-id]'))) {
+ if (window.EventSource && (document.querySelector('[data-product-card-id]') || document.getElementById('select-size') || document.querySelector('.cart-qty-input[data-variant-id]') || document.getElementById('checkoutForm'))) {
   let stockSource = null;
+  const fmtVnd = n => new Intl.NumberFormat('vi-VN').format(Math.max(0, Math.round(Number(n) || 0))) + ' ₫';
   try {
    stockSource = new EventSource('/api/stock/stream');
    stockSource.addEventListener('stock-update', event => {
@@ -75,6 +76,35 @@
        }
        const trigger = card.querySelector('[data-quick-add-trigger]');
        if (trigger) trigger.disabled = (total <= 0);
+      });
+     }
+    }
+
+    if (payload.productPrices) {
+     for (const [pid, pPrice] of Object.entries(payload.productPrices)) {
+      if (!pPrice) continue;
+      document.querySelectorAll(`[data-product-card-id="${CSS.escape(pid)}"]`).forEach(card => {
+       const nowEl = card.querySelector('[data-product-price-now]');
+       if (nowEl && pPrice.minFinalPrice != null) nowEl.textContent = fmtVnd(pPrice.minFinalPrice);
+       const oldEl = card.querySelector('[data-product-price-old]');
+       if (oldEl) {
+        if (pPrice.hasPromotion && pPrice.minOriginalPrice != null) {
+         oldEl.textContent = fmtVnd(pPrice.minOriginalPrice);
+         oldEl.classList.remove('d-none');
+        } else {
+         oldEl.classList.add('d-none');
+        }
+       }
+       const saleBadge = card.querySelector('[data-product-sale-badge]');
+       const pctEl = card.querySelector('[data-product-discount-pct]');
+       if (saleBadge) {
+        if (pPrice.hasPromotion && Number(pPrice.discountPercentage) > 0) {
+         if (pctEl) pctEl.textContent = `-${pPrice.discountPercentage}%`;
+         saleBadge.classList.remove('d-none');
+        } else {
+         saleBadge.classList.add('d-none');
+        }
+       }
       });
      }
     }

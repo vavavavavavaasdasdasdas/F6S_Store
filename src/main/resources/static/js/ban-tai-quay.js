@@ -1734,16 +1734,64 @@
             posStockSource.addEventListener('stock-update', (event) => {
                 let payload;
                 try { payload = JSON.parse(event.data); } catch (_) { return; }
-                if (!payload || !payload.variants) return;
-                for (const [vid, availRaw] of Object.entries(payload.variants)) {
-                    const avail = Math.max(0, Number(availRaw) || 0);
-                    updateModalRow(vid, avail);
-                    const qtyInput = document.querySelector(`.pos-qty-input[data-variant-id="${CSS.escape(vid)}"]`);
-                    if (qtyInput) {
-                        const inThisCart = Math.max(0, parseInt(qtyInput.value, 10) || 0);
-                        const newMax = Math.max(1, inThisCart + avail);
-                        qtyInput.max = String(newMax);
-                        qtyInput.dataset.max = String(newMax);
+                if (!payload) return;
+                if (payload.variants) {
+                    for (const [vid, availRaw] of Object.entries(payload.variants)) {
+                        const avail = Math.max(0, Number(availRaw) || 0);
+                        updateModalRow(vid, avail);
+                        const qtyInput = document.querySelector(`.pos-qty-input[data-variant-id="${CSS.escape(vid)}"]`);
+                        if (qtyInput) {
+                            const inThisCart = Math.max(0, parseInt(qtyInput.value, 10) || 0);
+                            const newMax = Math.max(1, inThisCart + avail);
+                            qtyInput.max = String(newMax);
+                            qtyInput.dataset.max = String(newMax);
+                        }
+                    }
+                }
+                if (payload.variantPrices) {
+                    let cartPriceChanged = false;
+                    for (const [vid, vp] of Object.entries(payload.variantPrices)) {
+                        if (!vp) continue;
+                        const modalRow = document.querySelector(`tr[data-modal-variant-id="${CSS.escape(vid)}"]`);
+                        if (modalRow) {
+                            const priceCell = modalRow.querySelector('td:nth-last-child(3)');
+                            if (priceCell) {
+                                if (vp.hasPromotion) {
+                                    priceCell.innerHTML = `<div class="text-danger fw-bold">${formatVND(vp.finalPrice)}</div><div class="small text-muted text-decoration-line-through">${formatVND(vp.originalPrice)}</div>`;
+                                } else {
+                                    priceCell.innerHTML = `<div class="fw-bold">${formatVND(vp.finalPrice)}</div>`;
+                                }
+                            }
+                        }
+                        const cartQtyInput = document.querySelector(`.pos-qty-input[data-variant-id="${CSS.escape(vid)}"]`);
+                        if (cartQtyInput) {
+                            cartPriceChanged = true;
+                            const tr = cartQtyInput.closest('tr');
+                            const qty = Math.max(1, parseInt(cartQtyInput.value, 10) || 1);
+                            const unitCell = tr?.querySelector('td:nth-last-child(3)');
+                            const lineCell = tr?.querySelector('td:nth-last-child(2)');
+                            if (unitCell) {
+                                if (vp.hasPromotion) {
+                                    unitCell.innerHTML = `<div><span class="text-danger fw-bold d-block">${formatVND(vp.finalPrice)}</span><del class="small text-muted d-block">${formatVND(vp.originalPrice)}</del><span class="badge bg-danger-subtle text-danger border border-danger-subtle small d-inline-block mt-1">${vp.promotionName || 'Khuyến mãi'}</span></div>`;
+                                } else {
+                                    unitCell.innerHTML = `<div><span class="fw-semibold text-dark">${formatVND(vp.finalPrice)}</span></div>`;
+                                }
+                            }
+                            if (lineCell) lineCell.textContent = formatVND((Number(vp.finalPrice) || 0) * qty);
+                        }
+                    }
+                    if (cartPriceChanged) {
+                        let newSubtotal = 0;
+                        document.querySelectorAll('.pos-cart-table tbody .pos-line-item').forEach(tr => {
+                            const lineCell = tr.querySelector('td:nth-last-child(2)');
+                            newSubtotal += parseVND(lineCell?.textContent || '0');
+                        });
+                        if (subtotalEl) {
+                            subtotalEl.dataset.subtotal = String(newSubtotal);
+                            subtotalEl.textContent = String(newSubtotal);
+                        }
+                        refreshPosVouchers();
+                        recalculateTotals();
                     }
                 }
             });

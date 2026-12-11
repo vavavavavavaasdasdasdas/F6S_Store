@@ -30,6 +30,8 @@ public class PosStockReservationService implements HttpSessionListener {
     private final PosHeldItemRepository heldItems;
     private final ProductVariantRepository variants;
     private final Clock clock;
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private PricingService pricingService;
 
     /**
      * Tracks POS session carts that are not currently persisted inside a PosHeldOrder
@@ -242,31 +244,90 @@ public class PosStockReservationService implements HttpSessionListener {
             Map<Integer, Integer> reserved = reservedMap();
 
             Map<String, Integer> variantQuantities = new LinkedHashMap<>();
+            Map<String, Integer> physicalQuantities = new LinkedHashMap<>();
+            Map<String, Map<String, Object>> variantPrices = new LinkedHashMap<>();
             Set<Integer> productIds = new LinkedHashSet<>();
+
+            var affectedPriceMap = pricingService != null
+                    ? pricingService.calculatePrices(affected)
+                    : Map.<Integer, com.example.demodatn.dto.donhang.PriceInfo>of();
+
             for (ProductVariant v : affected) {
                 int physical = v.getQuantity() != null ? v.getQuantity() : 0;
                 int avail = Math.max(0, physical - reserved.getOrDefault(v.getId(), 0));
-                variantQuantities.put(String.valueOf(v.getId()), avail);
+                String vidKey = String.valueOf(v.getId());
+                variantQuantities.put(vidKey, avail);
+                physicalQuantities.put(vidKey, physical);
+
+                var pInfo = affectedPriceMap.get(v.getId());
+                java.math.BigDecimal origPrice = pInfo != null && pInfo.getOriginalPrice() != null ? pInfo.getOriginalPrice() : (v.getPrice() != null ? v.getPrice() : java.math.BigDecimal.ZERO);
+                java.math.BigDecimal finalPrice = pInfo != null && pInfo.getFinalPrice() != null ? pInfo.getFinalPrice() : origPrice;
+                boolean hasPromo = pInfo != null && pInfo.isHasPromotion();
+                int discountPct = pInfo != null ? pInfo.getDiscountPercentage() : 0;
+                String promoName = pInfo != null && pInfo.getPromotionName() != null ? pInfo.getPromotionName() : "";
+                String discountLabel = pInfo != null && pInfo.getDiscountLabel() != null ? pInfo.getDiscountLabel() : "";
+
+                Map<String, Object> vp = new LinkedHashMap<>();
+                vp.put("originalPrice", origPrice);
+                vp.put("finalPrice", finalPrice);
+                vp.put("hasPromotion", hasPromo);
+                vp.put("discountPercentage", discountPct);
+                vp.put("promotionName", promoName);
+                vp.put("discountLabel", discountLabel);
+                variantPrices.put(vidKey, vp);
+
                 if (v.getProduct() != null && v.getProduct().getId() != null) {
                     productIds.add(v.getProduct().getId());
                 }
             }
 
             Map<String, Integer> productTotals = new LinkedHashMap<>();
+            Map<String, Map<String, Object>> productPrices = new LinkedHashMap<>();
             for (Integer pid : productIds) {
+                List<ProductVariant> prodVariants = variants.findByProduct_IdAndStatusTrue(pid);
+                var prodPriceMap = pricingService != null
+                        ? pricingService.calculatePrices(prodVariants)
+                        : Map.<Integer, com.example.demodatn.dto.donhang.PriceInfo>of();
                 int sum = 0;
-                for (ProductVariant pv : variants.findByProduct_IdAndStatusTrue(pid)) {
+                java.math.BigDecimal minFinal = null;
+                java.math.BigDecimal minOrigForFinal = null;
+                boolean prodHasPromo = false;
+                int maxDiscountPct = 0;
+
+                for (ProductVariant pv : prodVariants) {
                     int phys = pv.getQuantity() != null ? pv.getQuantity() : 0;
                     sum += Math.max(0, phys - reserved.getOrDefault(pv.getId(), 0));
+                    var pInfo = prodPriceMap.get(pv.getId());
+                    java.math.BigDecimal orig = pInfo != null && pInfo.getOriginalPrice() != null ? pInfo.getOriginalPrice() : (pv.getPrice() != null ? pv.getPrice() : java.math.BigDecimal.ZERO);
+                    java.math.BigDecimal fin = pInfo != null && pInfo.getFinalPrice() != null ? pInfo.getFinalPrice() : orig;
+                    if (minFinal == null || fin.compareTo(minFinal) < 0) {
+                        minFinal = fin;
+                        minOrigForFinal = orig;
+                    }
+                    if (pInfo != null && pInfo.isHasPromotion()) {
+                        prodHasPromo = true;
+                        maxDiscountPct = Math.max(maxDiscountPct, pInfo.getDiscountPercentage());
+                    }
                 }
-                productTotals.put(String.valueOf(pid), sum);
+                String pidKey = String.valueOf(pid);
+                productTotals.put(pidKey, sum);
+                if (minFinal != null) {
+                    Map<String, Object> pp = new LinkedHashMap<>();
+                    pp.put("minFinalPrice", minFinal);
+                    pp.put("minOriginalPrice", minOrigForFinal != null ? minOrigForFinal : minFinal);
+                    pp.put("hasPromotion", prodHasPromo);
+                    pp.put("discountPercentage", maxDiscountPct);
+                    productPrices.put(pidKey, pp);
+                }
             }
 
-            Map<String, Object> payload = Map.of(
-                    "variants", variantQuantities,
-                    "products", productTotals,
-                    "timestamp", System.currentTimeMillis()
-            );
+            Map<String, Object> payload = new LinkedHashMap<>();
+            payload.put("variants", variantQuantities);
+            payload.put("physicalVariants", physicalQuantities);
+            payload.put("variantPrices", variantPrices);
+            payload.put("products", productTotals);
+            payload.put("productPrices", productPrices);
+            payload.put("timestamp", System.currentTimeMillis());
 
             List<SseEmitter> dead = new ArrayList<>();
             for (SseEmitter emitter : emitters) {

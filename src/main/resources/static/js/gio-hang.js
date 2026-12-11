@@ -80,4 +80,41 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     })
   );
+
+  const fmtVnd = n => new Intl.NumberFormat('vi-VN').format(Math.max(0, Math.round(Number(n) || 0))) + ' đ';
+  window.addEventListener('shop:stock-update', (e) => {
+    const payload = e.detail;
+    if (!payload || !payload.variantPrices) return;
+    let sum = 0;
+    let touched = false;
+    document.querySelectorAll('tr[data-cart-row-variant-id]').forEach(row => {
+      const vid = row.dataset.cartRowVariantId;
+      const unitEl = row.querySelector('[data-cart-unit-price]');
+      const lineEl = row.querySelector('[data-cart-line-total]');
+      const qtyEl = row.querySelector('.cart-qty-input');
+      const qty = Math.max(0, Number(qtyEl?.value) || 0);
+      let unitPrice = Number(unitEl?.dataset.price) || 0;
+
+      if (Object.prototype.hasOwnProperty.call(payload.variantPrices, vid)) {
+        const vp = payload.variantPrices[vid];
+        if (vp && vp.finalPrice != null) {
+          unitPrice = Number(vp.finalPrice) || 0;
+          if (unitEl) {
+            unitEl.dataset.price = String(unitPrice);
+            unitEl.textContent = fmtVnd(unitPrice);
+          }
+          const promoBadge = row.querySelector('[data-cart-promo-badge]');
+          if (promoBadge) promoBadge.classList.toggle('d-none', !vp.hasPromotion);
+          touched = true;
+        }
+      }
+      const lineTotal = unitPrice * qty;
+      if (touched && lineEl) lineEl.textContent = fmtVnd(lineTotal);
+      sum += lineTotal;
+    });
+    if (touched) {
+      document.querySelectorAll('[data-cart-subtotal],[data-cart-total]').forEach(el => { el.textContent = fmtVnd(sum); });
+      storeUI.message('Giá sản phẩm trong giỏ hàng vừa được cập nhật mới nhất.');
+    }
+  });
 });

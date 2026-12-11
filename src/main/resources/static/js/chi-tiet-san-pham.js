@@ -299,9 +299,54 @@ document.addEventListener("DOMContentLoaded", function() {
         selectSize.dispatchEvent(new Event('combo:sync'));
     }
 
+    function applyLiveVariantPrices(priceMap) {
+        if (!selectSize || !priceMap) return;
+        let selectedPriceChanged = false;
+        for (let i = 1; i < selectSize.options.length; i++) {
+            const opt = selectSize.options[i];
+            if (Object.prototype.hasOwnProperty.call(priceMap, opt.value)) {
+                const p = priceMap[opt.value];
+                if (!p) continue;
+                opt.dataset.finalprice = String(p.finalPrice ?? '');
+                opt.dataset.origprice = String(p.originalPrice ?? '');
+                opt.dataset.haspromo = String(Boolean(p.hasPromotion));
+                opt.dataset.discount = String(p.discountPercentage ?? 0);
+                if (selectedVariantId && selectedVariantId.value === opt.value) {
+                    selectedPriceChanged = true;
+                }
+            }
+        }
+        if (selectedPriceChanged && selectSize.selectedIndex > 0) {
+            const selectedOption = selectSize.options[selectSize.selectedIndex];
+            const finalPrice = parseFloat(selectedOption.dataset.finalprice);
+            const origPrice = parseFloat(selectedOption.dataset.origprice);
+            const hasPromo = selectedOption.dataset.haspromo === 'true';
+            const discount = selectedOption.dataset.discount;
+            if (!isNaN(finalPrice) && displayFinalPrice) {
+                displayFinalPrice.textContent = formatCurrency(finalPrice);
+            }
+            if (hasPromo) {
+                if (displayOriginalPrice && !isNaN(origPrice)) {
+                    displayOriginalPrice.textContent = formatCurrency(origPrice);
+                    displayOriginalPrice.classList.remove('d-none');
+                }
+                if (displayDiscount && discount && Number(discount) > 0) {
+                    displayDiscount.textContent = "GIẢM -" + discount + "%";
+                    displayDiscount.classList.remove('d-none');
+                }
+            } else {
+                if (displayOriginalPrice) displayOriginalPrice.classList.add('d-none');
+                if (displayDiscount) displayDiscount.classList.add('d-none');
+            }
+        }
+    }
+
     window.addEventListener('shop:stock-update', function(e) {
         if (e.detail && e.detail.variants) {
             applyLiveVariantStocks(e.detail.variants);
+        }
+        if (e.detail && e.detail.variantPrices) {
+            applyLiveVariantPrices(e.detail.variantPrices);
         }
     });
 
