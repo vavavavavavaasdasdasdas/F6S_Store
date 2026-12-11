@@ -79,7 +79,7 @@ public class AdminCatalogQuery {
             for(String[] attr:java.util.List.of(new String[]{"materials","material_id","material_names"},new String[]{"colors","color_id","color_names"},new String[]{"soles","sole_id","sole_names"})) {
                 var rows=jdbc.queryForList("SELECT DISTINCT v.product_id,a.name FROM product_variants v JOIN "+attr[0]+" a ON a.id=v."+attr[1]+" WHERE v.status=1 AND v.product_id IN ("+placeholders+") ORDER BY a.name",ids.toArray());
                 for(var product:result) {
-                    var names=rows.stream().filter(r->r.get("product_id").equals(product.get("id"))).map(r->r.get("ten").toString()).toList();
+                    var names=rows.stream().filter(r->r.get("product_id").equals(product.get("id"))).map(r->r.get("name").toString()).toList();
                     product.put(attr[2],String.join(", ",names.stream().limit(3).toList())+(names.size()>3?" +"+(names.size()-3):""));
                     product.put(attr[2].replace("_names","_labels"),names.stream().limit(3).toList());
                     product.put(attr[2].replace("_names","_extra"),Math.max(0,names.size()-3));
