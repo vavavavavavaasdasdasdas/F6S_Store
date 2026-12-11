@@ -11,18 +11,18 @@ class SchemaCheckTest {
     @Test void missingSizeStatusNamesTheIncrementalMigration() {
         var required = SchemaCheck.requiredColumns(List.of(com.example.demodatn.entity.sanpham.Size.class));
         var actual = new TreeSet<>(required.get("sizes"));
-        actual.remove("trang_thai");
-        assertEquals(List.of("Thiếu cột dbo.sizes.trang_thai — 022_kich_co_trang_thai.sql"),
+        actual.remove("status");
+        assertEquals(List.of("Thiếu cột dbo.sizes.status — 022_kich_co_trang_thai.sql"),
                 SchemaCheck.missing(required, Map.of("sizes", actual)));
         assertTrue(SchemaCheck.missing(required, required).isEmpty());
     }
     @Test void missingTableNamesItsMigrationAndMissingColumnsAreAllReported() {
         var required = SchemaCheck.requiredColumns(List.of(ShippingAddress.class));
-        assertEquals(Set.of("id","customer_id","ten_nguoi_nhan","so_dien_thoai","dia_chi","la_mac_dinh","thu_tu","created_at","tinh_thanh_id","phuong_xa_id","so_nha_duong","latitude","longitude","nguon_toa_do"), required.get("dia_chi_nhan_hang"));
-        assertEquals(List.of("Thiếu bảng dbo.dia_chi_nhan_hang — 009_dia_chi_nhan_hang.sql"), SchemaCheck.missing(required, Map.of()));
-        var missing = SchemaCheck.missing(required, Map.of("dia_chi_nhan_hang", Set.of("id")));
+        assertEquals(Set.of("id","customer_id","receiver_name","phone","address","is_default","sort_order","created_at","province_id","ward_id","street_address","latitude","longitude","coordinate_source"), required.get("shipping_addresses"));
+        assertEquals(List.of("Thiếu bảng dbo.shipping_addresses — 009_dia_chi_nhan_hang.sql"), SchemaCheck.missing(required, Map.of()));
+        var missing = SchemaCheck.missing(required, Map.of("shipping_addresses", Set.of("id")));
         assertEquals(13, missing.size());
-        assertTrue(missing.stream().anyMatch(line->line.contains("tinh_thanh_id") && line.contains("015_theo_doi_giao_hang.sql")));
+        assertTrue(missing.stream().anyMatch(line->line.contains("province_id") && line.contains("015_theo_doi_giao_hang.sql")));
         assertEquals(5,missing.stream().filter(line->line.contains("016_dia_chi_phi_ship_don_online.sql")).count());
         assertEquals(7,missing.stream().filter(line->line.contains("009_dia_chi_nhan_hang.sql")).count());
     }
@@ -39,7 +39,7 @@ class SchemaCheckTest {
         var types=java.util.List.<Class<?>>of(com.example.demodatn.entity.hotro.ChatConversation.class,com.example.demodatn.entity.hotro.ChatMessage.class);
         var required=SchemaCheck.requiredColumns(types);
         var actual=new java.util.HashMap<String,java.util.Set<String>>();required.forEach((table,cols)->actual.put(table,new java.util.HashSet<>(cols)));
-        actual.get("chat_hoi_thoai").remove("session_token_hash");actual.get("chat_tin_nhan").remove("ip_address");
+        actual.get("chat_conversations").remove("session_token_hash");actual.get("chat_messages").remove("ip_address");
         var missing=SchemaCheck.missing(required,actual);org.junit.jupiter.api.Assertions.assertEquals(2,missing.size());org.junit.jupiter.api.Assertions.assertTrue(missing.stream().allMatch(message->message.contains("027_chat_ho_tro_thoi_gian_thuc.sql")));
     }
     @Test void missingForeignKeyLinkColumnsPointTo029() {
@@ -54,15 +54,15 @@ class SchemaCheckTest {
         var required = SchemaCheck.requiredColumns(types);
         var actual = new HashMap<String, Set<String>>();
         required.forEach((table, cols) -> actual.put(table, new HashSet<>(cols)));
-        actual.get("cau_hinh_phi_ship").remove("tinh_thanh_id");
-        actual.get("cau_hinh_phi_ship").remove("phuong_xa_id");
-        actual.get("cau_hinh_phi_ship").remove("updated_by_user_id");
-        actual.get("admin_chat_hoi_thoai").remove("user_id");
-        actual.get("admin_chat_tin_nhan").remove("faq_id");
+        actual.get("shipping_settings").remove("province_id");
+        actual.get("shipping_settings").remove("ward_id");
+        actual.get("shipping_settings").remove("updated_by_user_id");
+        actual.get("admin_chat_conversations").remove("user_id");
+        actual.get("admin_chat_messages").remove("faq_id");
         actual.get("admin_chat_audit").remove("user_id");
         actual.get("admin_chat_audit").remove("conversation_id");
         actual.get("chatbot_faq").remove("created_by_user_id");
-        actual.get("chat_tin_nhan").remove("faq_id");
+        actual.get("chat_messages").remove("faq_id");
         var missing = SchemaCheck.missing(required, actual);
         assertEquals(9, missing.size());
         assertTrue(missing.stream().allMatch(message -> message.contains("029_lien_ket_khoa_ngoai_day_du.sql")));

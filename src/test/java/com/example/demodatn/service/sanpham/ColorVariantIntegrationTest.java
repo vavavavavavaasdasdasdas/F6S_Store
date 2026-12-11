@@ -56,7 +56,7 @@ class ColorVariantIntegrationTest {
         assertEquals(3,variants.findByProduct_Id(p.getId()).size());
         assertEquals("materialId",assertThrows(CatalogValidationException.class,()->catalog.saveVariant(form(p,c,s.get(0)))).getField());
         assertEquals(8,a.getQuantity());
-        System.out.println("GD5 five attributes: "+jdbc.queryForList("SELECT id,product_id,size_id,chat_lieu_id,mau_sac_id,de_giay_id,price,quantity FROM product_variants WHERE product_id=?",p.getId()));
+        System.out.println("GD5 five attributes: "+jdbc.queryForList("SELECT id,product_id,size_id,material_id,color_id,sole_id,price,quantity FROM product_variants WHERE product_id=?",p.getId()));
     }
     @Test void colorNamesFoldCaseAndAccentsAndInvalidHexHasFieldError() {
         String suffix=UUID.randomUUID().toString();var c=color("Đỏ Ánh "+suffix);
@@ -89,10 +89,10 @@ class ColorVariantIntegrationTest {
         var cart=List.of(new CartItemDto(p.getId(),a.getId(),p.getName(),a.getSize().getSizeValue(),BigDecimal.ONE,1),new CartItemDto(p.getId(),b.getId(),p.getName(),b.getSize().getSizeValue(),BigDecimal.ONE,2));
         var order=orders.createPosOrder(cart,null,employees.findByUser_Username("admin").orElseThrow(),null,"CASH","Hai màu",BigDecimal.valueOf(500000));
         assertEquals(7,a.getQuantity());assertEquals(6,b.getQuantity());
-        var names=jdbc.queryForList("SELECT product_variant_id,ten_mau_sac,ten_de_giay,quantity FROM order_details WHERE order_id=? ORDER BY product_variant_id",order.getId());
+        var names=jdbc.queryForList("SELECT product_variant_id,color_name,sole_name,quantity FROM order_details WHERE order_id=? ORDER BY product_variant_id",order.getId());
         assertEquals(red.getName(),names.get(0).get("ten_mau_sac"));assertEquals(blue.getName(),names.get(1).get("ten_mau_sac"));
         String old=red.getName();var f=new LookupForm();f.setId(red.getId());f.setValue("Đã đổi tên "+UUID.randomUUID());colorService.save(f);
-        assertEquals(old,jdbc.queryForObject("SELECT ten_mau_sac FROM order_details WHERE order_id=? AND product_variant_id=?",String.class,order.getId(),a.getId()));
+        assertEquals(old,jdbc.queryForObject("SELECT color_name FROM order_details WHERE order_id=? AND product_variant_id=?",String.class,order.getId(),a.getId()));
         System.out.println("GD5 snapshots and stock: "+names+" quantities="+a.getQuantity()+","+b.getQuantity());
     }
     @Test void filtersReadSellingVariantsAndIgnoreLegacyProductSoleHint() {

@@ -30,7 +30,7 @@ class ShippingOnlineIntegrationTest {
     MockMvc mvc;Integer province,ward,variant;int stock;
     @BeforeEach void setup(){
         com.example.demodatn.TestDatabaseGuard.check(jdbc);mvc=MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
-        var row=jdbc.queryForMap("SELECT TOP 1 id,tinh_thanh_id FROM phuong_xa ORDER BY id");ward=((Number)row.get("id")).intValue();province=((Number)row.get("tinh_thanh_id")).intValue();
+        var row=jdbc.queryForMap("SELECT TOP 1 id,province_id FROM wards ORDER BY id");ward=((Number)row.get("id")).intValue();province=((Number)row.get("tinh_thanh_id")).intValue();
         variant=com.example.demodatn.CatalogTestFixtures.variant(jdbc);stock=stock();
     }
     int stock(){return jdbc.queryForObject("SELECT quantity FROM product_variants WHERE id=?",Integer.class,variant);}
@@ -47,7 +47,7 @@ class ShippingOnlineIntegrationTest {
     }
     @Test void bankTransferAndSnapshotAndNewRevenueExcludeOnlyNewShipping(){
         var f=form("BANK_TRANSFER");var o=online.create("admin",f,cart(1));assertEquals(stock-1,stock());assertEquals(0,BigDecimal.ZERO.compareTo(o.getShippingFee()));assertEquals(o.getTotalAmount().add(o.getShippingFee()),o.getFinalAmount());
-        String snapshot=o.getShippingAddress();jdbc.update("UPDATE phuong_xa SET ten=N'Đổi tên sau khi đặt' WHERE id=?",ward);assertEquals(snapshot,o.getShippingAddress());
+        String snapshot=o.getShippingAddress();jdbc.update("UPDATE wards SET name=N'Đổi tên sau khi đặt' WHERE id=?",ward);assertEquals(snapshot,o.getShippingAddress());
         assertEquals(0,o.getTotalAmount().compareTo(jdbc.queryForObject("SELECT "+RevenueCondition.AMOUNT+" FROM orders o WHERE id=?",BigDecimal.class,o.getId())));
         jdbc.update("UPDATE orders SET shipping_policy_version=NULL WHERE id=?",o.getId());assertEquals(0,o.getFinalAmount().compareTo(jdbc.queryForObject("SELECT "+RevenueCondition.AMOUNT+" FROM orders o WHERE id=?",BigDecimal.class,o.getId())));
         statuses.updateStatus(o.getId(),"CANCELLED");assertEquals(stock,stock());
@@ -57,8 +57,8 @@ class ShippingOnlineIntegrationTest {
         var f=form("COD");var session=new MockHttpSession();session.setAttribute("online-posCart",cart(1));
         mvc.perform(post("/shipping/quote").session(session).with(csrf()).param("scope","POS_ONLINE").param("provinceId",province.toString()).param("wardId",ward.toString()).param("streetAddress",f.getStreetAddress()).param("latitude",f.getLatitude().toString()).param("longitude",f.getLongitude().toString()).param("coordinateSource","GHIM_TAY").param("shipping_fee","0").param("distance_km","99999"))
             .andExpect(status().isOk()).andExpect(jsonPath("$.shippingFee").value(0)).andExpect(jsonPath("$.shipping.distanceKm").value(0));
-        Integer other=jdbc.queryForObject("SELECT TOP 1 id FROM tinh_thanh WHERE id<>?",Integer.class,province);f.setProvinceId(other);assertThrows(IllegalArgumentException.class,()->shipping.validateAddress(f));
-        f.setProvinceId(province);f.setCoordinateSource("TAM_PHUONG_XA");f.setLatitude(BigDecimal.ZERO);f.setLongitude(BigDecimal.ZERO);jdbc.update("UPDATE phuong_xa SET latitude=NULL,longitude=NULL WHERE id=?",ward);
+        Integer other=jdbc.queryForObject("SELECT TOP 1 id FROM provinces WHERE id<>?",Integer.class,province);f.setProvinceId(other);assertThrows(IllegalArgumentException.class,()->shipping.validateAddress(f));
+        f.setProvinceId(province);f.setCoordinateSource("TAM_PHUONG_XA");f.setLatitude(BigDecimal.ZERO);f.setLongitude(BigDecimal.ZERO);jdbc.update("UPDATE wards SET latitude=NULL,longitude=NULL WHERE id=?",ward);
         assertEquals(0,BigDecimal.ZERO.compareTo(shipping.quote(f,1,false,"test").shippingFee()));
     }
     @Test void eightSecurityGroupsAndAuthenticatedReadRoutes() throws Exception {

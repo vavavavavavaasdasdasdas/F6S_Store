@@ -30,7 +30,7 @@ class InvoiceOnlineWorkspaceIntegrationTest {
  @BeforeEach void setup(){
   com.example.demodatn.TestDatabaseGuard.check(jdbc);mvc=MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
   variant=com.example.demodatn.CatalogTestFixtures.variant(jdbc);
-  var w=jdbc.queryForMap("SELECT TOP 1 id,tinh_thanh_id FROM phuong_xa ORDER BY id");ward=((Number)w.get("id")).intValue();province=((Number)w.get("tinh_thanh_id")).intValue();stock=quantity();
+  var w=jdbc.queryForMap("SELECT TOP 1 id,province_id FROM wards ORDER BY id");ward=((Number)w.get("id")).intValue();province=((Number)w.get("tinh_thanh_id")).intValue();stock=quantity();
  }
  int quantity(){return jdbc.queryForObject("SELECT quantity FROM product_variants WHERE id=?",Integer.class,variant);}
  List<CartItemDto> cart(){var v=variants.findById(variant).orElseThrow();return new ArrayList<>(List.of(new CartItemDto(v.getProduct().getId(),v.getId(),v.getProduct().getName(),v.getSize().getSizeValue(),v.getPrice(),1)));}

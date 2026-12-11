@@ -30,12 +30,12 @@ public class OrderDetail {
     @Column(name = "size_name")
     @org.hibernate.annotations.Nationalized private String sizeName;
 
-    @Column(name = "ten_chat_lieu", columnDefinition = "nvarchar(100)")
+    @Column(name = "material_name", columnDefinition = "nvarchar(100)")
     @org.hibernate.annotations.Nationalized private String materialName;
 
-    @Column(name="ten_mau_sac",columnDefinition="nvarchar(100)")
+    @Column(name="color_name",columnDefinition="nvarchar(100)")
     @org.hibernate.annotations.Nationalized private String colorName;
-    @Column(name="ten_de_giay",columnDefinition="nvarchar(100)")
+    @Column(name="sole_name",columnDefinition="nvarchar(100)")
     @org.hibernate.annotations.Nationalized private String soleName;
     public String getDisplayColorName() { return colorName == null || colorName.isBlank() ? "—" : colorName; }
     public String getDisplaySoleName() { return soleName == null || soleName.isBlank() ? "—" : soleName; }

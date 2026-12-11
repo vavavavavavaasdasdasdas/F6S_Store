@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 
 @Entity
 @org.hibernate.annotations.DynamicUpdate
-@Table(name = "chat_hoi_thoai")
+@Table(name = "chat_conversations")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -42,17 +42,17 @@ public class ChatConversation {
     @Column(name="last_customer_seen_at") private LocalDateTime lastCustomerSeenAt;
     @Column(name="last_mail_at") private LocalDateTime lastMailAt;
     @Column(name="session_token_hash",length=72) private String tokenHash;
-    @Column(name="khach_id",insertable=false,updatable=false) private Integer legacyCustomerId;
-    @Column(name="ma",length=20,nullable=false,insertable=false,updatable=false)
+    @Column(name="legacy_customer_id",insertable=false,updatable=false) private Integer legacyCustomerId;
+    @Column(name="code",length=20,nullable=false,insertable=false,updatable=false)
     @org.hibernate.annotations.Generated(event=org.hibernate.generator.EventType.INSERT)
     private String code;
-    @org.hibernate.annotations.Nationalized @Column(name="ho_ten",length=100) private String name;
-    @org.hibernate.annotations.Nationalized @Column(name="lien_he",length=100) private String contact;
-    @org.hibernate.annotations.Nationalized @Column(name="trang_thai",length=20,nullable=false) private String status="MOI";
-    @Column(name="nhan_vien_phu_trach_id") private Integer employeeId;
+    @org.hibernate.annotations.Nationalized @Column(name="full_name",length=100) private String name;
+    @org.hibernate.annotations.Nationalized @Column(name="contact",length=100) private String contact;
+    @org.hibernate.annotations.Nationalized @Column(name="status",length=20,nullable=false) private String status="MOI";
+    @Column(name="employee_id") private Integer employeeId;
     @Column(name="last_message_at") private LocalDateTime lastMessageAt;
-    @Column(name="chua_doc_khach",nullable=false) private int customerUnread;
-    @Column(name="chua_doc_nhan_vien",nullable=false) private int staffUnread;
-    @Column(name="da_co_nhan_vien",nullable=false) private boolean human;
-    @Column(name="cho_nhan_vien",nullable=false) private boolean waiting;
+    @Column(name="customer_unread",nullable=false) private int customerUnread;
+    @Column(name="staff_unread",nullable=false) private int staffUnread;
+    @Column(name="has_staff",nullable=false) private boolean human;
+    @Column(name="waiting_for_staff",nullable=false) private boolean waiting;
 }

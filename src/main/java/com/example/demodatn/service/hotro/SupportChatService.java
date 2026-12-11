@@ -110,8 +110,8 @@ public class SupportChatService {
                 if(c==null)c=anonymous;
                 else if(!c.getId().equals(anonymous.getId())){
                     c=conversations.lock(c.getId()).orElseThrow();entityManager.refresh(c);
-                    jdbc.update("UPDATE a SET client_id=NULL FROM chat_tin_nhan a WHERE a.hoi_thoai_id=? AND a.client_id IS NOT NULL AND EXISTS(SELECT 1 FROM chat_tin_nhan b WHERE b.hoi_thoai_id=? AND b.nguoi_gui_loai=a.nguoi_gui_loai AND b.client_id=a.client_id)",anonymous.getId(),c.getId());
-                    jdbc.update("UPDATE chat_tin_nhan SET hoi_thoai_id=? WHERE hoi_thoai_id=?",c.getId(),anonymous.getId());
+                    jdbc.update("UPDATE a SET client_id=NULL FROM chat_messages a WHERE a.conversation_id=? AND a.client_id IS NOT NULL AND EXISTS(SELECT 1 FROM chat_messages b WHERE b.conversation_id=? AND b.sender_type=a.sender_type AND b.client_id=a.client_id)",anonymous.getId(),c.getId());
+                    jdbc.update("UPDATE chat_messages SET conversation_id=? WHERE conversation_id=?",c.getId(),anonymous.getId());
                     c.setCustomerUnread(c.getCustomerUnread()+anonymous.getCustomerUnread());c.setStaffUnread(c.getStaffUnread()+anonymous.getStaffUnread());
                     c.setHuman(c.isHuman()||anonymous.isHuman());c.setWaiting(c.isWaiting()||anonymous.isWaiting());if(c.getEmployeeId()==null)c.setEmployeeId(anonymous.getEmployeeId());
                     anonymous.setTokenHash(null);anonymous.setStatus("DA_DONG");anonymous.setCustomerUnread(0);anonymous.setStaffUnread(0);
@@ -132,7 +132,7 @@ public class SupportChatService {
         c.setIpAddress(ip);c.setUpdatedAt(now());if(c.getLastMessageAt()==null)c.setLastMessageAt(now());
         conversations.saveAndFlush(c);return opened(c,who);
     }
-    private Opened opened(ChatConversation c,Identity who){Integer owner=ownerId(c);int unread=who.staff()?c.getStaffUnread():owner==null?c.getCustomerUnread():jdbc.queryForObject("SELECT COALESCE(SUM(chua_doc_khach),0) FROM chat_hoi_thoai WHERE customer_id=? OR khach_id=?",Integer.class,owner,owner);return new Opened(c.getId(),c.getCode(),c.getStatus(),unread,online(),c.getSessionId());}
+    private Opened opened(ChatConversation c,Identity who){Integer owner=ownerId(c);int unread=who.staff()?c.getStaffUnread():owner==null?c.getCustomerUnread():jdbc.queryForObject("SELECT COALESCE(SUM(customer_unread),0) FROM chat_conversations WHERE customer_id=? OR legacy_customer_id=?",Integer.class,owner,owner);return new Opened(c.getId(),c.getCode(),c.getStatus(),unread,online(),c.getSessionId());}
     public boolean online(){presence.entrySet().removeIf(e->e.getValue().isBefore(clock.instant().minusSeconds(65)));return !presence.isEmpty()||!socketPresence.isEmpty();}
     public void staffPresence(Actor actor){if(!identity(actor).staff())throw denied();presence.put(actor.username(),clock.instant());events.publishEvent(new SupportChatEvents.Presence(true));}
     public void socketConnected(String sessionId,Actor actor){if(!identity(actor).staff()){customerSockets.put(sessionId,actor);customerPresent(actor);}if(identity(actor).staff()){socketPresence.put(sessionId,actor.username());events.publishEvent(new SupportChatEvents.Presence(true));}}
@@ -150,13 +150,13 @@ public class SupportChatService {
     @Transactional public void read(Long id,long through,Actor actor){
         var c=locked(id,actor);boolean staff=identity(actor).staff();Integer owner=ownerId(c);
         if(!staff&&owner!=null){
-            jdbc.update("UPDATE m SET da_xem_luc=? FROM chat_tin_nhan m JOIN chat_hoi_thoai h ON h.id=m.hoi_thoai_id WHERE (h.customer_id=? OR h.khach_id=?) AND m.id<=? AND m.da_xem_luc IS NULL AND m.nguoi_gui_loai<>N'KHACH'",now(),owner,owner,through);
-            jdbc.update("UPDATE h SET chua_doc_khach=(SELECT COUNT(*) FROM chat_tin_nhan m WHERE m.hoi_thoai_id=h.id AND m.da_xem_luc IS NULL AND m.nguoi_gui_loai<>N'KHACH') FROM chat_hoi_thoai h WHERE h.customer_id=? OR h.khach_id=?",owner,owner);
+            jdbc.update("UPDATE m SET seen_at=? FROM chat_messages m JOIN chat_conversations h ON h.id=m.conversation_id WHERE (h.customer_id=? OR h.legacy_customer_id=?) AND m.id<=? AND m.seen_at IS NULL AND m.sender_type<>N'KHACH'",now(),owner,owner,through);
+            jdbc.update("UPDATE h SET customer_unread=(SELECT COUNT(*) FROM chat_messages m WHERE m.conversation_id=h.id AND m.seen_at IS NULL AND m.sender_type<>N'KHACH') FROM chat_conversations h WHERE h.customer_id=? OR h.legacy_customer_id=?",owner,owner);
             entityManager.refresh(c);events.publishEvent(new SupportChatEvents.Changed(id,"READ"));return;
         }
-        String condition=staff?"nguoi_gui_loai=N'KHACH'":"nguoi_gui_loai<>N'KHACH'";
-        jdbc.update("UPDATE chat_tin_nhan SET da_xem_luc=? WHERE hoi_thoai_id=? AND id<=? AND da_xem_luc IS NULL AND "+condition,now(),id,through);
-        int remaining=jdbc.queryForObject("SELECT COUNT(*) FROM chat_tin_nhan WHERE hoi_thoai_id=? AND da_xem_luc IS NULL AND "+condition,Integer.class,id);
+        String condition=staff?"sender_type=N'KHACH'":"sender_type<>N'KHACH'";
+        jdbc.update("UPDATE chat_messages SET seen_at=? WHERE conversation_id=? AND id<=? AND seen_at IS NULL AND "+condition,now(),id,through);
+        int remaining=jdbc.queryForObject("SELECT COUNT(*) FROM chat_messages WHERE conversation_id=? AND seen_at IS NULL AND "+condition,Integer.class,id);
         if(staff)c.setStaffUnread(remaining);else c.setCustomerUnread(remaining);
         events.publishEvent(new SupportChatEvents.Changed(id,"READ"));
     }
@@ -171,14 +171,14 @@ public class SupportChatService {
             default -> throw new IllegalArgumentException("Thao tác hội thoại không hợp lệ.");
         }
         c.setHuman(true);c.setWaiting("queue".equals(action));c.setUpdatedAt(now());
-        jdbc.update("INSERT chat_action_audit(hoi_thoai_id,user_id,actor_name,hanh_dong,created_at) VALUES(?,?,?,?,?)",id,who.userId(),actor.username(),action,now());
+        jdbc.update("INSERT chat_action_audit(conversation_id,user_id,actor_name,action,created_at) VALUES(?,?,?,?,?)",id,who.userId(),actor.username(),action,now());
         events.publishEvent(new SupportChatEvents.Changed(id,"STATE"));staffPresence(actor);
     }
     public Integer ownerId(ChatConversation c){return c.getCustomer()!=null?c.getCustomer().getId():c.getLegacyCustomerId();}
     public void customerPresent(Actor actor){
         if(identity(actor).staff())return;
-        if(actor.username()!=null)jdbc.update("UPDATE c SET last_customer_seen_at=? FROM chat_hoi_thoai c JOIN customers k ON k.id=c.customer_id OR k.id=c.khach_id JOIN users u ON u.id=k.user_id WHERE u.username=?",now(),actor.username());
-        else if(actor.guestHash()!=null)jdbc.update("UPDATE chat_hoi_thoai SET last_customer_seen_at=? WHERE session_token_hash=?",now(),actor.guestHash());
+        if(actor.username()!=null)jdbc.update("UPDATE c SET last_customer_seen_at=? FROM chat_conversations c JOIN customers k ON k.id=c.customer_id OR k.id=c.legacy_customer_id JOIN users u ON u.id=k.user_id WHERE u.username=?",now(),actor.username());
+        else if(actor.guestHash()!=null)jdbc.update("UPDATE chat_conversations SET last_customer_seen_at=? WHERE session_token_hash=?",now(),actor.guestHash());
     }
     public boolean customerOnline(ChatConversation c){
         for(var actor:customerSockets.values()){
@@ -188,8 +188,8 @@ public class SupportChatService {
     }
     private void rate(Long id,String ip){
         jdbc.execute("DECLARE @r INT; EXEC @r=sys.sp_getapplock @Resource=N'chat.ip."+Integer.toUnsignedString(ip.hashCode())+"',@LockMode='Exclusive',@LockOwner='Transaction',@LockTimeout=5000; IF @r<0 THROW 51000,N'Chưa gửi được tin, vui lòng thử lại.',1;");
-        int minute=jdbc.queryForObject("SELECT COUNT(*) FROM chat_tin_nhan WHERE hoi_thoai_id=? AND nguoi_gui_loai IN(N'KHACH',N'NHAN_VIEN') AND created_at>=?",Integer.class,id,now().minusMinutes(1));
-        int day=jdbc.queryForObject("SELECT COUNT(*) FROM chat_tin_nhan WHERE ip_address=? AND created_at>=?",Integer.class,ip,now().toLocalDate().atStartOfDay());
+        int minute=jdbc.queryForObject("SELECT COUNT(*) FROM chat_messages WHERE conversation_id=? AND sender_type IN(N'KHACH',N'NHAN_VIEN') AND created_at>=?",Integer.class,id,now().minusMinutes(1));
+        int day=jdbc.queryForObject("SELECT COUNT(*) FROM chat_messages WHERE ip_address=? AND created_at>=?",Integer.class,ip,now().toLocalDate().atStartOfDay());
         if(minute>=30||day>=500)throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,"Bạn đang gửi quá nhanh. Vui lòng đợi trước khi gửi tiếp.");
     }
     @Transactional public MessageView send(Long id,SupportChatRequest request,MultipartFile file,Actor actor,String ip,org.springframework.security.core.Authentication auth){
@@ -198,7 +198,7 @@ public class SupportChatService {
         rate(id,ip);String content=ChatbotService.maskSensitiveInfo(Objects.toString(request.content(),"").trim());
         if(content.length()>2000)throw new IllegalArgumentException("Tin nhắn tối đa 2000 ký tự.");
         if("VAN_BAN".equals(request.type())&&content.isBlank())throw new IllegalArgumentException("Vui lòng nhập tin nhắn.");
-        if(content.length()>0 && !jdbc.queryForList("SELECT TOP 1 id FROM chat_tin_nhan WHERE hoi_thoai_id=? AND nguoi_gui_loai=? AND noi_dung=? AND created_at>=?",id,side,content,now().minusSeconds(10)).isEmpty())throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,"Tin nhắn này vừa được gửi. Vui lòng đợi trước khi gửi lại.");
+        if(content.length()>0 && !jdbc.queryForList("SELECT TOP 1 id FROM chat_messages WHERE conversation_id=? AND sender_type=? AND content=? AND created_at>=?",id,side,content,now().minusSeconds(10)).isEmpty())throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,"Tin nhắn này vừa được gửi. Vui lòng đợi trước khi gửi lại.");
         var m=new ChatMessage();m.setConversation(c);m.setSender(who.staff()?"STAFF":"USER");m.setSenderType(side);m.setSenderId(who.staff()?(who.employeeId()!=null?who.employeeId():who.userId()):who.customerId());m.setType(request.type());m.setNoiDung(content);m.setClientId(request.clientId());m.setIpAddress(ip);m.setCreatedAt(now());
         switch(request.type()){
             case "VAN_BAN" -> { }
@@ -207,7 +207,7 @@ public class SupportChatService {
             case "DON_HANG" -> m.setPayloadJson(json.writeValueAsString(orderCard(request.orderId(),c,who)));
             default -> throw new IllegalArgumentException("Loại tin nhắn không hợp lệ.");
         }
-        if(who.staff()){c.setHuman(true);if(c.getAssignedUserId()==null){c.setAssignedUserId(who.userId());c.setEmployeeId(who.employeeId());jdbc.update("INSERT chat_action_audit(hoi_thoai_id,user_id,actor_name,hanh_dong,created_at) VALUES(?,?,?,N'claim',?)",id,who.userId(),actor.username(),now());}c.setWaiting(false);c.setStatus("DANG_XU_LY");staffPresence(actor);}
+        if(who.staff()){c.setHuman(true);if(c.getAssignedUserId()==null){c.setAssignedUserId(who.userId());c.setEmployeeId(who.employeeId());jdbc.update("INSERT chat_action_audit(conversation_id,user_id,actor_name,action,created_at) VALUES(?,?,?,N'claim',?)",id,who.userId(),actor.username(),now());}c.setWaiting(false);c.setStatus("DANG_XU_LY");staffPresence(actor);}
         else if("DA_DONG".equals(c.getStatus()))c.setStatus(c.getAssignedUserId()!=null?"DANG_XU_LY":"MOI");
         append(c,m);if(!who.staff()&&!"VAN_BAN".equals(m.getType())&&!c.isHuman()&&c.getEmployeeId()==null&&!c.isWaiting())queue(c);messages.flush();
         if(!who.staff()&&"VAN_BAN".equals(m.getType())&&!c.isHuman()&&c.getEmployeeId()==null)events.publishEvent(new AutoRequest(id,m.getId(),content,auth));

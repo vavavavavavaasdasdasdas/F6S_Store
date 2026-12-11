@@ -2,7 +2,7 @@ package com.example.demodatn.entity.sanpham;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;
-@Entity @Table(name="yeu_thich") @IdClass(Favorite.Key.class) @Getter @Setter
+@Entity @Table(name="favorites") @IdClass(Favorite.Key.class) @Getter @Setter
 public class Favorite {
  @Data @NoArgsConstructor @AllArgsConstructor public static class Key implements java.io.Serializable {private Integer customerId;private Integer productId;}
  @Id @Column(name="customer_id",nullable=false) private Integer customerId;

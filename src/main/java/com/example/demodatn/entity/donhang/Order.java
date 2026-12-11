@@ -40,7 +40,7 @@ public class Order {
     @Column(nullable = false) // PENDING, CONFIRMED, etc.
     private String status;
 
-    @Column(name = "da_tru_kho", nullable = false)
+    @Column(name = "stock_deducted", nullable = false)
     private Boolean daTruKho = false;
 
     @Column(name = "total_amount", nullable = false) // Subtotal
@@ -55,14 +55,14 @@ public class Order {
     @Column(name = "final_amount", nullable = false) // Total after discount + shipping
     private BigDecimal finalAmount;
 
-    @Column(name = "tien_mat")
+    @Column(name = "cash_amount")
     private Long cashAmount = 0L;
 
-    @Column(name = "tien_chuyen_khoan")
+    @Column(name = "transfer_amount")
     private Long transferAmount = 0L;
 
     @org.hibernate.annotations.Nationalized
-    @Column(name = "ghi_chu_thanh_toan", length = 500)
+    @Column(name = "payment_note", length = 500)
     private String paymentNote;
 
     @Column(name = "payment_method") // COD, BANK_TRANSFER
@@ -96,23 +96,23 @@ public class Order {
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<OrderDetail> orderDetails = new ArrayList<>();
 
-    @ManyToOne @JoinColumn(name="tinh_thanh_id") private Province province;
-    @org.hibernate.annotations.Nationalized @Column(name="ten_tinh_thanh",length=100) private String provinceName;
-    @Column(name="du_kien_giao_tu") private java.time.LocalDate estimatedFrom;
-    @Column(name="du_kien_giao_den") private java.time.LocalDate estimatedTo;
-    @Column(name="ngay_giao_thuc_te") private java.time.LocalDate deliveredOn;
+    @ManyToOne @JoinColumn(name="province_id") private Province province;
+    @org.hibernate.annotations.Nationalized @Column(name="province_name",length=100) private String provinceName;
+    @Column(name="estimated_from") private java.time.LocalDate estimatedFrom;
+    @Column(name="estimated_to") private java.time.LocalDate estimatedTo;
+    @Column(name="delivered_on") private java.time.LocalDate deliveredOn;
 
 
     @Column(precision=10,scale=7) private java.math.BigDecimal latitude;
     @Column(precision=10,scale=7) private java.math.BigDecimal longitude;
-    @org.hibernate.annotations.Nationalized @Column(name="nguon_toa_do",length=20) private String coordinateSource;
-    @org.hibernate.annotations.Nationalized @Column(name="so_nha_duong",length=255) private String streetAddress;
-    @ManyToOne @JoinColumn(name="phuong_xa_id") private com.example.demodatn.entity.donhang.Ward ward;
+    @org.hibernate.annotations.Nationalized @Column(name="coordinate_source",length=20) private String coordinateSource;
+    @org.hibernate.annotations.Nationalized @Column(name="street_address",length=255) private String streetAddress;
+    @ManyToOne @JoinColumn(name="ward_id") private com.example.demodatn.entity.donhang.Ward ward;
 
-    @org.hibernate.annotations.Nationalized @Column(name="ma_tinh_giao",length=2) private String deliveryProvinceCode;
-    @org.hibernate.annotations.Nationalized @Column(name="ma_phuong_giao",length=5) private String deliveryWardCode;
-    @org.hibernate.annotations.Nationalized @Column(name="ten_phuong_giao",length=100) private String deliveryWardName;
-    @org.hibernate.annotations.Nationalized @Column(name="dia_chi_giao_snapshot",length=600) private String deliveryAddressSnapshot;
+    @org.hibernate.annotations.Nationalized @Column(name="shipping_province_code",length=2) private String deliveryProvinceCode;
+    @org.hibernate.annotations.Nationalized @Column(name="shipping_ward_code",length=5) private String deliveryWardCode;
+    @org.hibernate.annotations.Nationalized @Column(name="shipping_ward_name",length=100) private String deliveryWardName;
+    @org.hibernate.annotations.Nationalized @Column(name="shipping_address_snapshot",length=600) private String deliveryAddressSnapshot;
     @Column(name="distance_km",precision=12,scale=2) private BigDecimal distanceKm;
     @Column(name="is_free_ship") private Boolean freeShip;
     @Column(name="shipping_policy_version") private Integer shippingPolicyVersion;

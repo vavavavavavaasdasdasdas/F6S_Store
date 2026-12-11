@@ -87,7 +87,7 @@ class EmployeeAccessIntegrationTest {
  @Test void employeeProcessesInvoiceThroughExistingOrderStatusService()throws Exception{
   int ownVariant=com.example.demodatn.CatalogTestFixtures.variant(jdbc);
   var row=jdbc.queryForMap("SELECT v.id,v.product_id,v.quantity,p.name,s.size_value FROM product_variants v JOIN products p ON p.id=v.product_id JOIN sizes s ON s.id=v.size_id WHERE v.id=?",ownVariant);
-  int variant=(Integer)row.get("id"),stock=(Integer)row.get("quantity");var ward=jdbc.queryForMap("SELECT TOP 1 id,tinh_thanh_id FROM phuong_xa ORDER BY id");
+  int variant=(Integer)row.get("id"),stock=(Integer)row.get("quantity");var ward=jdbc.queryForMap("SELECT TOP 1 id,province_id FROM wards ORDER BY id");
   var request=new com.example.demodatn.dto.donhang.CheckoutRequest();request.setProvinceId((Integer)ward.get("tinh_thanh_id"));request.setWardId((Integer)ward.get("id"));request.setStreetAddress("Số 12, đường Nguyễn Huệ");request.setReceiverName("Khách hóa đơn nhân viên");request.setPhone("0901234567");request.setEmail("invoice-g12@example.test");request.setPaymentMethod("COD");
   var item=new com.example.demodatn.dto.donhang.CartItemDto((Integer)row.get("product_id"),variant,row.get("name").toString(),row.get("size_value").toString(),java.math.BigDecimal.ONE,1);
   var order=orderService.placeOrder(request,List.of(item),null,java.math.BigDecimal.ZERO);int invoice=invoices.findByOrder_Id(order.getId()).orElseThrow().getId();
@@ -110,11 +110,11 @@ class EmployeeAccessIntegrationTest {
    String html=mvc.perform(get(path).with(user(username).roles("EMPLOYEE"))).andExpect(status().isOk()).andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);assertFalse(html.contains(document),"Raw identity document leaked");
   }
   var f=new com.example.demodatn.dto.khachhang.CustomerDto();f.setId(c.getId());f.setCustomerCode(c.getCustomerCode());f.setFullName(c.getFullName());f.setPhone(c.getPhone());f.setEmail(c.getEmail());
-  var ward=jdbc.queryForMap("SELECT TOP 1 id,tinh_thanh_id FROM phuong_xa ORDER BY id");f.setProvinceId((Integer)ward.get("tinh_thanh_id"));f.setWardId((Integer)ward.get("id"));f.setStreetAddress("Địa chỉ giữ căn cước");
+  var ward=jdbc.queryForMap("SELECT TOP 1 id,province_id FROM wards ORDER BY id");f.setProvinceId((Integer)ward.get("tinh_thanh_id"));f.setWardId((Integer)ward.get("id"));f.setStreetAddress("Địa chỉ giữ căn cước");
   var previous=org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
   try{org.springframework.security.core.context.SecurityContextHolder.getContext().setAuthentication(org.springframework.security.authentication.UsernamePasswordAuthenticationToken.authenticated(username,null,List.of(new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_EMPLOYEE"))));people.saveCustomer(f);}
   finally{org.springframework.security.core.context.SecurityContextHolder.getContext().setAuthentication(previous);}
-  entityManager.flush();assertTrue(Objects.equals(document,jdbc.queryForObject("SELECT so_cccd FROM customers WHERE id=?",String.class,c.getId())),"Stored document changed");assertNull(f.getSoCccd());
+  entityManager.flush();assertTrue(Objects.equals(document,jdbc.queryForObject("SELECT citizen_id FROM customers WHERE id=?",String.class,c.getId())),"Stored document changed");assertNull(f.getSoCccd());
   System.out.println("GD12 privacy: employee detail/edit raw document absent; blank keeps stored value; no identity printed");
  }
 }

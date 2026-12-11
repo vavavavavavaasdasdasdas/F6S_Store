@@ -48,14 +48,14 @@ class SoleIntegrationTest {
         var p=catalog.saveProduct(f);assertNull(p.getSole());
         p.setSole(first);products.saveAndFlush(p);
         f.setId(p.getId());f.setSoleId(second.getId());catalog.saveProduct(f);
-        assertEquals(first.getId(),jdbc.queryForObject("SELECT de_giay_id FROM products WHERE id=?",Integer.class,p.getId()));
+        assertEquals(first.getId(),jdbc.queryForObject("SELECT sole_id FROM products WHERE id=?",Integer.class,p.getId()));
     }
 
     @Test void unicodeCaseInsensitiveUniquenessIsEnforcedByServiceAndDatabase(){
         var s=sole(true);String upper=s.getName().toUpperCase(Locale.ROOT);var duplicate=new LookupForm();duplicate.setValue(upper);
         assertThrows(CatalogValidationException.class,()->service.save(duplicate));
-        assertThrows(org.springframework.dao.DataIntegrityViolationException.class,()->jdbc.update("INSERT de_giay(ten,trang_thai) VALUES(?,1)",upper));
-        assertEquals(s.getName(),jdbc.queryForObject("SELECT ten FROM de_giay WHERE id=?",String.class,s.getId()));
+        assertThrows(org.springframework.dao.DataIntegrityViolationException.class,()->jdbc.update("INSERT soles(name,status) VALUES(?,1)",upper));
+        assertEquals(s.getName(),jdbc.queryForObject("SELECT name FROM soles WHERE id=?",String.class,s.getId()));
         assertTrue(jdbc.queryForObject("SELECT collation_name FROM sys.columns WHERE object_id=OBJECT_ID('de_giay') AND name='ten'",String.class).contains("_CI_"));
     }
 

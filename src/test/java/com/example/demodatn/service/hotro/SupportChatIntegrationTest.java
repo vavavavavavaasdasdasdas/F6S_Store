@@ -51,7 +51,7 @@ class SupportChatIntegrationTest {
     private SupportChatService.Opened open(SupportChatService.Actor actor){return chat.open(actor,null,null,"127.0.0.1");}
     @Test void idempotentMessageAndUnreadReadReceiptsAreConsistent(){
         var c=open(alice);var input=text("Tin nhắn chỉ lưu một lần");var a=chat.send(c.id(),input,null,alice,"127.0.0.1",null);var b=chat.send(c.id(),input,null,alice,"127.0.0.1",null);
-        assertEquals(a.id(),b.id());assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM chat_tin_nhan WHERE hoi_thoai_id=?",Integer.class,c.id()));
+        assertEquals(a.id(),b.id());assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM chat_messages WHERE conversation_id=?",Integer.class,c.id()));
         assertEquals(1,chat.history(c.id(),null,staff).conversation().unread());
         chat.read(c.id(),a.id(),staff);em.flush();em.clear();assertNotNull(chat.history(c.id(),null,alice).messages().get(0).seenAt());
         var reply=chat.send(c.id(),text("Nhân viên trả lời"),null,staff,"127.0.0.1",null);assertEquals(1,chat.history(c.id(),null,alice).conversation().unread());
@@ -67,11 +67,11 @@ class SupportChatIntegrationTest {
     }
     @Test void anonymousCookieIsServerIssuedAndForgeryIsRejected()throws Exception{
         String fake=SupportChatService.newToken();
-        jdbc.update("INSERT chat_hoi_thoai(session_id) VALUES(?)",SupportChatService.hashToken(fake));
-        int before=jdbc.queryForObject("SELECT COUNT(*) FROM chat_hoi_thoai",Integer.class);
+        jdbc.update("INSERT chat_conversations(session_id) VALUES(?)",SupportChatService.hashToken(fake));
+        int before=jdbc.queryForObject("SELECT COUNT(*) FROM chat_conversations",Integer.class);
         mvc.perform(get("/api/support/session").cookie(new Cookie(SupportChatApiController.COOKIE,fake))).andExpect(status().isForbidden());
         mvc.perform(post("/api/support/session").with(csrf()).cookie(new Cookie(SupportChatApiController.COOKIE,fake)).contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"Khách thử\",\"contact\":\"0912345678\"}")).andExpect(status().isForbidden());
-        assertEquals(before,jdbc.queryForObject("SELECT COUNT(*) FROM chat_hoi_thoai",Integer.class));
+        assertEquals(before,jdbc.queryForObject("SELECT COUNT(*) FROM chat_conversations",Integer.class));
         var result=mvc.perform(post("/api/support/session").with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"Nguyễn Văn Ánh\",\"contact\":\"0912345678\"}")).andExpect(status().isOk()).andReturn();
         String cookie=result.getResponse().getHeader("Set-Cookie");assertNotNull(cookie);assertTrue(cookie.contains("HttpOnly"));assertTrue(cookie.contains("SameSite=Lax"));
     }
@@ -82,18 +82,18 @@ class SupportChatIntegrationTest {
         var linked=chat.open(new SupportChatService.Actor(alice.username(),hash),null,null,"127.0.0.1");assertEquals(existing.id(),linked.id());
         em.flush();em.clear();var ids=chat.history(linked.id(),null,alice).messages().stream().map(SupportChatService.MessageView::id).toList();assertTrue(ids.containsAll(List.of(first.id(),second.id())));
         assertThrows(ResponseStatusException.class,()->chat.access(linked.id(),guest));
-        assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM chat_hoi_thoai WHERE customer_id=?",Integer.class,chat.identity(alice).customerId()));
+        assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM chat_conversations WHERE customer_id=?",Integer.class,chat.identity(alice).customerId()));
     }
     @Test void staffTakeoverWinsAgainstAnAlreadyComputedAutomaticReplyAndClosedThreadReopens(){
         var c=open(alice);var userMessage=chat.send(c.id(),text("Tư vấn size"),null,alice,"127.0.0.1",null);
         chat.claim(c.id(),staff,false);chat.automatic(new SupportChatService.AutoRequest(c.id(),userMessage.id(),"Tư vấn size",null),ChatbotMessageResponse.builder().text("Không được gửi câu này").build());
-        assertEquals(0,jdbc.queryForObject("SELECT COUNT(*) FROM chat_tin_nhan WHERE hoi_thoai_id=? AND nguoi_gui_loai=N'TRO_LY'",Integer.class,c.id()));
+        assertEquals(0,jdbc.queryForObject("SELECT COUNT(*) FROM chat_messages WHERE conversation_id=? AND sender_type=N'TRO_LY'",Integer.class,c.id()));
         chat.claim(c.id(),staff,true);assertEquals("DA_DONG",chat.history(c.id(),null,alice).conversation().status());
         assertEquals(c.id(),open(alice).id());chat.send(c.id(),text("Nhắn lại sau khi đóng"),null,alice,"127.0.0.1",null);assertEquals("DANG_XU_LY",chat.history(c.id(),null,alice).conversation().status());
     }
     @Test void paginationReturnsThirtyWithNoOverlapAndMaskingRunsBeforePersistence(){
         var c=open(alice);
-        for(int n=0;n<65;n++)jdbc.update("INSERT chat_tin_nhan(hoi_thoai_id,sender,nguoi_gui_loai,loai,noi_dung,created_at) VALUES(?,'USER',N'KHACH',N'VAN_BAN',?,DATEADD(day,-1,GETDATE()))",c.id(),"Tin cũ "+n);
+        for(int n=0;n<65;n++)jdbc.update("INSERT chat_messages(conversation_id,sender,sender_type,message_type,content,created_at) VALUES(?,'USER',N'KHACH',N'VAN_BAN',?,DATEADD(day,-1,GETDATE()))",c.id(),"Tin cũ "+n);
         var page1=chat.history(c.id(),null,alice);assertEquals(30,page1.messages().size());assertTrue(page1.hasMore());
         var page2=chat.history(c.id(),page1.messages().get(0).id(),alice);assertEquals(30,page2.messages().size());assertTrue(Collections.disjoint(page1.messages().stream().map(SupportChatService.MessageView::id).toList(),page2.messages().stream().map(SupportChatService.MessageView::id).toList()));
         var masked=chat.send(c.id(),text("Mật khẩu: TestSecret28; số thẻ 4111111111111111"),null,alice,"127.0.0.1",null);
@@ -105,7 +105,7 @@ class SupportChatIntegrationTest {
     }
     @Test void ipLimitAppliesAcrossConversationsAndForwardedHeaderCannotChangeIt(){
         var prior=open(bob);
-        jdbc.update("INSERT chat_tin_nhan(hoi_thoai_id,sender,nguoi_gui_loai,loai,noi_dung,created_at,ip_address) SELECT TOP 500 ?,'USER',N'KHACH',N'VAN_BAN',N'Dữ liệu giả giới hạn IP',DATEADD(minute,-2,GETDATE()),'127.0.0.3' FROM sys.all_objects",prior.id());
+        jdbc.update("INSERT chat_messages(conversation_id,sender,sender_type,message_type,content,created_at,ip_address) SELECT TOP 500 ?,'USER',N'KHACH',N'VAN_BAN',N'Dữ liệu giả giới hạn IP',DATEADD(minute,-2,GETDATE()),'127.0.0.3' FROM sys.all_objects",prior.id());
         var c=open(alice);var ex=assertThrows(ResponseStatusException.class,()->chat.send(c.id(),text("Tin vượt giới hạn ngày"),null,alice,"127.0.0.3",null));assertEquals(429,ex.getStatusCode().value());
     }
     @Test void photosAreValidatedByTheirBytesAndAllPostsKeepCsrf()throws Exception{
@@ -122,25 +122,25 @@ class SupportChatIntegrationTest {
     @Test void onlyOwnOrdersCanBeSharedAndUnknownIntentsQueueForStaff(){
         var c=open(alice);int other=jdbc.queryForObject("INSERT orders(order_code,customer_id,order_type,status,payment_status,total_amount,final_amount,created_at) OUTPUT INSERTED.id VALUES(?,?,'ONLINE','DELIVERED','PAID',100000,100000,GETDATE())",Integer.class,"CH28-"+UUID.randomUUID(),chat.identity(bob).customerId());
         assertThrows(ResponseStatusException.class,()->chat.send(c.id(),new SupportChatRequest(UUID.randomUUID().toString(),"DON_HANG","",null,other),null,alice,"127.0.0.1",null));
-        chat.automatic(new SupportChatService.AutoRequest(c.id(),0L,"Hỏi ngoài phạm vi",null),null);em.flush();assertEquals(true,jdbc.queryForObject("SELECT cho_nhan_vien FROM chat_hoi_thoai WHERE id=?",Boolean.class,c.id()));
+        chat.automatic(new SupportChatService.AutoRequest(c.id(),0L,"Hỏi ngoài phạm vi",null),null);em.flush();assertEquals(true,jdbc.queryForObject("SELECT waiting_for_staff FROM chat_conversations WHERE id=?",Boolean.class,c.id()));
     }
     @Test void retentionKeepsStaffFor180DaysAndAutomaticOnlyFor30Days(){
         var human=open(alice);chat.claim(human.id(),staff,false);var automatic=open(bob);em.flush();em.clear();
-        jdbc.update("UPDATE chat_hoi_thoai SET updated_at=DATEADD(day,-31,GETDATE()),last_message_at=DATEADD(day,-31,GETDATE()) WHERE id IN(?,?)",human.id(),automatic.id());retention.cleanupOldChatConversations();
-        assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM chat_hoi_thoai WHERE id=?",Integer.class,human.id()));assertEquals(0,jdbc.queryForObject("SELECT COUNT(*) FROM chat_hoi_thoai WHERE id=?",Integer.class,automatic.id()));
-        jdbc.update("UPDATE chat_hoi_thoai SET last_message_at=DATEADD(day,-181,GETDATE()) WHERE id=?",human.id());retention.cleanupOldChatConversations();assertEquals(0,jdbc.queryForObject("SELECT COUNT(*) FROM chat_hoi_thoai WHERE id=?",Integer.class,human.id()));
+        jdbc.update("UPDATE chat_conversations SET updated_at=DATEADD(day,-31,GETDATE()),last_message_at=DATEADD(day,-31,GETDATE()) WHERE id IN(?,?)",human.id(),automatic.id());retention.cleanupOldChatConversations();
+        assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM chat_conversations WHERE id=?",Integer.class,human.id()));assertEquals(0,jdbc.queryForObject("SELECT COUNT(*) FROM chat_conversations WHERE id=?",Integer.class,automatic.id()));
+        jdbc.update("UPDATE chat_conversations SET last_message_at=DATEADD(day,-181,GETDATE()) WHERE id=?",human.id());retention.cleanupOldChatConversations();assertEquals(0,jdbc.queryForObject("SELECT COUNT(*) FROM chat_conversations WHERE id=?",Integer.class,human.id()));
     }
     @Test void legacyCustomerSessionsStayReadableInTheSingleCurrentConversation(){
         int owner=chat.identity(alice).customerId();var current=open(alice);
-        long old=jdbc.queryForObject("INSERT chat_hoi_thoai(session_id,khach_id,trang_thai) OUTPUT INSERTED.id VALUES(?,?,'DA_DONG')",Long.class,"old-"+UUID.randomUUID(),owner);
-        jdbc.update("INSERT chat_tin_nhan(hoi_thoai_id,sender,nguoi_gui_loai,loai,noi_dung) VALUES(?,'USER',N'KHACH',N'VAN_BAN',N'Tin cũ vẫn đọc được')",old);
+        long old=jdbc.queryForObject("INSERT chat_conversations(session_id,legacy_customer_id,status) OUTPUT INSERTED.id VALUES(?,?,'DA_DONG')",Long.class,"old-"+UUID.randomUUID(),owner);
+        jdbc.update("INSERT chat_messages(conversation_id,sender,sender_type,message_type,content) VALUES(?,'USER',N'KHACH',N'VAN_BAN',N'Tin cũ vẫn đọc được')",old);
         em.flush();em.clear();assertTrue(chat.history(current.id(),null,alice).messages().stream().anyMatch(m->m.content().equals("Tin cũ vẫn đọc được")));
     }
     @Test void queuedUnknownDoesNotDisableMatchingAutomationUntilStaffTakesOver(){
         var c=open(alice);chat.automatic(new SupportChatService.AutoRequest(c.id(),1L,"Không khớp",null),null);
         assertTrue(chat.automaticAllowed(c.id()));
         chat.automatic(new SupportChatService.AutoRequest(c.id(),2L,"Tư vấn size",null),ChatbotMessageResponse.builder().text("Vui lòng cho biết chiều dài bàn chân.").build());
-        assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM chat_tin_nhan WHERE hoi_thoai_id=? AND nguoi_gui_loai=N'TRO_LY'",Integer.class,c.id()));
+        assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM chat_messages WHERE conversation_id=? AND sender_type=N'TRO_LY'",Integer.class,c.id()));
         chat.claim(c.id(),staff,false);assertFalse(chat.automaticAllowed(c.id()));
     }
     @Test void chatFilesCannotBeConfiguredUnderPublicResources(){

@@ -90,7 +90,7 @@ public class InventoryService {
         if(order==null || order.getId()==null)throw new IllegalArgumentException("Đơn hàng chưa được lưu.");
         var locked=orders.findForUpdate(order.getId()).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));
         // Refresh only the flag: refreshing the entire graph also reloads immutable sale snapshots.
-        Object flag=entityManager.createNativeQuery("SELECT da_tru_kho FROM orders WHERE id=:id").setParameter("id",order.getId()).getSingleResult();
+        Object flag=entityManager.createNativeQuery("SELECT stock_deducted FROM orders WHERE id=:id").setParameter("id",order.getId()).getSingleResult();
         locked.setDaTruKho(Boolean.TRUE.equals(flag));return locked;
     }
     private java.util.Map<Integer,Integer> quantities(com.example.demodatn.entity.donhang.Order order) {

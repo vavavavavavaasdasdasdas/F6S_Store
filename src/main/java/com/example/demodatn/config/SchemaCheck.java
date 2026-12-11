@@ -33,7 +33,7 @@ public class SchemaCheck implements BeanPostProcessor {
             var types = new ArrayList<Class<?>>();
             for (var candidate : scanner.findCandidateComponents("com.example.demodatn.entity"))
                 types.add(Class.forName(candidate.getBeanClassName()));
-            var required=requiredColumns(types);required.put("chat_action_audit",Set.of("id","hoi_thoai_id","user_id","actor_name","hanh_dong","created_at"));required.put("chat_mail_log",Set.of("id","hoi_thoai_id","message_id","trang_thai","created_at"));
+            var required=requiredColumns(types);required.put("chat_action_audit",Set.of("id","conversation_id","user_id","actor_name","action","created_at"));required.put("chat_mail_log",Set.of("id","conversation_id","message_id","status","created_at"));
             var missing = missing(required, actual);
             if (!missing.isEmpty()) {
                 missing.forEach(item -> log.error("SCHEMA_CHECK: {}", item));
@@ -80,33 +80,33 @@ public class SchemaCheck implements BeanPostProcessor {
     }
 
     private static String migration(String table, String column) {
-        if ((table.equals("cau_hinh_phi_ship") && java.util.Set.of("tinh_thanh_id", "phuong_xa_id", "updated_by_user_id").contains(column))
-                || (table.equals("admin_chat_hoi_thoai") && column.equals("user_id"))
+        if ((table.equals("shipping_settings") && java.util.Set.of("province_id", "ward_id", "updated_by_user_id").contains(column))
+                || (table.equals("admin_chat_conversations") && column.equals("user_id"))
                 || (table.equals("admin_chat_audit") && java.util.Set.of("user_id", "conversation_id").contains(column))
                 || (table.equals("chatbot_faq") && column.equals("created_by_user_id"))
-                || (java.util.Set.of("chat_tin_nhan", "admin_chat_tin_nhan").contains(table) && column.equals("faq_id")))
+                || (java.util.Set.of("chat_messages", "admin_chat_messages").contains(table) && column.equals("faq_id")))
             return "029_lien_ket_khoa_ngoai_day_du.sql";
-        if(java.util.Set.of("chat_action_audit","chat_mail_log").contains(table)||table.equals("chat_hoi_thoai")&&java.util.Set.of("assigned_user_id","legacy_ticket_id","last_customer_seen_at","last_mail_at").contains(column))return "028_hop_thu_nhan_vien.sql";
-        if(java.util.Set.of("admin_chat_audit", "admin_chat_hoi_thoai", "admin_chat_tin_nhan").contains(table) || (table.equals("chatbot_faq") && column.equals("doi_tuong"))) return "026_tro_ly_admin.sql";
-        if(table.equals("chat_tin_nhan") && column.equals("ip_address"))return "027_chat_ho_tro_thoi_gian_thuc.sql";
-        if(java.util.Set.of("chat_hoi_thoai","chat_tin_nhan").contains(table) && java.util.Set.of("session_token_hash","ma","customer_id","ho_ten","lien_he","trang_thai","nhan_vien_phu_trach_id","last_message_at","chua_doc_khach","chua_doc_nhan_vien","da_co_nhan_vien","cho_nhan_vien","nguoi_gui_loai","nguoi_gui_id","loai","tep_dinh_kem","da_xem_luc","client_id").contains(column))return "027_chat_ho_tro_thoi_gian_thuc.sql";
-        if(java.util.Set.of("chatbot_faq", "phieu_ho_tro", "chat_hoi_thoai", "chat_tin_nhan").contains(table)) return "025_chatbot_va_phieu_ho_tro.sql";
-        if("order_mail_log".equals(table) || (table.equals("pos_held_orders") && java.util.Set.of("la_giao_hang", "thong_tin_giao_hang").contains(column))) return "024_pos_giao_hang_va_order_mail_log.sql";
-        if(table.equals("orders") && java.util.Set.of("tien_mat","tien_chuyen_khoan","ghi_chu_thanh_toan").contains(column)) return "023_thanh_toan_ket_hop_pos.sql";
-        if(table.equals("sizes") && column.equals("trang_thai"))return "022_kich_co_trang_thai.sql";
-        if(java.util.Set.of("danh_gia","yeu_thich").contains(table)||column.startsWith("danh_gia_"))return "021_danh_gia_yeu_thich.sql";
+        if(java.util.Set.of("chat_action_audit","chat_mail_log").contains(table)||table.equals("chat_conversations")&&java.util.Set.of("assigned_user_id","legacy_ticket_id","last_customer_seen_at","last_mail_at").contains(column))return "028_hop_thu_nhan_vien.sql";
+        if(java.util.Set.of("admin_chat_audit", "admin_chat_conversations", "admin_chat_messages").contains(table) || (table.equals("chatbot_faq") && column.equals("audience"))) return "026_tro_ly_admin.sql";
+        if(table.equals("chat_messages") && column.equals("ip_address"))return "027_chat_ho_tro_thoi_gian_thuc.sql";
+        if(java.util.Set.of("chat_conversations","chat_messages").contains(table) && java.util.Set.of("session_token_hash","code","customer_id","full_name","contact","status","employee_id","last_message_at","customer_unread","staff_unread","has_staff","waiting_for_staff","sender_type","sender_id","message_type","attachment","seen_at","client_id").contains(column))return "027_chat_ho_tro_thoi_gian_thuc.sql";
+        if(java.util.Set.of("chatbot_faq", "support_tickets", "chat_conversations", "chat_messages").contains(table)) return "025_chatbot_va_phieu_ho_tro.sql";
+        if("order_mail_log".equals(table) || (table.equals("pos_held_orders") && java.util.Set.of("is_delivery", "delivery_info").contains(column))) return "024_pos_giao_hang_va_order_mail_log.sql";
+        if(table.equals("orders") && java.util.Set.of("cash_amount","transfer_amount","payment_note").contains(column)) return "023_thanh_toan_ket_hop_pos.sql";
+        if(table.equals("sizes") && column.equals("status"))return "022_kich_co_trang_thai.sql";
+        if(java.util.Set.of("reviews","favorites").contains(table)||column.startsWith("danh_gia_"))return "021_danh_gia_yeu_thich.sql";
         if(table.equals("pos_held_orders")&&java.util.Set.of("order_type","delivery_data").contains(column))return "020_hoa_don_ban_online.sql";
-        if(column.equals("ma") && java.util.Set.of("categories","sizes","chat_lieu","mau_sac","de_giay","product_variants","promotions").contains(table))return "017_khung_admin_ma_doi_tuong.sql";
-        if(java.util.Set.of("so_cccd","ngay_sinh","gioi_tinh","must_change_password","credential_mail_failed","credential_mail_window","credential_mail_count","credential_mail_pending_until").contains(column))return "011_can_cuoc_tai_khoan_email.sql";
-        if(java.util.Set.of("phuong_xa","cau_hinh_phi_ship").contains(table) || java.util.Set.of("ma_hanh_chinh","phuong_xa_id","so_nha_duong","latitude","longitude","nguon_toa_do","distance_km","is_free_ship","shipping_policy_version","shipping_note","order_source","sales_note","ma_tinh_giao","ma_phuong_giao","ten_phuong_giao","dia_chi_giao_snapshot").contains(column))return "016_dia_chi_phi_ship_don_online.sql";
-        if(java.util.Set.of("tinh_thanh","vung_giao_hang","order_status_history").contains(table) || java.util.Set.of("tinh_thanh_id","ten_tinh_thanh","du_kien_giao_tu","du_kien_giao_den","ngay_giao_thuc_te").contains(column))return "015_theo_doi_giao_hang.sql";
+        if(column.equals("code") && java.util.Set.of("categories","sizes","materials","colors","soles","product_variants","promotions").contains(table))return "017_khung_admin_ma_doi_tuong.sql";
+        if(java.util.Set.of("citizen_id","date_of_birth","gender","must_change_password","credential_mail_failed","credential_mail_window","credential_mail_count","credential_mail_pending_until").contains(column))return "011_can_cuoc_tai_khoan_email.sql";
+        if(java.util.Set.of("wards","shipping_settings").contains(table) || java.util.Set.of("admin_code","ward_id","street_address","latitude","longitude","coordinate_source","distance_km","is_free_ship","shipping_policy_version","shipping_note","order_source","sales_note","shipping_province_code","shipping_ward_code","shipping_ward_name","shipping_address_snapshot").contains(column))return "016_dia_chi_phi_ship_don_online.sql";
+        if(java.util.Set.of("provinces","shipping_zones","order_status_history").contains(table) || java.util.Set.of("province_id","province_name","estimated_from","estimated_to","delivered_on").contains(column))return "015_theo_doi_giao_hang.sql";
         if(column.equals("payment_reference"))return "014_tham_chieu_thanh_toan.sql";
-        if(table.equals("mau_sac") || column.equals("mau_sac_id") || column.equals("ten_mau_sac") || column.equals("ten_de_giay") || (table.equals("product_variants") && column.equals("de_giay_id")))return "013_mau_sac_bien_the.sql";
-        if(table.equals("de_giay") || column.equals("de_giay_id"))return "010_de_giay.sql";
-        if (table.equals("dia_chi_nhan_hang")) return "009_dia_chi_nhan_hang.sql";
+        if(table.equals("colors") || column.equals("color_id") || column.equals("color_name") || column.equals("sole_name") || (table.equals("product_variants") && column.equals("sole_id")))return "013_mau_sac_bien_the.sql";
+        if(table.equals("soles") || column.equals("sole_id"))return "010_de_giay.sql";
+        if (table.equals("shipping_addresses")) return "009_dia_chi_nhan_hang.sql";
         if (table.equals("product_images")) return "004_anh_san_pham.sql";
-        if (table.equals("chat_lieu") || column.equals("chat_lieu_id") || column.equals("ten_chat_lieu")) return "005_chat_lieu.sql";
-        if (table.equals("orders") && column.equals("da_tru_kho")) return "006_luat_ton_kho.sql";
+        if (table.equals("materials") || column.equals("material_id") || column.equals("material_name")) return "005_chat_lieu.sql";
+        if (table.equals("orders") && column.equals("stock_deducted")) return "006_luat_ton_kho.sql";
         return "shopgiay.sql (schema gốc)";
     }
 

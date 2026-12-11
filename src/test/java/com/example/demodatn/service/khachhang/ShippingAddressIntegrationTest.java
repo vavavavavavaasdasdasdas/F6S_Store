@@ -43,7 +43,7 @@ class ShippingAddressIntegrationTest {
         int id=jdbc.queryForObject("INSERT customers(customer_code,full_name,phone,email,user_id,status) OUTPUT INSERTED.id VALUES(?,N'Khách Nguyễn Huệ',?,?,?,1)",Integer.class,"ADDR-"+UUID.randomUUID().toString().substring(0,12),"08"+String.format("%08d",sequence.incrementAndGet()),name+"@example.test",user);
         return new Owner(id,user,name);
     }
-    ShippingAddressForm form(String text) {var f=new ShippingAddressForm();f.setProvinceId(jdbc.queryForObject("SELECT TOP 1 id FROM tinh_thanh ORDER BY id",Integer.class));f.setWardId(jdbc.queryForObject("SELECT TOP 1 id FROM phuong_xa WHERE tinh_thanh_id=? ORDER BY id",Integer.class,f.getProvinceId()));f.setStreetAddress("Số 12, đường Nguyễn Huệ");f.setReceiverName("Nguyễn Đà Nẵng");f.setPhone("+84901234567");f.setAddress(text);f.setStreetAddress(text);return f;}
+    ShippingAddressForm form(String text) {var f=new ShippingAddressForm();f.setProvinceId(jdbc.queryForObject("SELECT TOP 1 id FROM provinces ORDER BY id",Integer.class));f.setWardId(jdbc.queryForObject("SELECT TOP 1 id FROM wards WHERE province_id=? ORDER BY id",Integer.class,f.getProvinceId()));f.setStreetAddress("Số 12, đường Nguyễn Huệ");f.setReceiverName("Nguyễn Đà Nẵng");f.setPhone("+84901234567");f.setAddress(text);f.setStreetAddress(text);return f;}
     MockHttpSession cart() {
         var v=variants.findById(com.example.demodatn.CatalogTestFixtures.variant(jdbc)).orElseThrow();
         var s=new MockHttpSession();s.setAttribute("cart",new ArrayList<>(List.of(new CartItemDto(v.getProduct().getId(),v.getId(),v.getProduct().getName(),v.getSize().getSizeValue(),v.getPrice(),1))));return s;
@@ -51,18 +51,18 @@ class ShippingAddressIntegrationTest {
     @Test @Transactional void threeAddressesAndUnicodeAndServiceLimit() {
         var o=owner();for(int n=0;n<3;n++)service.save(o.username(),form(n==0?UNICODE:"Địa chỉ "+n));
         assertEquals(3,service.list(o.username()).size());assertEquals(1,service.list(o.username()).stream().filter(a->a.isDefaultAddress()).count());
-        assertEquals(UNICODE,jdbc.queryForObject("SELECT dia_chi FROM dia_chi_nhan_hang WHERE customer_id=? AND thu_tu=1",String.class,o.id()));
+        assertEquals(UNICODE,jdbc.queryForObject("SELECT address FROM shipping_addresses WHERE customer_id=? AND sort_order=1",String.class,o.id()));
         assertEquals(UNICODE,jdbc.queryForObject("SELECT address FROM customers WHERE id=?",String.class,o.id()));
         assertEquals(ShippingAddressService.LIMIT_MESSAGE,assertThrows(PeopleValidationException.class,()->service.save(o.username(),form("Thứ tư"))).getMessage());
         System.out.println("PHASE_C before=0 after=3 fourth service rejected; Unicode equality=true");
     }
     @Test @Transactional void databaseEnforcesSlotLimitUniquenessAndOneDefault() {
         var o=owner();for(int n=0;n<3;n++)service.save(o.username(),form("Địa chỉ "+n));
-        String sql="INSERT dia_chi_nhan_hang(customer_id,ten_nguoi_nhan,so_dien_thoai,dia_chi,la_mac_dinh,thu_tu) VALUES(?,N'Thử chèn','0901234567',N'Địa chỉ SQL',0,?)";
+        String sql="INSERT shipping_addresses(customer_id,receiver_name,phone,address,is_default,sort_order) VALUES(?,N'Thử chèn','0901234567',N'Địa chỉ SQL',0,?)";
         assertThrows(DataIntegrityViolationException.class,()->jdbc.update(sql,o.id(),4));
         assertThrows(DataIntegrityViolationException.class,()->jdbc.update(sql,o.id(),3));
-        assertThrows(DataIntegrityViolationException.class,()->jdbc.update("UPDATE dia_chi_nhan_hang SET la_mac_dinh=1 WHERE customer_id=? AND thu_tu=2",o.id()));
-        assertEquals(3,jdbc.queryForObject("SELECT COUNT(*) FROM dia_chi_nhan_hang WHERE customer_id=?",Integer.class,o.id()));
+        assertThrows(DataIntegrityViolationException.class,()->jdbc.update("UPDATE shipping_addresses SET is_default=1 WHERE customer_id=? AND sort_order=2",o.id()));
+        assertEquals(3,jdbc.queryForObject("SELECT COUNT(*) FROM shipping_addresses WHERE customer_id=?",Integer.class,o.id()));
         System.out.println("PHASE_C direct SQL: slot4 CHECK rejected; duplicate slot UNIQUE rejected; second default UNIQUE rejected");
     }
     @Test @Transactional void defaultSwitchEditDeleteAndFreeSlotReuseSyncLegacyAddress() {
@@ -103,7 +103,7 @@ class ShippingAddressIntegrationTest {
         var req=(com.example.demodatn.dto.donhang.CheckoutRequest)r.getModelAndView().getModel().get("checkoutRequest");assertEquals(book.get(1).getId(),req.getShippingAddressId());
         for(int n=0;n<4;n++) {
             var a=book.get(n%3);String text=n==3?"Địa chỉ tạm cho đơn này":a.getAddress();
-            r=mvc.perform(post("/checkout/place").with(user(o.username()).roles("USER")).with(csrf()).session(cart()).param("shippingAddressId",a.getId().toString()).param("receiverName",a.getReceiverName()).param("phone",a.getPhone()).param("email","order@example.test").param("streetAddress",text).param("provinceId",jdbc.queryForObject("SELECT TOP 1 id FROM tinh_thanh ORDER BY id",String.class)).param("wardId",jdbc.queryForObject("SELECT TOP 1 w.id FROM phuong_xa w WHERE w.tinh_thanh_id=(SELECT TOP 1 id FROM tinh_thanh ORDER BY id) ORDER BY w.id",String.class)).param("paymentMethod","COD")).andExpect(status().is3xxRedirection()).andReturn();
+            r=mvc.perform(post("/checkout/place").with(user(o.username()).roles("USER")).with(csrf()).session(cart()).param("shippingAddressId",a.getId().toString()).param("receiverName",a.getReceiverName()).param("phone",a.getPhone()).param("email","order@example.test").param("streetAddress",text).param("provinceId",jdbc.queryForObject("SELECT TOP 1 id FROM provinces ORDER BY id",String.class)).param("wardId",jdbc.queryForObject("SELECT TOP 1 w.id FROM wards w WHERE w.province_id=(SELECT TOP 1 id FROM provinces ORDER BY id) ORDER BY w.id",String.class)).param("paymentMethod","COD")).andExpect(status().is3xxRedirection()).andReturn();
             String url=r.getResponse().getRedirectedUrl();assertTrue(url.startsWith("/orders/success/"),url);int id=Integer.parseInt(url.substring(url.lastIndexOf('/')+1));
             var row=jdbc.queryForMap("SELECT receiver_name,phone_number,shipping_address FROM orders WHERE id=?",id);assertEquals(a.getReceiverName(),row.get("receiver_name"));assertEquals(a.getPhone(),row.get("phone_number"));assertEquals(text,row.get("shipping_address"));
             System.out.println("PHASE_C order="+id+" addressId="+a.getId()+" temporary="+(n==3)+" snapshot equality=true");
@@ -126,7 +126,7 @@ class ShippingAddressIntegrationTest {
         mvc.perform(post("/profile/addresses/"+id+"/delete").with(user(b.username()).roles("USER")).with(csrf())).andExpect(status().isNotFound());System.out.println("C_SECURITY 5 foreign delete=404");
         mvc.perform(post("/profile/addresses/"+id+"/default").with(user(b.username()).roles("USER")).with(csrf())).andExpect(status().isNotFound());System.out.println("C_SECURITY 6 foreign default=404");
         mvc.perform(get("/profile").param("addressId",""+id).with(user(b.username()).roles("USER"))).andExpect(status().isNotFound());System.out.println("C_SECURITY 7 foreign view=404");
-        mvc.perform(post("/checkout/place").with(user(b.username()).roles("USER")).with(csrf()).session(cart()).param("shippingAddressId",""+id).param("receiverName","Khách B").param("phone","0901234567").param("email","b@example.test").param("streetAddress","Địa chỉ B").param("provinceId",jdbc.queryForObject("SELECT TOP 1 id FROM tinh_thanh ORDER BY id",String.class)).param("wardId",jdbc.queryForObject("SELECT TOP 1 w.id FROM phuong_xa w WHERE w.tinh_thanh_id=(SELECT TOP 1 id FROM tinh_thanh ORDER BY id) ORDER BY w.id",String.class)).param("paymentMethod","COD")).andExpect(status().isNotFound());System.out.println("C_SECURITY 8 checkout foreign ID=404");
+        mvc.perform(post("/checkout/place").with(user(b.username()).roles("USER")).with(csrf()).session(cart()).param("shippingAddressId",""+id).param("receiverName","Khách B").param("phone","0901234567").param("email","b@example.test").param("streetAddress","Địa chỉ B").param("provinceId",jdbc.queryForObject("SELECT TOP 1 id FROM provinces ORDER BY id",String.class)).param("wardId",jdbc.queryForObject("SELECT TOP 1 w.id FROM wards w WHERE w.province_id=(SELECT TOP 1 id FROM provinces ORDER BY id) ORDER BY w.id",String.class)).param("paymentMethod","COD")).andExpect(status().isNotFound());System.out.println("C_SECURITY 8 checkout foreign ID=404");
         assertEquals(UNICODE,service.owned(a.username(),id).getAddress());
     }
 }

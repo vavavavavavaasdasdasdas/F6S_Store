@@ -10,7 +10,7 @@ import lombok.Setter;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "admin_chat_hoi_thoai")
+@Table(name = "admin_chat_conversations")
 @Getter
 @Setter
 @NoArgsConstructor

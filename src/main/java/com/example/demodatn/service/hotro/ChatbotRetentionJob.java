@@ -31,7 +31,7 @@ public class ChatbotRetentionJob {
     public void cleanupOldChatConversations() {
         LocalDateTime cutoff = LocalDateTime.now(clock.withZone(java.time.ZoneId.of("Asia/Ho_Chi_Minh"))).minusDays(30);
         var humanCutoff=LocalDateTime.now(clock.withZone(java.time.ZoneId.of("Asia/Ho_Chi_Minh"))).minusDays(Math.max(30,humanDays));
-        var files=jdbc.queryForList("SELECT m.tep_dinh_kem FROM chat_tin_nhan m JOIN chat_hoi_thoai c ON c.id=m.hoi_thoai_id WHERE m.tep_dinh_kem IS NOT NULL AND ((c.da_co_nhan_vien=1 OR c.nhan_vien_phu_trach_id IS NOT NULL OR c.cho_nhan_vien=1) AND COALESCE(c.last_message_at,c.updated_at)<? OR c.da_co_nhan_vien=0 AND c.nhan_vien_phu_trach_id IS NULL AND c.cho_nhan_vien=0 AND COALESCE(c.last_message_at,c.updated_at)<?)",String.class,humanCutoff,cutoff);
+        var files=jdbc.queryForList("SELECT m.attachment FROM chat_messages m JOIN chat_conversations c ON c.id=m.conversation_id WHERE m.attachment IS NOT NULL AND ((c.has_staff=1 OR c.employee_id IS NOT NULL OR c.waiting_for_staff=1) AND COALESCE(c.last_message_at,c.updated_at)<? OR c.has_staff=0 AND c.employee_id IS NULL AND c.waiting_for_staff=0 AND COALESCE(c.last_message_at,c.updated_at)<?)",String.class,humanCutoff,cutoff);
         int deletedCustomer=conversationRepository.deleteHumanBefore(humanCutoff)+conversationRepository.deleteAutomaticBefore(cutoff);
         org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(new org.springframework.transaction.support.TransactionSynchronization(){@Override public void afterCommit(){files.forEach(images::remove);}});
         if (deletedCustomer > 0) {

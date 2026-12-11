@@ -18,7 +18,7 @@ public class AccountIssueRepository {
 
     public boolean documentUsed(String table,String document,int id) {
         if(!java.util.Set.of("customers","employees").contains(table))throw new IllegalArgumentException();
-        return jdbc.queryForObject("SELECT COUNT_BIG(*) FROM "+table+" WITH(UPDLOCK,HOLDLOCK) WHERE so_cccd=? AND id<>?",Long.class,document,id)>0;
+        return jdbc.queryForObject("SELECT COUNT_BIG(*) FROM "+table+" WITH(UPDLOCK,HOLDLOCK) WHERE citizen_id=? AND id<>?",Long.class,document,id)>0;
     }
 
     public void delivery(int userId,String passwordHash,boolean sent) {

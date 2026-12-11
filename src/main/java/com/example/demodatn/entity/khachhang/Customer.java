@@ -30,15 +30,15 @@ public class Customer {
     private LocalDateTime createdAt = LocalDateTime.now();
 
     private Boolean status = true;
-    @Column(name="danh_gia_cua_so",insertable=false,updatable=false) private LocalDateTime reviewWindow;
-    @Column(name="danh_gia_so_lan",nullable=false,insertable=false,updatable=false) private Integer reviewCount=0;
+    @Column(name="review_window_at",insertable=false,updatable=false) private LocalDateTime reviewWindow;
+    @Column(name="review_count",nullable=false,insertable=false,updatable=false) private Integer reviewCount=0;
 
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     private com.example.demodatn.entity.nhanvien.User user;
-    @Column(name="so_cccd",length=12) @ToString.Exclude private String soCccd;
-    @Column(name="ngay_sinh") private java.time.LocalDate ngaySinh;
-    @org.hibernate.annotations.Nationalized @Column(name="gioi_tinh",length=10) private String gioiTinh;
+    @Column(name="citizen_id",length=12) @ToString.Exclude private String soCccd;
+    @Column(name="date_of_birth") private java.time.LocalDate ngaySinh;
+    @org.hibernate.annotations.Nationalized @Column(name="gender",length=10) private String gioiTinh;
     public String getMaskedSoCccd(){return soCccd==null || soCccd.isBlank()?"Chưa có":"***"+soCccd.substring(Math.max(0,soCccd.length()-4));}
 }
 

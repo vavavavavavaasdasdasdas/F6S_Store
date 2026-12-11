@@ -31,7 +31,7 @@ class ProductWorkspaceIntegrationTest {
  @AfterEach void cleanup(){
   jdbc.update("DELETE FROM inventory_logs WHERE variant_id IN (SELECT id FROM product_variants WHERE product_id=?)",productId);
   jdbc.update("DELETE FROM product_variants WHERE product_id=?",productId);products.deleteById(productId);
-  if(createdColorName!=null)jdbc.update("DELETE FROM mau_sac WHERE ten=?",createdColorName);
+  if(createdColorName!=null)jdbc.update("DELETE FROM colors WHERE name=?",createdColorName);
  }
  int first(String table){return jdbc.queryForObject("SELECT TOP 1 id FROM "+table+" ORDER BY id",Integer.class);}
  org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder batch(String... ids){
@@ -90,7 +90,7 @@ class ProductWorkspaceIntegrationTest {
     .andReturn().getResponse().getStatus();};
    var a=pool.submit(create);var b=pool.submit(create);start.countDown();var statuses=new ArrayList<>(List.of(a.get(30,TimeUnit.SECONDS),b.get(30,TimeUnit.SECONDS)));Collections.sort(statuses);
    assertEquals(List.of(200,302),statuses);assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM product_variants WHERE product_id=?",Integer.class,productId));
-   assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM mau_sac WHERE ten=?",Integer.class,createdColorName));
+   assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM colors WHERE name=?",Integer.class,createdColorName));
    System.out.println("GD10 concurrent creatable statuses="+statuses+" variants=1 colors=1");
   }finally{pool.shutdownNow();}
  }

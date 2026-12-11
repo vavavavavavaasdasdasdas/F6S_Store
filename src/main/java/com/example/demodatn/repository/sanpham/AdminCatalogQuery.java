@@ -47,9 +47,9 @@ public class AdminCatalogQuery {
         if (status != null) { where += " AND p.status=?"; args.add(status); }
         if (materialId != null || soleId != null || colorId != null) {
             where += " AND EXISTS (SELECT 1 FROM product_variants mv WHERE mv.product_id=p.id AND mv.status=1";
-            if(materialId!=null){where+=" AND mv.chat_lieu_id=?";args.add(materialId);}
-            if(soleId!=null){where+=" AND mv.de_giay_id=?";args.add(soleId);}
-            if(colorId!=null){where+=" AND mv.mau_sac_id=?";args.add(colorId);}
+            if(materialId!=null){where+=" AND mv.material_id=?";args.add(materialId);}
+            if(soleId!=null){where+=" AND mv.sole_id=?";args.add(soleId);}
+            if(colorId!=null){where+=" AND mv.color_id=?";args.add(colorId);}
             where+=")";
         }
         if (minPrice != null) { where += " AND v.price >= ?"; args.add(minPrice); }
@@ -76,8 +76,8 @@ public class AdminCatalogQuery {
         if (!result.isEmpty()) {
             var ids = result.getContent().stream().map(p -> p.get("id")).toList();
             String placeholders = String.join(",", java.util.Collections.nCopies(ids.size(),"?"));
-            for(String[] attr:java.util.List.of(new String[]{"chat_lieu","chat_lieu_id","material_names"},new String[]{"mau_sac","mau_sac_id","color_names"},new String[]{"de_giay","de_giay_id","sole_names"})) {
-                var rows=jdbc.queryForList("SELECT DISTINCT v.product_id,a.ten FROM product_variants v JOIN "+attr[0]+" a ON a.id=v."+attr[1]+" WHERE v.status=1 AND v.product_id IN ("+placeholders+") ORDER BY a.ten",ids.toArray());
+            for(String[] attr:java.util.List.of(new String[]{"materials","material_id","material_names"},new String[]{"colors","color_id","color_names"},new String[]{"soles","sole_id","sole_names"})) {
+                var rows=jdbc.queryForList("SELECT DISTINCT v.product_id,a.name FROM product_variants v JOIN "+attr[0]+" a ON a.id=v."+attr[1]+" WHERE v.status=1 AND v.product_id IN ("+placeholders+") ORDER BY a.name",ids.toArray());
                 for(var product:result) {
                     var names=rows.stream().filter(r->r.get("product_id").equals(product.get("id"))).map(r->r.get("ten").toString()).toList();
                     product.put(attr[2],String.join(", ",names.stream().limit(3).toList())+(names.size()>3?" +"+(names.size()-3):""));
@@ -105,7 +105,7 @@ public class AdminCatalogQuery {
         return variantsPage(productId,stock,threshold,page,materialId,sizeId,status,keyword,categoryId,null,null);
     }
     public Page<Map<String,Object>> variantsPage(Integer productId, String stock, int threshold, Object page, Integer materialId, Integer sizeId, Boolean status, String keyword, Integer categoryId,Integer colorId,Integer soleId) {
-        String sql = "SELECT v.ma AS variant_code,v.id,v.product_id,v.size_id,v.chat_lieu_id,v.mau_sac_id,v.de_giay_id,p.code,p.name,s.size_value,m.ten AS material_name,cl.ten AS color_name,cl.ma_mau AS color_hex,sole.ten AS sole_name,v.price,v.quantity,v.status,CAST(CASE WHEN EXISTS(SELECT 1 FROM order_details od WHERE od.product_variant_id=v.id) OR EXISTS(SELECT 1 FROM pos_held_items hi WHERE hi.variant_id=v.id) THEN 0 ELSE 1 END AS bit) AS can_delete FROM product_variants v JOIN products p ON p.id=v.product_id JOIN sizes s ON s.id=v.size_id JOIN chat_lieu m ON m.id=v.chat_lieu_id JOIN mau_sac cl ON cl.id=v.mau_sac_id JOIN de_giay sole ON sole.id=v.de_giay_id WHERE 1=1";
+        String sql = "SELECT v.code AS variant_code,v.id,v.product_id,v.size_id,v.material_id,v.color_id,v.sole_id,p.code,p.name,s.size_value,m.name AS material_name,cl.name AS color_name,cl.hex_code AS color_hex,sole.name AS sole_name,v.price,v.quantity,v.status,CAST(CASE WHEN EXISTS(SELECT 1 FROM order_details od WHERE od.product_variant_id=v.id) OR EXISTS(SELECT 1 FROM pos_held_items hi WHERE hi.variant_id=v.id) THEN 0 ELSE 1 END AS bit) AS can_delete FROM product_variants v JOIN products p ON p.id=v.product_id JOIN sizes s ON s.id=v.size_id JOIN materials m ON m.id=v.material_id JOIN colors cl ON cl.id=v.color_id JOIN soles sole ON sole.id=v.sole_id WHERE 1=1";
         List<Object> args = new ArrayList<>();
         if (keyword != null && !keyword.isBlank()) {
             sql += " AND (p.code LIKE ? ESCAPE '!' OR p.name LIKE ? ESCAPE '!' OR s.size_value LIKE ? ESCAPE '!' OR m.ten LIKE ? ESCAPE '!' OR v.ma LIKE ? ESCAPE '!')";
@@ -113,9 +113,9 @@ public class AdminCatalogQuery {
             args.add(pattern); args.add(pattern); args.add(pattern); args.add(pattern); args.add(pattern);
         }
         if (categoryId != null) { sql += " AND p.category_id=?"; args.add(categoryId); }
-        if (materialId != null) { sql += " AND v.chat_lieu_id=?"; args.add(materialId); }
-        if(colorId!=null){sql+=" AND v.mau_sac_id=?";args.add(colorId);}
-        if(soleId!=null){sql+=" AND v.de_giay_id=?";args.add(soleId);}
+        if (materialId != null) { sql += " AND v.material_id=?"; args.add(materialId); }
+        if(colorId!=null){sql+=" AND v.color_id=?";args.add(colorId);}
+        if(soleId!=null){sql+=" AND v.sole_id=?";args.add(soleId);}
         if (sizeId != null) { sql += " AND v.size_id=?"; args.add(sizeId); }
         if (productId != null) { sql += " AND v.product_id=?"; args.add(productId); }
         if (status != null) { sql += " AND v.status=?"; args.add(status); }
@@ -132,12 +132,12 @@ public class AdminCatalogQuery {
         return history(variantId,page,materialId,changeType,fromDate,toDate,actor,keyword,null,null);
     }
     public Page<Map<String,Object>> history(Integer variantId,Object page,Integer materialId,String changeType,LocalDate fromDate,LocalDate toDate,String actor,String keyword,Integer colorId,Integer soleId) {
-        String from=" FROM inventory_logs l JOIN product_variants v ON v.id=l.variant_id JOIN products p ON p.id=v.product_id JOIN sizes s ON s.id=v.size_id JOIN chat_lieu m ON m.id=v.chat_lieu_id JOIN mau_sac cl ON cl.id=v.mau_sac_id JOIN de_giay sole ON sole.id=v.de_giay_id WHERE 1=1 ";
+        String from=" FROM inventory_logs l JOIN product_variants v ON v.id=l.variant_id JOIN products p ON p.id=v.product_id JOIN sizes s ON s.id=v.size_id JOIN materials m ON m.id=v.material_id JOIN colors cl ON cl.id=v.color_id JOIN soles sole ON sole.id=v.sole_id WHERE 1=1 ";
         List<Object> args=new ArrayList<>();
         if(variantId!=null){from+=" AND l.variant_id=? ";args.add(variantId);}
-        if(colorId!=null){from+=" AND v.mau_sac_id=? ";args.add(colorId);}
-        if(soleId!=null){from+=" AND v.de_giay_id=? ";args.add(soleId);}
-        if(materialId!=null){from+=" AND v.chat_lieu_id=? ";args.add(materialId);}
+        if(colorId!=null){from+=" AND v.color_id=? ";args.add(colorId);}
+        if(soleId!=null){from+=" AND v.sole_id=? ";args.add(soleId);}
+        if(materialId!=null){from+=" AND v.material_id=? ";args.add(materialId);}
         if(keyword!=null && !keyword.isBlank()) {
             from+=" AND (p.code LIKE ? ESCAPE '!' OR p.name LIKE ? ESCAPE '!' OR l.reason LIKE ? ESCAPE '!' OR v.ma LIKE ? ESCAPE '!') ";
             String pattern=likePattern(keyword);
@@ -149,7 +149,7 @@ public class AdminCatalogQuery {
         if(fromDate!=null){from+=" AND l.created_at >= ? ";args.add(fromDate.atStartOfDay());}
         if(toDate!=null){from+=" AND l.created_at < ? ";args.add(toDate.plusDays(1).atStartOfDay());}
         if(actor!=null && !actor.isBlank()){from+=" AND l.actor = ? ";args.add(actor.trim());}
-        return pagination.sql(jdbc,"SELECT l.*,v.ma AS variant_code,p.code,p.name,s.size_value,m.ten AS material_name,cl.ten AS color_name,sole.ten AS sole_name"+from+" ORDER BY l.created_at DESC,l.id DESC","SELECT COUNT_BIG(*)"+from,args,page);
+        return pagination.sql(jdbc,"SELECT l.*,v.code AS variant_code,p.code,p.name,s.size_value,m.name AS material_name,cl.name AS color_name,sole.name AS sole_name"+from+" ORDER BY l.created_at DESC,l.id DESC","SELECT COUNT_BIG(*)"+from,args,page);
     }
 
     public List<String> distinctHistoryActors() {

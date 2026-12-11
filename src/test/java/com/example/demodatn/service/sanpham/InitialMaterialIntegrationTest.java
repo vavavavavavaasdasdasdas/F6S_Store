@@ -56,7 +56,7 @@ class InitialMaterialIntegrationTest {
             .param("initialColorId",phase5Colors.findAll().get(0).getId().toString()).param("initialSoleId",phase5Soles.findAll().get(0).getId().toString()).param("initialMaterialId",f.getInitialMaterialId().toString()).param("initialSizeIds",f.getInitialSizeIds().stream().map(Object::toString).toArray(String[]::new))
             .param("initialPrice","321000").param("initialQuantity","7")).andExpect(status().is3xxRedirection()).andReturn();
         int savedId=(Integer)saved.getFlashMap().get("createdProductId");
-        var rows=jdbc.queryForList("SELECT v.price,v.quantity,v.chat_lieu_id,l.quantity_before,l.quantity_change,l.quantity_after,l.reason FROM product_variants v JOIN products p ON p.id=v.product_id JOIN inventory_logs l ON l.variant_id=v.id WHERE p.id=?",savedId);
+        var rows=jdbc.queryForList("SELECT v.price,v.quantity,v.material_id,l.quantity_before,l.quantity_change,l.quantity_after,l.reason FROM product_variants v JOIN products p ON p.id=v.product_id JOIN inventory_logs l ON l.variant_id=v.id WHERE p.id=?",savedId);
         assertEquals(2,rows.size());
         for(var r:rows) {assertEquals(0,new BigDecimal(r.get("price").toString()).compareTo(f.getInitialPrice()));assertEquals(7,r.get("quantity"));assertEquals(f.getInitialMaterialId(),r.get("chat_lieu_id"));assertEquals(0,r.get("quantity_before"));assertEquals(7,r.get("quantity_change"));assertEquals(7,r.get("quantity_after"));assertEquals("Khởi tạo",r.get("reason"));}
         System.out.println("PHASE_A SQL two sizes: "+rows);
@@ -95,7 +95,7 @@ class InitialMaterialIntegrationTest {
         mvc.perform(get("/admin/materials")).andExpect(status().isOk()).andExpect(content().string(containsString("Đang dùng")));
         var r=mvc.perform(get("/admin/variants/create").param("productId",""+id)).andExpect(status().isOk()).andReturn();
         assertEquals(id,((com.example.demodatn.dto.sanpham.VariantForm)r.getModelAndView().getModel().get("variant")).getProductId());
-        assertEquals(2,jdbc.queryForObject("SELECT COUNT(*) FROM product_variants WHERE product_id=? AND chat_lieu_id=?",Integer.class,id,f.getInitialMaterialId()));
+        assertEquals(2,jdbc.queryForObject("SELECT COUNT(*) FROM product_variants WHERE product_id=? AND material_id=?",Integer.class,id,f.getInitialMaterialId()));
     }
     @Test @org.springframework.transaction.annotation.Transactional
     void hiddenMaterialIsAbsentForCreationButExistingVariantCanBeEdited() throws Exception {

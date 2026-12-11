@@ -101,7 +101,7 @@ class OrderRollbackIntegrationTest {
             }).when(pricing).refreshCart(anyList());
             var session = new MockHttpSession(); session.setAttribute("cart", items(f));
             var mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).defaultResponseCharacterEncoding(java.nio.charset.StandardCharsets.UTF_8).build();
-            mvc.perform(post("/checkout/place").param("provinceId",jdbc.queryForObject("SELECT TOP 1 id FROM tinh_thanh ORDER BY id",String.class)).param("wardId",jdbc.queryForObject("SELECT TOP 1 w.id FROM phuong_xa w WHERE w.tinh_thanh_id=(SELECT TOP 1 id FROM tinh_thanh ORDER BY id) ORDER BY w.id",String.class)).session(session).with(csrf())
+            mvc.perform(post("/checkout/place").param("provinceId",jdbc.queryForObject("SELECT TOP 1 id FROM provinces ORDER BY id",String.class)).param("wardId",jdbc.queryForObject("SELECT TOP 1 w.id FROM wards w WHERE w.province_id=(SELECT TOP 1 id FROM provinces ORDER BY id) ORDER BY w.id",String.class)).session(session).with(csrf())
                     .param("receiverName", "QA rollback").param("phone", "0901234567").param("email", "qa@example.test")
                     .param("streetAddress", "QA address").param("paymentMethod", "BANK_TRANSFER").param("voucherCode", f.voucher().getCode()))
                     .andExpect(status().isFound()).andExpect(redirectedUrl("/checkout"))

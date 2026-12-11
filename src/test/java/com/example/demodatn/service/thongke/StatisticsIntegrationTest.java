@@ -40,11 +40,11 @@ class StatisticsIntegrationTest {
     }
     private int variant() {
         int product = jdbc.queryForObject("INSERT INTO products(code,name,status) OUTPUT INSERTED.id VALUES(?,N'Sản phẩm kiểm thử thống kê',1)", Integer.class, "STAT-" + UUID.randomUUID());
-        return jdbc.queryForObject("INSERT INTO product_variants(product_id,size_id,chat_lieu_id,mau_sac_id,de_giay_id,price,quantity,status) OUTPUT INSERTED.id SELECT ?,MIN(s.id),MIN(m.id),(SELECT MIN(id) FROM mau_sac),(SELECT MIN(id) FROM de_giay),100000,5,1 FROM sizes s CROSS JOIN chat_lieu m", Integer.class, product);
+        return jdbc.queryForObject("INSERT INTO product_variants(product_id,size_id,material_id,color_id,sole_id,price,quantity,status) OUTPUT INSERTED.id SELECT ?,MIN(s.id),MIN(m.id),(SELECT MIN(id) FROM colors),(SELECT MIN(id) FROM soles),100000,5,1 FROM sizes s CROSS JOIN materials m", Integer.class, product);
     }
     private int variantWithCategory(int categoryId, String name) {
         int product = jdbc.queryForObject("INSERT INTO products(code,name,category_id,status) OUTPUT INSERTED.id VALUES(?,?,?,1)", Integer.class, "STAT-" + UUID.randomUUID().toString().substring(0, 8), name, categoryId);
-        return jdbc.queryForObject("INSERT INTO product_variants(product_id,size_id,chat_lieu_id,mau_sac_id,de_giay_id,price,quantity,status) OUTPUT INSERTED.id SELECT ?,MIN(s.id),MIN(m.id),(SELECT MIN(id) FROM mau_sac),(SELECT MIN(id) FROM de_giay),100000,4,1 FROM sizes s CROSS JOIN chat_lieu m", Integer.class, product);
+        return jdbc.queryForObject("INSERT INTO product_variants(product_id,size_id,material_id,color_id,sole_id,price,quantity,status) OUTPUT INSERTED.id SELECT ?,MIN(s.id),MIN(m.id),(SELECT MIN(id) FROM colors),(SELECT MIN(id) FROM soles),100000,4,1 FROM sizes s CROSS JOIN materials m", Integer.class, product);
     }
 
     @Test
@@ -133,12 +133,12 @@ class StatisticsIntegrationTest {
         int o3 = orderWithCustomer(cust2, "ONLINE", "DELIVERED", "PAID", today.minusDays(18) + "T15:00:00", "900000", "TRANSFER");
         line(o3, v2, 9, "900000");
 
-        jdbc.update("INSERT INTO danh_gia(product_id,customer_id,order_id,so_sao,noi_dung,hien_thi,created_at,updated_at) VALUES(?,?,?,5,N'Rất tốt 1',1,CAST(? AS datetime),CAST(? AS datetime))", p1, cust1, o1, today.minusDays(1) + "T09:00:00", today.minusDays(1) + "T09:00:00");
-        jdbc.update("INSERT INTO danh_gia(product_id,customer_id,order_id,so_sao,noi_dung,hien_thi,created_at,updated_at) VALUES(?,?,?,4,N'Rất tốt 2',1,CAST(? AS datetime),CAST(? AS datetime))", p1, cust2, o3, today.minusDays(1) + "T10:00:00", today.minusDays(1) + "T10:00:00");
-        jdbc.update("INSERT INTO danh_gia(product_id,customer_id,order_id,so_sao,noi_dung,hien_thi,created_at,updated_at) VALUES(?,?,?,5,N'Rất tốt 3',1,CAST(? AS datetime),CAST(? AS datetime))", p1, cust3, o2, today.minusDays(1) + "T11:00:00", today.minusDays(1) + "T11:00:00");
+        jdbc.update("INSERT INTO reviews(product_id,customer_id,order_id,rating,content,visible,created_at,updated_at) VALUES(?,?,?,5,N'Rất tốt 1',1,CAST(? AS datetime),CAST(? AS datetime))", p1, cust1, o1, today.minusDays(1) + "T09:00:00", today.minusDays(1) + "T09:00:00");
+        jdbc.update("INSERT INTO reviews(product_id,customer_id,order_id,rating,content,visible,created_at,updated_at) VALUES(?,?,?,4,N'Rất tốt 2',1,CAST(? AS datetime),CAST(? AS datetime))", p1, cust2, o3, today.minusDays(1) + "T10:00:00", today.minusDays(1) + "T10:00:00");
+        jdbc.update("INSERT INTO reviews(product_id,customer_id,order_id,rating,content,visible,created_at,updated_at) VALUES(?,?,?,5,N'Rất tốt 3',1,CAST(? AS datetime),CAST(? AS datetime))", p1, cust3, o2, today.minusDays(1) + "T11:00:00", today.minusDays(1) + "T11:00:00");
 
-        jdbc.update("INSERT INTO yeu_thich(customer_id,product_id,created_at) VALUES(?,?,CAST(? AS datetime))", cust1, p1, today.minusDays(1) + "T08:00:00");
-        jdbc.update("INSERT INTO yeu_thich(customer_id,product_id,created_at) VALUES(?,?,CAST(? AS datetime))", cust2, p1, today.minusDays(2) + "T08:00:00");
+        jdbc.update("INSERT INTO favorites(customer_id,product_id,created_at) VALUES(?,?,CAST(? AS datetime))", cust1, p1, today.minusDays(1) + "T08:00:00");
+        jdbc.update("INSERT INTO favorites(customer_id,product_id,created_at) VALUES(?,?,CAST(? AS datetime))", cust2, p1, today.minusDays(2) + "T08:00:00");
 
         jdbc.update("INSERT INTO inventory_logs(variant_id,quantity_change,quantity_before,quantity_after,reason,actor,created_at) VALUES(?,-1,5,4,N'Xuất bán GD16','admin',CAST(? AS datetime))", v1, today.minusDays(2) + "T12:05:00");
 
@@ -171,7 +171,7 @@ class StatisticsIntegrationTest {
             BigDecimal sqlTrans = jdbc.queryForObject("SELECT COALESCE(SUM(" + revExpr + "),0) FROM orders o WHERE " + revCond + " AND o.payment_method IN ('BANK_TRANSFER','TRANSFER') AND o.created_at>=? AND o.created_at<? AND (?='ALL' OR o.order_type=?)" + catExists, BigDecimal.class, args);
             Long sqlEligibleOrders = jdbc.queryForObject("SELECT COUNT_BIG(*) FROM orders o WHERE " + revCond + " AND o.created_at>=? AND o.created_at<? AND (?='ALL' OR o.order_type=?)" + catExists, Long.class, args);
             Long sqlTotalOrders = jdbc.queryForObject("SELECT COUNT_BIG(*) FROM orders o WHERE o.created_at>=? AND o.created_at<? AND (?='ALL' OR o.order_type=?)" + catExists, Long.class, args);
-            Long sqlFavs = jdbc.queryForObject("SELECT COUNT_BIG(*) FROM yeu_thich y JOIN products p ON p.id=y.product_id WHERE y.created_at>=? AND y.created_at<? AND (? IS NULL OR p.category_id=?)", Long.class, from, until, s.cat(), s.cat());
+            Long sqlFavs = jdbc.queryForObject("SELECT COUNT_BIG(*) FROM favorites y JOIN products p ON p.id=y.product_id WHERE y.created_at>=? AND y.created_at<? AND (? IS NULL OR p.category_id=?)", Long.class, from, until, s.cat(), s.cat());
 
             assertEquals(0, sqlRev.compareTo((BigDecimal) dash.get("periodRevenue")));
             assertEquals(0, sqlCash.compareTo((BigDecimal) dash.get("cashRevenue")));

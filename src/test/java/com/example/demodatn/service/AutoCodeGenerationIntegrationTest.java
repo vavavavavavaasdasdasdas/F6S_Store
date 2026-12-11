@@ -78,8 +78,8 @@ class AutoCodeGenerationIntegrationTest {
         assertTrue(code1.startsWith("KH"), "Mã khách hàng phải có tiền tố KH");
         assertTrue(code1.matches("KH\\d{5}"), "Mã khách hàng định dạng KH0000x: " + code1);
 
-        int provId = jdbc.queryForObject("SELECT TOP 1 id FROM tinh_thanh ORDER BY id", Integer.class);
-        int wardId = jdbc.queryForObject("SELECT TOP 1 id FROM phuong_xa WHERE tinh_thanh_id=? ORDER BY id", Integer.class, provId);
+        int provId = jdbc.queryForObject("SELECT TOP 1 id FROM provinces ORDER BY id", Integer.class);
+        int wardId = jdbc.queryForObject("SELECT TOP 1 id FROM wards WHERE province_id=? ORDER BY id", Integer.class, provId);
 
         // Tạo DTO khách hàng mới để trống customerCode
         CustomerDto dto = new CustomerDto();

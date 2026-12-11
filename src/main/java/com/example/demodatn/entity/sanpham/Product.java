@@ -26,7 +26,7 @@ public class Product {
     private Category category;
 
     @ManyToOne
-    @JoinColumn(name="de_giay_id")
+    @JoinColumn(name="sole_id")
     private Sole sole;
 
     @Column(name = "image_url")

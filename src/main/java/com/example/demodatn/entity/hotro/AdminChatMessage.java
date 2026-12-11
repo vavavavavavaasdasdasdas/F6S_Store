@@ -9,7 +9,7 @@ import lombok.Setter;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "admin_chat_tin_nhan")
+@Table(name = "admin_chat_messages")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -28,7 +28,7 @@ public class AdminChatMessage {
     private String sender;
 
     @org.hibernate.annotations.Nationalized
-    @Column(name = "noi_dung", nullable = false, columnDefinition = "NVARCHAR(MAX)")
+    @Column(name = "content", nullable = false, columnDefinition = "NVARCHAR(MAX)")
     private String noiDung;
 
     @Column(name = "created_at", nullable = false)

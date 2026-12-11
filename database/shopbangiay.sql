@@ -25,32 +25,32 @@ GO
 IF NOT EXISTS (SELECT 1 FROM sys.sequences WHERE name = 'product_code_seq')
     CREATE SEQUENCE [product_code_seq] START WITH 447 INCREMENT BY 1;
 GO
-IF NOT EXISTS (SELECT 1 FROM sys.sequences WHERE name = 'danh_gia_ma_seq')
-    CREATE SEQUENCE [danh_gia_ma_seq] START WITH 157 INCREMENT BY 1;
+IF NOT EXISTS (SELECT 1 FROM sys.sequences WHERE name = 'reviews_code_seq')
+    CREATE SEQUENCE [reviews_code_seq] START WITH 157 INCREMENT BY 1;
 GO
-IF NOT EXISTS (SELECT 1 FROM sys.sequences WHERE name = 'categories_ma_seq')
-    CREATE SEQUENCE [categories_ma_seq] START WITH 1017 INCREMENT BY 1;
+IF NOT EXISTS (SELECT 1 FROM sys.sequences WHERE name = 'categories_code_seq')
+    CREATE SEQUENCE [categories_code_seq] START WITH 1017 INCREMENT BY 1;
 GO
-IF NOT EXISTS (SELECT 1 FROM sys.sequences WHERE name = 'sizes_ma_seq')
-    CREATE SEQUENCE [sizes_ma_seq] START WITH 995 INCREMENT BY 1;
+IF NOT EXISTS (SELECT 1 FROM sys.sequences WHERE name = 'sizes_code_seq')
+    CREATE SEQUENCE [sizes_code_seq] START WITH 995 INCREMENT BY 1;
 GO
-IF NOT EXISTS (SELECT 1 FROM sys.sequences WHERE name = 'chat_lieu_ma_seq')
-    CREATE SEQUENCE [chat_lieu_ma_seq] START WITH 344 INCREMENT BY 1;
+IF NOT EXISTS (SELECT 1 FROM sys.sequences WHERE name = 'materials_code_seq')
+    CREATE SEQUENCE [materials_code_seq] START WITH 344 INCREMENT BY 1;
 GO
-IF NOT EXISTS (SELECT 1 FROM sys.sequences WHERE name = 'mau_sac_ma_seq')
-    CREATE SEQUENCE [mau_sac_ma_seq] START WITH 129 INCREMENT BY 1;
+IF NOT EXISTS (SELECT 1 FROM sys.sequences WHERE name = 'colors_code_seq')
+    CREATE SEQUENCE [colors_code_seq] START WITH 129 INCREMENT BY 1;
 GO
-IF NOT EXISTS (SELECT 1 FROM sys.sequences WHERE name = 'de_giay_ma_seq')
-    CREATE SEQUENCE [de_giay_ma_seq] START WITH 127 INCREMENT BY 1;
+IF NOT EXISTS (SELECT 1 FROM sys.sequences WHERE name = 'soles_code_seq')
+    CREATE SEQUENCE [soles_code_seq] START WITH 127 INCREMENT BY 1;
 GO
-IF NOT EXISTS (SELECT 1 FROM sys.sequences WHERE name = 'product_variants_ma_seq')
-    CREATE SEQUENCE [product_variants_ma_seq] START WITH 2086 INCREMENT BY 1;
+IF NOT EXISTS (SELECT 1 FROM sys.sequences WHERE name = 'product_variants_code_seq')
+    CREATE SEQUENCE [product_variants_code_seq] START WITH 2086 INCREMENT BY 1;
 GO
-IF NOT EXISTS (SELECT 1 FROM sys.sequences WHERE name = 'promotions_ma_seq')
-    CREATE SEQUENCE [promotions_ma_seq] START WITH 7 INCREMENT BY 1;
+IF NOT EXISTS (SELECT 1 FROM sys.sequences WHERE name = 'promotions_code_seq')
+    CREATE SEQUENCE [promotions_code_seq] START WITH 7 INCREMENT BY 1;
 GO
-IF NOT EXISTS (SELECT 1 FROM sys.sequences WHERE name = 'seq_chat_ma')
-    CREATE SEQUENCE [seq_chat_ma] START WITH 310 INCREMENT BY 1;
+IF NOT EXISTS (SELECT 1 FROM sys.sequences WHERE name = 'chat_code_seq')
+    CREATE SEQUENCE [chat_code_seq] START WITH 310 INCREMENT BY 1;
 GO
 -- ------------------------------------------------------------
 -- Table: roles
@@ -95,11 +95,11 @@ CREATE TABLE [customers] (
     [created_at] datetime DEFAULT (getdate()) NULL,
     [status] bit DEFAULT ((1)) NULL,
     [user_id] int NULL,
-    [so_cccd] varchar(12) NULL,
-    [ngay_sinh] date NULL,
-    [gioi_tinh] nvarchar(10) NULL,
-    [danh_gia_cua_so] datetime2 NULL,
-    [danh_gia_so_lan] int DEFAULT ((0)) NOT NULL,
+    [citizen_id] varchar(12) NULL,
+    [date_of_birth] date NULL,
+    [gender] nvarchar(10) NULL,
+    [review_window_at] datetime2 NULL,
+    [review_count] int DEFAULT ((0)) NOT NULL,
     CONSTRAINT [PK_customers] PRIMARY KEY CLUSTERED ([id])
 );
 GO
@@ -116,9 +116,9 @@ CREATE TABLE [employees] (
     [position] nvarchar(100) NULL,
     [user_id] int NOT NULL,
     [status] bit DEFAULT ((1)) NULL,
-    [so_cccd] varchar(12) NULL,
-    [ngay_sinh] date NULL,
-    [gioi_tinh] nvarchar(10) NULL,
+    [citizen_id] varchar(12) NULL,
+    [date_of_birth] date NULL,
+    [gender] nvarchar(10) NULL,
     CONSTRAINT [PK_employees] PRIMARY KEY CLUSTERED ([id])
 );
 GO
@@ -129,41 +129,41 @@ CREATE TABLE [categories] (
     [id] int IDENTITY(1,1) NOT NULL,
     [name] nvarchar(100) NOT NULL,
     [status] bit DEFAULT ((1)) NULL,
-    [ma] varchar(20) DEFAULT (concat('TH',format(NEXT VALUE FOR [dbo].[categories_ma_seq],'000'))) NOT NULL,
+    [code] varchar(20) DEFAULT (concat('TH',format(NEXT VALUE FOR [dbo].[categories_code_seq],'000'))) NOT NULL,
     CONSTRAINT [PK_categories] PRIMARY KEY CLUSTERED ([id])
 );
 GO
 -- ------------------------------------------------------------
--- Table: chat_lieu
+-- Table: materials
 -- ------------------------------------------------------------
-CREATE TABLE [chat_lieu] (
+CREATE TABLE [materials] (
     [id] int IDENTITY(1,1) NOT NULL,
-    [ten] nvarchar(100) NOT NULL,
-    [trang_thai] bit DEFAULT ((1)) NOT NULL,
-    [ma] varchar(20) DEFAULT (concat('CL',format(NEXT VALUE FOR [dbo].[chat_lieu_ma_seq],'000'))) NOT NULL,
+    [name] nvarchar(100) NOT NULL,
+    [status] bit DEFAULT ((1)) NOT NULL,
+    [code] varchar(20) DEFAULT (concat('CL',format(NEXT VALUE FOR [dbo].[materials_code_seq],'000'))) NOT NULL,
     CONSTRAINT [PK_chat_lieu] PRIMARY KEY CLUSTERED ([id])
 );
 GO
 -- ------------------------------------------------------------
--- Table: de_giay
+-- Table: soles
 -- ------------------------------------------------------------
-CREATE TABLE [de_giay] (
+CREATE TABLE [soles] (
     [id] int IDENTITY(1,1) NOT NULL,
-    [ten] nvarchar(100) NOT NULL,
-    [trang_thai] bit DEFAULT ((1)) NOT NULL,
-    [ma] varchar(20) DEFAULT (concat('DG',format(NEXT VALUE FOR [dbo].[de_giay_ma_seq],'000'))) NOT NULL,
+    [name] nvarchar(100) NOT NULL,
+    [status] bit DEFAULT ((1)) NOT NULL,
+    [code] varchar(20) DEFAULT (concat('DG',format(NEXT VALUE FOR [dbo].[soles_code_seq],'000'))) NOT NULL,
     CONSTRAINT [PK_de_giay] PRIMARY KEY CLUSTERED ([id])
 );
 GO
 -- ------------------------------------------------------------
--- Table: mau_sac
+-- Table: colors
 -- ------------------------------------------------------------
-CREATE TABLE [mau_sac] (
+CREATE TABLE [colors] (
     [id] int IDENTITY(1,1) NOT NULL,
-    [ten] nvarchar(100) NOT NULL,
-    [ma_mau] varchar(7) NULL,
-    [trang_thai] bit DEFAULT ((1)) NOT NULL,
-    [ma] varchar(20) DEFAULT (concat('MS',format(NEXT VALUE FOR [dbo].[mau_sac_ma_seq],'000'))) NOT NULL,
+    [name] nvarchar(100) NOT NULL,
+    [hex_code] varchar(7) NULL,
+    [status] bit DEFAULT ((1)) NOT NULL,
+    [code] varchar(20) DEFAULT (concat('MS',format(NEXT VALUE FOR [dbo].[colors_code_seq],'000'))) NOT NULL,
     CONSTRAINT [PK_mau_sac] PRIMARY KEY CLUSTERED ([id])
 );
 GO
@@ -173,8 +173,8 @@ GO
 CREATE TABLE [sizes] (
     [id] int IDENTITY(1,1) NOT NULL,
     [size_value] nvarchar(10) NOT NULL,
-    [ma] varchar(20) DEFAULT (concat('KC',format(NEXT VALUE FOR [dbo].[sizes_ma_seq],'000'))) NOT NULL,
-    [trang_thai] bit DEFAULT ((1)) NOT NULL,
+    [code] varchar(20) DEFAULT (concat('KC',format(NEXT VALUE FOR [dbo].[sizes_code_seq],'000'))) NOT NULL,
+    [status] bit DEFAULT ((1)) NOT NULL,
     CONSTRAINT [PK_sizes] PRIMARY KEY CLUSTERED ([id])
 );
 GO
@@ -189,7 +189,7 @@ CREATE TABLE [products] (
     [category_id] int NULL,
     [image_url] nvarchar(500) NULL,
     [status] bit DEFAULT ((1)) NULL,
-    [de_giay_id] int NULL,
+    [sole_id] int NULL,
     CONSTRAINT [PK_products] PRIMARY KEY CLUSTERED ([id])
 );
 GO
@@ -203,10 +203,10 @@ CREATE TABLE [product_variants] (
     [price] decimal(18,2) NOT NULL,
     [quantity] int DEFAULT ((0)) NOT NULL,
     [status] bit DEFAULT ((1)) NULL,
-    [chat_lieu_id] int NOT NULL,
-    [mau_sac_id] int NOT NULL,
-    [de_giay_id] int NOT NULL,
-    [ma] varchar(20) DEFAULT (concat('BT',format(NEXT VALUE FOR [dbo].[product_variants_ma_seq],'0000'))) NOT NULL,
+    [material_id] int NOT NULL,
+    [color_id] int NOT NULL,
+    [sole_id] int NOT NULL,
+    [code] varchar(20) DEFAULT (concat('BT',format(NEXT VALUE FOR [dbo].[product_variants_code_seq],'0000'))) NOT NULL,
     CONSTRAINT [PK_product_variants] PRIMARY KEY CLUSTERED ([id])
 );
 GO
@@ -216,9 +216,9 @@ GO
 CREATE TABLE [product_images] (
     [id] bigint IDENTITY(1,1) NOT NULL,
     [product_id] int NOT NULL,
-    [duong_dan] nvarchar(2048) NOT NULL,
-    [thu_tu] int NOT NULL,
-    [la_anh_chinh] bit DEFAULT ((0)) NOT NULL,
+    [image_path] nvarchar(2048) NOT NULL,
+    [sort_order] int NOT NULL,
+    [is_main] bit DEFAULT ((0)) NOT NULL,
     CONSTRAINT [PK_product_images] PRIMARY KEY CLUSTERED ([id])
 );
 GO
@@ -238,34 +238,34 @@ CREATE TABLE [inventory_logs] (
 );
 GO
 -- ------------------------------------------------------------
--- Table: tinh_thanh
+-- Table: provinces
 -- ------------------------------------------------------------
-CREATE TABLE [tinh_thanh] (
+CREATE TABLE [provinces] (
     [id] int IDENTITY(1,1) NOT NULL,
-    [ten] nvarchar(100) NOT NULL,
-    [vung] nvarchar(10) NOT NULL,
-    [ma_hanh_chinh] nvarchar(2) NULL,
+    [name] nvarchar(100) NOT NULL,
+    [zone_code] nvarchar(10) NOT NULL,
+    [admin_code] nvarchar(2) NULL,
     CONSTRAINT [PK_tinh_thanh] PRIMARY KEY CLUSTERED ([id])
 );
 GO
 -- ------------------------------------------------------------
--- Table: ten_tinh_thanh_cu
+-- Table: legacy_province_names
 -- ------------------------------------------------------------
-CREATE TABLE [ten_tinh_thanh_cu] (
+CREATE TABLE [legacy_province_names] (
     [id] int IDENTITY(1,1) NOT NULL,
-    [ten] nvarchar(100) NOT NULL,
-    [tinh_thanh_id] int NOT NULL,
+    [name] nvarchar(100) NOT NULL,
+    [province_id] int NOT NULL,
     CONSTRAINT [PK_ten_tinh_thanh_cu] PRIMARY KEY CLUSTERED ([id])
 );
 GO
 -- ------------------------------------------------------------
--- Table: phuong_xa
+-- Table: wards
 -- ------------------------------------------------------------
-CREATE TABLE [phuong_xa] (
+CREATE TABLE [wards] (
     [id] int IDENTITY(1,1) NOT NULL,
-    [ma] nvarchar(5) NOT NULL,
-    [ten] nvarchar(100) NOT NULL,
-    [tinh_thanh_id] int NOT NULL,
+    [code] nvarchar(5) NOT NULL,
+    [name] nvarchar(100) NOT NULL,
+    [province_id] int NOT NULL,
     [latitude] decimal(10,7) NULL,
     [longitude] decimal(10,7) NULL,
     [geocoded_at] datetime2 NULL,
@@ -274,55 +274,55 @@ CREATE TABLE [phuong_xa] (
 );
 GO
 -- ------------------------------------------------------------
--- Table: dia_chi_nhan_hang
+-- Table: shipping_addresses
 -- ------------------------------------------------------------
-CREATE TABLE [dia_chi_nhan_hang] (
+CREATE TABLE [shipping_addresses] (
     [id] int IDENTITY(1,1) NOT NULL,
     [customer_id] int NOT NULL,
-    [ten_nguoi_nhan] nvarchar(100) NOT NULL,
-    [so_dien_thoai] varchar(20) NOT NULL,
-    [dia_chi] nvarchar(255) NOT NULL,
-    [la_mac_dinh] bit DEFAULT ((0)) NOT NULL,
-    [thu_tu] tinyint NOT NULL,
+    [receiver_name] nvarchar(100) NOT NULL,
+    [phone] varchar(20) NOT NULL,
+    [address] nvarchar(255) NOT NULL,
+    [is_default] bit DEFAULT ((0)) NOT NULL,
+    [sort_order] tinyint NOT NULL,
     [created_at] datetime2 DEFAULT (sysdatetime()) NOT NULL,
-    [tinh_thanh_id] int NULL,
-    [phuong_xa_id] int NULL,
-    [so_nha_duong] nvarchar(255) NULL,
+    [province_id] int NULL,
+    [ward_id] int NULL,
+    [street_address] nvarchar(255) NULL,
     [latitude] decimal(10,7) NULL,
     [longitude] decimal(10,7) NULL,
-    [nguon_toa_do] nvarchar(20) NULL,
+    [coordinate_source] nvarchar(20) NULL,
     CONSTRAINT [PK_dia_chi_nhan_hang] PRIMARY KEY CLUSTERED ([id])
 );
 GO
 -- ------------------------------------------------------------
--- Table: cau_hinh_phi_ship
+-- Table: shipping_settings
 -- ------------------------------------------------------------
-CREATE TABLE [cau_hinh_phi_ship] (
+CREATE TABLE [shipping_settings] (
     [id] int NOT NULL,
-    [dia_chi_kho] nvarchar(255) NOT NULL,
-    [latitude_kho] decimal(10,7) NOT NULL,
-    [longitude_kho] decimal(10,7) NOT NULL,
-    [moc_1_km] decimal(10,2) NOT NULL,
-    [moc_2_km] decimal(10,2) NOT NULL,
-    [phi_1] decimal(18,2) NOT NULL,
-    [phi_2] decimal(18,2) NOT NULL,
-    [phi_xa] decimal(18,2) NOT NULL,
-    [so_luong_mien_phi] int NOT NULL,
-    [tinh_thanh_id] int NULL,
-    [phuong_xa_id] int NULL,
+    [origin_address] nvarchar(255) NOT NULL,
+    [origin_latitude] decimal(10,7) NOT NULL,
+    [origin_longitude] decimal(10,7) NOT NULL,
+    [tier1_km] decimal(10,2) NOT NULL,
+    [tier2_km] decimal(10,2) NOT NULL,
+    [tier1_fee] decimal(18,2) NOT NULL,
+    [tier2_fee] decimal(18,2) NOT NULL,
+    [far_fee] decimal(18,2) NOT NULL,
+    [free_quantity] int NOT NULL,
+    [province_id] int NULL,
+    [ward_id] int NULL,
     [updated_by_user_id] int NULL,
     CONSTRAINT [PK_cau_hinh_phi_ship] PRIMARY KEY CLUSTERED ([id])
 );
 GO
 -- ------------------------------------------------------------
--- Table: vung_giao_hang
+-- Table: shipping_zones
 -- ------------------------------------------------------------
-CREATE TABLE [vung_giao_hang] (
-    [ma] nvarchar(10) NOT NULL,
-    [ten] nvarchar(100) NOT NULL,
-    [ngay_min] int NOT NULL,
-    [ngay_max] int NOT NULL,
-    CONSTRAINT [PK_vung_giao_hang] PRIMARY KEY CLUSTERED ([ma])
+CREATE TABLE [shipping_zones] (
+    [code] nvarchar(10) NOT NULL,
+    [name] nvarchar(100) NOT NULL,
+    [min_days] int NOT NULL,
+    [max_days] int NOT NULL,
+    CONSTRAINT [PK_vung_giao_hang] PRIMARY KEY CLUSTERED ([code])
 );
 GO
 -- ------------------------------------------------------------
@@ -336,7 +336,7 @@ CREATE TABLE [promotions] (
     [start_date] datetime NOT NULL,
     [end_date] datetime NOT NULL,
     [status] bit DEFAULT ((1)) NULL,
-    [ma] varchar(20) DEFAULT (concat('KM',format(NEXT VALUE FOR [dbo].[promotions_ma_seq],'000'))) NOT NULL,
+    [code] varchar(20) DEFAULT (concat('KM',format(NEXT VALUE FOR [dbo].[promotions_code_seq],'000'))) NOT NULL,
     CONSTRAINT [PK_promotions] PRIMARY KEY CLUSTERED ([id])
 );
 GO
@@ -395,31 +395,31 @@ CREATE TABLE [orders] (
     [email] nvarchar(100) NULL,
     [payment_status] varchar(50) DEFAULT ('UNPAID') NULL,
     [shipping_fee] decimal(18,2) DEFAULT ((0)) NULL,
-    [da_tru_kho] bit DEFAULT ((0)) NOT NULL,
+    [stock_deducted] bit DEFAULT ((0)) NOT NULL,
     [payment_reference] nvarchar(40) NULL,
-    [tinh_thanh_id] int NULL,
-    [ten_tinh_thanh] nvarchar(100) NULL,
-    [du_kien_giao_tu] date NULL,
-    [du_kien_giao_den] date NULL,
-    [ngay_giao_thuc_te] date NULL,
-    [phuong_xa_id] int NULL,
-    [ma_tinh_giao] nvarchar(2) NULL,
-    [ma_phuong_giao] nvarchar(5) NULL,
-    [ten_phuong_giao] nvarchar(100) NULL,
-    [so_nha_duong] nvarchar(255) NULL,
-    [dia_chi_giao_snapshot] nvarchar(600) NULL,
+    [province_id] int NULL,
+    [province_name] nvarchar(100) NULL,
+    [estimated_from] date NULL,
+    [estimated_to] date NULL,
+    [delivered_on] date NULL,
+    [ward_id] int NULL,
+    [shipping_province_code] nvarchar(2) NULL,
+    [shipping_ward_code] nvarchar(5) NULL,
+    [shipping_ward_name] nvarchar(100) NULL,
+    [street_address] nvarchar(255) NULL,
+    [shipping_address_snapshot] nvarchar(600) NULL,
     [latitude] decimal(10,7) NULL,
     [longitude] decimal(10,7) NULL,
-    [nguon_toa_do] nvarchar(20) NULL,
+    [coordinate_source] nvarchar(20) NULL,
     [distance_km] decimal(12,2) NULL,
     [is_free_ship] bit NULL,
     [shipping_policy_version] int NULL,
     [shipping_note] nvarchar(255) NULL,
     [order_source] nvarchar(30) NULL,
     [sales_note] nvarchar(1000) NULL,
-    [tien_mat] bigint DEFAULT ((0)) NOT NULL,
-    [tien_chuyen_khoan] bigint DEFAULT ((0)) NOT NULL,
-    [ghi_chu_thanh_toan] nvarchar(500) NULL,
+    [cash_amount] bigint DEFAULT ((0)) NOT NULL,
+    [transfer_amount] bigint DEFAULT ((0)) NOT NULL,
+    [payment_note] nvarchar(500) NULL,
     CONSTRAINT [PK_orders] PRIMARY KEY CLUSTERED ([id])
 );
 GO
@@ -435,9 +435,9 @@ CREATE TABLE [order_details] (
     [total_price] decimal(18,2) NOT NULL,
     [product_name] nvarchar(255) NULL,
     [size_name] nvarchar(50) NULL,
-    [ten_chat_lieu] nvarchar(100) NULL,
-    [ten_mau_sac] nvarchar(100) NULL,
-    [ten_de_giay] nvarchar(100) NULL,
+    [material_name] nvarchar(100) NULL,
+    [color_name] nvarchar(100) NULL,
+    [sole_name] nvarchar(100) NULL,
     CONSTRAINT [PK_order_details] PRIMARY KEY CLUSTERED ([id])
 );
 GO
@@ -465,8 +465,8 @@ CREATE TABLE [order_mail_log] (
     [status] varchar(50) NOT NULL,
     [email] nvarchar(255) NULL,
     [sent_at] datetime2 NOT NULL,
-    [thanh_cong] bit NOT NULL,
-    [loi] nvarchar(MAX) NULL,
+    [success] bit NOT NULL,
+    [error_message] nvarchar(MAX) NULL,
     CONSTRAINT [PK_order_mail_log] PRIMARY KEY CLUSTERED ([id])
 );
 GO
@@ -502,8 +502,8 @@ CREATE TABLE [pos_held_orders] (
     [expires_at] datetime2 NOT NULL,
     [order_type] varchar(10) DEFAULT ('POS') NOT NULL,
     [delivery_data] nvarchar(MAX) NULL,
-    [la_giao_hang] bit DEFAULT ((0)) NOT NULL,
-    [thong_tin_giao_hang] nvarchar(MAX) NULL,
+    [is_delivery] bit DEFAULT ((0)) NOT NULL,
+    [delivery_info] nvarchar(MAX) NULL,
     CONSTRAINT [PK_pos_held_orders] PRIMARY KEY CLUSTERED ([id])
 );
 GO
@@ -519,26 +519,26 @@ CREATE TABLE [pos_held_items] (
 );
 GO
 -- ------------------------------------------------------------
--- Table: danh_gia
+-- Table: reviews
 -- ------------------------------------------------------------
-CREATE TABLE [danh_gia] (
+CREATE TABLE [reviews] (
     [id] int IDENTITY(1,1) NOT NULL,
-    [ma] varchar(20) DEFAULT (concat('DG',format(NEXT VALUE FOR [dbo].[danh_gia_ma_seq],'0000'))) NOT NULL,
+    [code] varchar(20) DEFAULT (concat('DG',format(NEXT VALUE FOR [dbo].[reviews_code_seq],'0000'))) NOT NULL,
     [product_id] int NOT NULL,
     [customer_id] int NOT NULL,
     [order_id] int NOT NULL,
-    [so_sao] int NOT NULL,
-    [noi_dung] nvarchar(1000) NOT NULL,
-    [hien_thi] bit DEFAULT ((1)) NOT NULL,
+    [rating] int NOT NULL,
+    [content] nvarchar(1000) NOT NULL,
+    [visible] bit DEFAULT ((1)) NOT NULL,
     [created_at] datetime2 NOT NULL,
     [updated_at] datetime2 NOT NULL,
     CONSTRAINT [PK_danh_gia] PRIMARY KEY CLUSTERED ([id])
 );
 GO
 -- ------------------------------------------------------------
--- Table: yeu_thich
+-- Table: favorites
 -- ------------------------------------------------------------
-CREATE TABLE [yeu_thich] (
+CREATE TABLE [favorites] (
     [customer_id] int NOT NULL,
     [product_id] int NOT NULL,
     [created_at] datetime2 NOT NULL,
@@ -550,38 +550,38 @@ GO
 -- ------------------------------------------------------------
 CREATE TABLE [chatbot_faq] (
     [id] int IDENTITY(1,1) NOT NULL,
-    [ma] nvarchar(50) NOT NULL,
-    [cau_hoi] nvarchar(300) NOT NULL,
-    [tu_khoa] nvarchar(300) NULL,
-    [tra_loi] nvarchar(1500) NOT NULL,
-    [hien_thi] bit DEFAULT ((1)) NOT NULL,
-    [doi_tuong] nvarchar(20) DEFAULT (N'KHACH') NOT NULL,
+    [code] nvarchar(50) NOT NULL,
+    [question] nvarchar(300) NOT NULL,
+    [keywords] nvarchar(300) NULL,
+    [answer] nvarchar(1500) NOT NULL,
+    [visible] bit DEFAULT ((1)) NOT NULL,
+    [audience] nvarchar(20) DEFAULT (N'KHACH') NOT NULL,
     [created_by_user_id] int NULL,
     CONSTRAINT [PK_chatbot_faq] PRIMARY KEY CLUSTERED ([id])
 );
 GO
 -- ------------------------------------------------------------
--- Table: chat_hoi_thoai
+-- Table: chat_conversations
 -- ------------------------------------------------------------
-CREATE TABLE [chat_hoi_thoai] (
+CREATE TABLE [chat_conversations] (
     [id] bigint IDENTITY(1,1) NOT NULL,
     [session_id] nvarchar(100) NOT NULL,
-    [khach_id] int NULL,
+    [legacy_customer_id] int NULL,
     [ip_address] nvarchar(50) NULL,
     [created_at] datetime2 DEFAULT (getdate()) NOT NULL,
     [updated_at] datetime2 DEFAULT (getdate()) NOT NULL,
     [session_token_hash] nvarchar(72) NULL,
-    [ma] varchar(20) DEFAULT ('CH'+format(NEXT VALUE FOR [dbo].[seq_chat_ma],'0000')) NOT NULL,
+    [code] varchar(20) DEFAULT ('CH'+format(NEXT VALUE FOR [dbo].[chat_code_seq],'0000')) NOT NULL,
     [customer_id] int NULL,
-    [ho_ten] nvarchar(100) NULL,
-    [lien_he] nvarchar(100) NULL,
-    [trang_thai] nvarchar(20) DEFAULT (N'MOI') NOT NULL,
-    [nhan_vien_phu_trach_id] int NULL,
+    [full_name] nvarchar(100) NULL,
+    [contact] nvarchar(100) NULL,
+    [status] nvarchar(20) DEFAULT (N'MOI') NOT NULL,
+    [employee_id] int NULL,
     [last_message_at] datetime2 NULL,
-    [chua_doc_khach] int DEFAULT ((0)) NOT NULL,
-    [chua_doc_nhan_vien] int DEFAULT ((0)) NOT NULL,
-    [da_co_nhan_vien] bit DEFAULT ((0)) NOT NULL,
-    [cho_nhan_vien] bit DEFAULT ((0)) NOT NULL,
+    [customer_unread] int DEFAULT ((0)) NOT NULL,
+    [staff_unread] int DEFAULT ((0)) NOT NULL,
+    [has_staff] bit DEFAULT ((0)) NOT NULL,
+    [waiting_for_staff] bit DEFAULT ((0)) NOT NULL,
     [assigned_user_id] int NULL,
     [legacy_ticket_id] int NULL,
     [last_customer_seen_at] datetime2 NULL,
@@ -590,20 +590,20 @@ CREATE TABLE [chat_hoi_thoai] (
 );
 GO
 -- ------------------------------------------------------------
--- Table: chat_tin_nhan
+-- Table: chat_messages
 -- ------------------------------------------------------------
-CREATE TABLE [chat_tin_nhan] (
+CREATE TABLE [chat_messages] (
     [id] bigint IDENTITY(1,1) NOT NULL,
-    [hoi_thoai_id] bigint NOT NULL,
+    [conversation_id] bigint NOT NULL,
     [sender] nvarchar(20) NOT NULL,
-    [noi_dung] nvarchar(2000) NOT NULL,
+    [content] nvarchar(2000) NOT NULL,
     [payload_json] nvarchar(MAX) NULL,
     [created_at] datetime2 DEFAULT (getdate()) NOT NULL,
-    [nguoi_gui_loai] nvarchar(20) DEFAULT (N'HE_THONG') NOT NULL,
-    [nguoi_gui_id] int NULL,
-    [loai] nvarchar(20) DEFAULT (N'VAN_BAN') NOT NULL,
-    [tep_dinh_kem] nvarchar(255) NULL,
-    [da_xem_luc] datetime2 NULL,
+    [sender_type] nvarchar(20) DEFAULT (N'HE_THONG') NOT NULL,
+    [sender_id] int NULL,
+    [message_type] nvarchar(20) DEFAULT (N'VAN_BAN') NOT NULL,
+    [attachment] nvarchar(255) NULL,
+    [seen_at] datetime2 NULL,
     [client_id] nvarchar(64) NULL,
     [ip_address] nvarchar(45) NULL,
     [faq_id] int NULL,
@@ -615,10 +615,10 @@ GO
 -- ------------------------------------------------------------
 CREATE TABLE [chat_action_audit] (
     [id] bigint IDENTITY(1,1) NOT NULL,
-    [hoi_thoai_id] bigint NOT NULL,
+    [conversation_id] bigint NOT NULL,
     [user_id] int NOT NULL,
     [actor_name] nvarchar(100) NOT NULL,
-    [hanh_dong] nvarchar(30) NOT NULL,
+    [action] nvarchar(30) NOT NULL,
     [created_at] datetime2 NOT NULL,
     CONSTRAINT [PK_chat_action_audit] PRIMARY KEY CLUSTERED ([id])
 );
@@ -628,36 +628,36 @@ GO
 -- ------------------------------------------------------------
 CREATE TABLE [chat_mail_log] (
     [id] bigint IDENTITY(1,1) NOT NULL,
-    [hoi_thoai_id] bigint NOT NULL,
+    [conversation_id] bigint NOT NULL,
     [message_id] bigint NOT NULL,
-    [trang_thai] nvarchar(20) NOT NULL,
+    [status] nvarchar(20) NOT NULL,
     [created_at] datetime2 NOT NULL,
     CONSTRAINT [PK_chat_mail_log] PRIMARY KEY CLUSTERED ([id])
 );
 GO
 -- ------------------------------------------------------------
--- Table: phieu_ho_tro
+-- Table: support_tickets
 -- ------------------------------------------------------------
-CREATE TABLE [phieu_ho_tro] (
+CREATE TABLE [support_tickets] (
     [id] int IDENTITY(1,1) NOT NULL,
-    [ma] nvarchar(50) NOT NULL,
-    [khach_id] int NULL,
-    [ho_ten] nvarchar(100) NOT NULL,
-    [lien_he] nvarchar(100) NOT NULL,
-    [noi_dung] nvarchar(1000) NOT NULL,
-    [trich_doan_chat] nvarchar(MAX) NULL,
-    [trang_thai] nvarchar(50) DEFAULT (N'Mới') NOT NULL,
+    [code] nvarchar(50) NOT NULL,
+    [legacy_customer_id] int NULL,
+    [full_name] nvarchar(100) NOT NULL,
+    [contact] nvarchar(100) NOT NULL,
+    [content] nvarchar(1000) NOT NULL,
+    [chat_excerpt] nvarchar(MAX) NULL,
+    [status] nvarchar(50) DEFAULT (N'Mới') NOT NULL,
     [created_at] datetime2 DEFAULT (getdate()) NOT NULL,
-    [xu_ly_boi] int NULL,
-    [tra_loi] nvarchar(MAX) NULL,
-    [tra_loi_luc] datetime2 NULL,
+    [handled_by] int NULL,
+    [answer] nvarchar(MAX) NULL,
+    [replied_at] datetime2 NULL,
     CONSTRAINT [PK_phieu_ho_tro] PRIMARY KEY CLUSTERED ([id])
 );
 GO
 -- ------------------------------------------------------------
--- Table: admin_chat_hoi_thoai
+-- Table: admin_chat_conversations
 -- ------------------------------------------------------------
-CREATE TABLE [admin_chat_hoi_thoai] (
+CREATE TABLE [admin_chat_conversations] (
     [id] bigint IDENTITY(1,1) NOT NULL,
     [session_id] nvarchar(100) NOT NULL,
     [username] nvarchar(100) NOT NULL,
@@ -668,13 +668,13 @@ CREATE TABLE [admin_chat_hoi_thoai] (
 );
 GO
 -- ------------------------------------------------------------
--- Table: admin_chat_tin_nhan
+-- Table: admin_chat_messages
 -- ------------------------------------------------------------
-CREATE TABLE [admin_chat_tin_nhan] (
+CREATE TABLE [admin_chat_messages] (
     [id] bigint IDENTITY(1,1) NOT NULL,
     [conversation_id] bigint NOT NULL,
     [sender] nvarchar(20) NOT NULL,
-    [noi_dung] nvarchar(MAX) NOT NULL,
+    [content] nvarchar(MAX) NOT NULL,
     [created_at] datetime2 DEFAULT (getdate()) NOT NULL,
     [faq_id] int NULL,
     CONSTRAINT [PK_admin_chat_tin_nhan] PRIMARY KEY CLUSTERED ([id])
@@ -689,9 +689,9 @@ CREATE TABLE [admin_chat_audit] (
     [user_id] int NULL,
     [conversation_id] bigint NULL,
     [role] nvarchar(50) NOT NULL,
-    [thoi_gian] datetime2 DEFAULT (getdate()) NOT NULL,
-    [cau_hoi_tom_tat] nvarchar(500) NOT NULL,
-    [cong_cu_da_goi] nvarchar(100) NOT NULL,
+    [created_at] datetime2 DEFAULT (getdate()) NOT NULL,
+    [question_summary] nvarchar(500) NOT NULL,
+    [tools_called] nvarchar(100) NOT NULL,
     [session_id] nvarchar(100) NULL,
     CONSTRAINT [PK_admin_chat_audit] PRIMARY KEY CLUSTERED ([id])
 );
@@ -699,30 +699,30 @@ GO
 -- ============================================================
 -- FOREIGN KEYS
 -- ============================================================
-ALTER TABLE [admin_chat_audit] ADD CONSTRAINT [FK_admin_chat_audit_hoi_thoai] FOREIGN KEY ([conversation_id]) REFERENCES [admin_chat_hoi_thoai] ([id]) ON DELETE SET NULL;
+ALTER TABLE [admin_chat_audit] ADD CONSTRAINT [FK_admin_chat_audit_hoi_thoai] FOREIGN KEY ([conversation_id]) REFERENCES [admin_chat_conversations] ([id]) ON DELETE SET NULL;
 ALTER TABLE [admin_chat_audit] ADD CONSTRAINT [FK_admin_chat_audit_users] FOREIGN KEY ([user_id]) REFERENCES [users] ([id]);
-ALTER TABLE [admin_chat_hoi_thoai] ADD CONSTRAINT [FK_admin_chat_hoi_thoai_users] FOREIGN KEY ([user_id]) REFERENCES [users] ([id]);
-ALTER TABLE [admin_chat_tin_nhan] ADD CONSTRAINT [FK__admin_cha__conve__58671BC9] FOREIGN KEY ([conversation_id]) REFERENCES [admin_chat_hoi_thoai] ([id]) ON DELETE CASCADE;
-ALTER TABLE [admin_chat_tin_nhan] ADD CONSTRAINT [FK_admin_chat_tin_nhan_chatbot_faq] FOREIGN KEY ([faq_id]) REFERENCES [chatbot_faq] ([id]) ON DELETE SET NULL;
-ALTER TABLE [cau_hinh_phi_ship] ADD CONSTRAINT [FK_cau_hinh_phi_ship_phuong_xa] FOREIGN KEY ([phuong_xa_id]) REFERENCES [phuong_xa] ([id]);
-ALTER TABLE [cau_hinh_phi_ship] ADD CONSTRAINT [FK_cau_hinh_phi_ship_tinh_thanh] FOREIGN KEY ([tinh_thanh_id]) REFERENCES [tinh_thanh] ([id]);
-ALTER TABLE [cau_hinh_phi_ship] ADD CONSTRAINT [FK_cau_hinh_phi_ship_users] FOREIGN KEY ([updated_by_user_id]) REFERENCES [users] ([id]);
+ALTER TABLE [admin_chat_conversations] ADD CONSTRAINT [FK_admin_chat_hoi_thoai_users] FOREIGN KEY ([user_id]) REFERENCES [users] ([id]);
+ALTER TABLE [admin_chat_messages] ADD CONSTRAINT [FK__admin_cha__conve__58671BC9] FOREIGN KEY ([conversation_id]) REFERENCES [admin_chat_conversations] ([id]) ON DELETE CASCADE;
+ALTER TABLE [admin_chat_messages] ADD CONSTRAINT [FK_admin_chat_tin_nhan_chatbot_faq] FOREIGN KEY ([faq_id]) REFERENCES [chatbot_faq] ([id]) ON DELETE SET NULL;
+ALTER TABLE [shipping_settings] ADD CONSTRAINT [FK_cau_hinh_phi_ship_phuong_xa] FOREIGN KEY ([ward_id]) REFERENCES [wards] ([id]);
+ALTER TABLE [shipping_settings] ADD CONSTRAINT [FK_cau_hinh_phi_ship_tinh_thanh] FOREIGN KEY ([province_id]) REFERENCES [provinces] ([id]);
+ALTER TABLE [shipping_settings] ADD CONSTRAINT [FK_cau_hinh_phi_ship_users] FOREIGN KEY ([updated_by_user_id]) REFERENCES [users] ([id]);
 ALTER TABLE [chatbot_faq] ADD CONSTRAINT [FK_chatbot_faq_users] FOREIGN KEY ([created_by_user_id]) REFERENCES [users] ([id]);
-ALTER TABLE [chat_action_audit] ADD CONSTRAINT [FK__chat_acti__hoi_t__025D5595] FOREIGN KEY ([hoi_thoai_id]) REFERENCES [chat_hoi_thoai] ([id]) ON DELETE CASCADE;
-ALTER TABLE [chat_hoi_thoai] ADD CONSTRAINT [FK__chat_hoi___khach__473C8FC7] FOREIGN KEY ([khach_id]) REFERENCES [customers] ([id]);
-ALTER TABLE [chat_hoi_thoai] ADD CONSTRAINT [FK__chat_hoi___legac__7F80E8EA] FOREIGN KEY ([legacy_ticket_id]) REFERENCES [phieu_ho_tro] ([id]);
-ALTER TABLE [chat_hoi_thoai] ADD CONSTRAINT [FK_chat_assigned_user] FOREIGN KEY ([assigned_user_id]) REFERENCES [users] ([id]) ON DELETE SET NULL;
-ALTER TABLE [chat_hoi_thoai] ADD CONSTRAINT [FK_chat_customer] FOREIGN KEY ([customer_id]) REFERENCES [customers] ([id]);
-ALTER TABLE [chat_hoi_thoai] ADD CONSTRAINT [FK_chat_employee] FOREIGN KEY ([nhan_vien_phu_trach_id]) REFERENCES [employees] ([id]);
-ALTER TABLE [chat_mail_log] ADD CONSTRAINT [FK__chat_mail__hoi_t__062DE679] FOREIGN KEY ([hoi_thoai_id]) REFERENCES [chat_hoi_thoai] ([id]) ON DELETE CASCADE;
-ALTER TABLE [chat_tin_nhan] ADD CONSTRAINT [FK__chat_tin___hoi_t__4C0144E4] FOREIGN KEY ([hoi_thoai_id]) REFERENCES [chat_hoi_thoai] ([id]) ON DELETE CASCADE;
-ALTER TABLE [chat_tin_nhan] ADD CONSTRAINT [FK_chat_tin_nhan_chatbot_faq] FOREIGN KEY ([faq_id]) REFERENCES [chatbot_faq] ([id]) ON DELETE SET NULL;
-ALTER TABLE [danh_gia] ADD CONSTRAINT [FK__danh_gia__custom__12C8C788] FOREIGN KEY ([customer_id]) REFERENCES [customers] ([id]);
-ALTER TABLE [danh_gia] ADD CONSTRAINT [FK__danh_gia__order___13BCEBC1] FOREIGN KEY ([order_id]) REFERENCES [orders] ([id]);
-ALTER TABLE [danh_gia] ADD CONSTRAINT [FK__danh_gia__produc__11D4A34F] FOREIGN KEY ([product_id]) REFERENCES [products] ([id]);
-ALTER TABLE [dia_chi_nhan_hang] ADD CONSTRAINT [FK_dia_chi_customer] FOREIGN KEY ([customer_id]) REFERENCES [customers] ([id]) ON DELETE CASCADE;
-ALTER TABLE [dia_chi_nhan_hang] ADD CONSTRAINT [FK_dia_chi_nhan_hang_phuong_xa] FOREIGN KEY ([phuong_xa_id]) REFERENCES [phuong_xa] ([id]);
-ALTER TABLE [dia_chi_nhan_hang] ADD CONSTRAINT [FK_dia_chi_nhan_hang_tinh_thanh] FOREIGN KEY ([tinh_thanh_id]) REFERENCES [tinh_thanh] ([id]);
+ALTER TABLE [chat_action_audit] ADD CONSTRAINT [FK__chat_acti__hoi_t__025D5595] FOREIGN KEY ([conversation_id]) REFERENCES [chat_conversations] ([id]) ON DELETE CASCADE;
+ALTER TABLE [chat_conversations] ADD CONSTRAINT [FK__chat_hoi___khach__473C8FC7] FOREIGN KEY ([legacy_customer_id]) REFERENCES [customers] ([id]);
+ALTER TABLE [chat_conversations] ADD CONSTRAINT [FK__chat_hoi___legac__7F80E8EA] FOREIGN KEY ([legacy_ticket_id]) REFERENCES [support_tickets] ([id]);
+ALTER TABLE [chat_conversations] ADD CONSTRAINT [FK_chat_assigned_user] FOREIGN KEY ([assigned_user_id]) REFERENCES [users] ([id]) ON DELETE SET NULL;
+ALTER TABLE [chat_conversations] ADD CONSTRAINT [FK_chat_customer] FOREIGN KEY ([customer_id]) REFERENCES [customers] ([id]);
+ALTER TABLE [chat_conversations] ADD CONSTRAINT [FK_chat_employee] FOREIGN KEY ([employee_id]) REFERENCES [employees] ([id]);
+ALTER TABLE [chat_mail_log] ADD CONSTRAINT [FK__chat_mail__hoi_t__062DE679] FOREIGN KEY ([conversation_id]) REFERENCES [chat_conversations] ([id]) ON DELETE CASCADE;
+ALTER TABLE [chat_messages] ADD CONSTRAINT [FK__chat_tin___hoi_t__4C0144E4] FOREIGN KEY ([conversation_id]) REFERENCES [chat_conversations] ([id]) ON DELETE CASCADE;
+ALTER TABLE [chat_messages] ADD CONSTRAINT [FK_chat_tin_nhan_chatbot_faq] FOREIGN KEY ([faq_id]) REFERENCES [chatbot_faq] ([id]) ON DELETE SET NULL;
+ALTER TABLE [reviews] ADD CONSTRAINT [FK__danh_gia__custom__12C8C788] FOREIGN KEY ([customer_id]) REFERENCES [customers] ([id]);
+ALTER TABLE [reviews] ADD CONSTRAINT [FK__danh_gia__order___13BCEBC1] FOREIGN KEY ([order_id]) REFERENCES [orders] ([id]);
+ALTER TABLE [reviews] ADD CONSTRAINT [FK__danh_gia__produc__11D4A34F] FOREIGN KEY ([product_id]) REFERENCES [products] ([id]);
+ALTER TABLE [shipping_addresses] ADD CONSTRAINT [FK_dia_chi_customer] FOREIGN KEY ([customer_id]) REFERENCES [customers] ([id]) ON DELETE CASCADE;
+ALTER TABLE [shipping_addresses] ADD CONSTRAINT [FK_dia_chi_nhan_hang_phuong_xa] FOREIGN KEY ([ward_id]) REFERENCES [wards] ([id]);
+ALTER TABLE [shipping_addresses] ADD CONSTRAINT [FK_dia_chi_nhan_hang_tinh_thanh] FOREIGN KEY ([province_id]) REFERENCES [provinces] ([id]);
 ALTER TABLE [employees] ADD CONSTRAINT [FK__employees__user___59FA5E80] FOREIGN KEY ([user_id]) REFERENCES [users] ([id]);
 ALTER TABLE [inventory_logs] ADD CONSTRAINT [FK__inventory__varia__17F790F9] FOREIGN KEY ([variant_id]) REFERENCES [product_variants] ([id]);
 ALTER TABLE [invoices] ADD CONSTRAINT [FK__invoices__order___2B0A656D] FOREIGN KEY ([order_id]) REFERENCES [orders] ([id]);
@@ -733,12 +733,12 @@ ALTER TABLE [order_status_history] ADD CONSTRAINT [FK__order_sta__order__3B0BC30
 ALTER TABLE [orders] ADD CONSTRAINT [FK__orders__customer__7E37BEF6] FOREIGN KEY ([customer_id]) REFERENCES [customers] ([id]);
 ALTER TABLE [orders] ADD CONSTRAINT [FK__orders__employee__7F2BE32F] FOREIGN KEY ([employee_id]) REFERENCES [employees] ([id]);
 ALTER TABLE [orders] ADD CONSTRAINT [FK__orders__voucher___01142BA1] FOREIGN KEY ([voucher_id]) REFERENCES [vouchers] ([id]);
-ALTER TABLE [orders] ADD CONSTRAINT [FK_orders_cau_hinh_phi_ship] FOREIGN KEY ([shipping_policy_version]) REFERENCES [cau_hinh_phi_ship] ([id]);
-ALTER TABLE [orders] ADD CONSTRAINT [FK_orders_phuong_xa] FOREIGN KEY ([phuong_xa_id]) REFERENCES [phuong_xa] ([id]);
-ALTER TABLE [orders] ADD CONSTRAINT [FK_orders_tinh_thanh] FOREIGN KEY ([tinh_thanh_id]) REFERENCES [tinh_thanh] ([id]);
-ALTER TABLE [phieu_ho_tro] ADD CONSTRAINT [FK__phieu_ho___khach__408F9238] FOREIGN KEY ([khach_id]) REFERENCES [customers] ([id]);
-ALTER TABLE [phieu_ho_tro] ADD CONSTRAINT [FK__phieu_ho___xu_ly__436BFEE3] FOREIGN KEY ([xu_ly_boi]) REFERENCES [employees] ([id]);
-ALTER TABLE [phuong_xa] ADD CONSTRAINT [FK__phuong_xa__tinh___42ACE4D4] FOREIGN KEY ([tinh_thanh_id]) REFERENCES [tinh_thanh] ([id]);
+ALTER TABLE [orders] ADD CONSTRAINT [FK_orders_cau_hinh_phi_ship] FOREIGN KEY ([shipping_policy_version]) REFERENCES [shipping_settings] ([id]);
+ALTER TABLE [orders] ADD CONSTRAINT [FK_orders_phuong_xa] FOREIGN KEY ([ward_id]) REFERENCES [wards] ([id]);
+ALTER TABLE [orders] ADD CONSTRAINT [FK_orders_tinh_thanh] FOREIGN KEY ([province_id]) REFERENCES [provinces] ([id]);
+ALTER TABLE [support_tickets] ADD CONSTRAINT [FK__phieu_ho___khach__408F9238] FOREIGN KEY ([legacy_customer_id]) REFERENCES [customers] ([id]);
+ALTER TABLE [support_tickets] ADD CONSTRAINT [FK__phieu_ho___xu_ly__436BFEE3] FOREIGN KEY ([handled_by]) REFERENCES [employees] ([id]);
+ALTER TABLE [wards] ADD CONSTRAINT [FK__phuong_xa__tinh___42ACE4D4] FOREIGN KEY ([province_id]) REFERENCES [provinces] ([id]);
 ALTER TABLE [pos_held_items] ADD CONSTRAINT [FK__pos_held___held___3493CFA7] FOREIGN KEY ([held_id]) REFERENCES [pos_held_orders] ([id]);
 ALTER TABLE [pos_held_items] ADD CONSTRAINT [FK__pos_held___varia__3587F3E0] FOREIGN KEY ([variant_id]) REFERENCES [product_variants] ([id]);
 ALTER TABLE [pos_held_orders] ADD CONSTRAINT [FK__pos_held___custo__2FCF1A8A] FOREIGN KEY ([customer_id]) REFERENCES [customers] ([id]);
@@ -746,170 +746,170 @@ ALTER TABLE [pos_held_orders] ADD CONSTRAINT [FK__pos_held___staff__2EDAF651] FO
 ALTER TABLE [product_images] ADD CONSTRAINT [FK_product_images_product] FOREIGN KEY ([product_id]) REFERENCES [products] ([id]) ON DELETE CASCADE;
 ALTER TABLE [product_variants] ADD CONSTRAINT [FK__product_v__produ__68487DD7] FOREIGN KEY ([product_id]) REFERENCES [products] ([id]);
 ALTER TABLE [product_variants] ADD CONSTRAINT [FK__product_v__size___693CA210] FOREIGN KEY ([size_id]) REFERENCES [sizes] ([id]);
-ALTER TABLE [product_variants] ADD CONSTRAINT [FK_product_variants_chat_lieu] FOREIGN KEY ([chat_lieu_id]) REFERENCES [chat_lieu] ([id]);
-ALTER TABLE [product_variants] ADD CONSTRAINT [FK_variants_de_giay] FOREIGN KEY ([de_giay_id]) REFERENCES [de_giay] ([id]);
-ALTER TABLE [product_variants] ADD CONSTRAINT [FK_variants_mau_sac] FOREIGN KEY ([mau_sac_id]) REFERENCES [mau_sac] ([id]);
+ALTER TABLE [product_variants] ADD CONSTRAINT [FK_product_variants_chat_lieu] FOREIGN KEY ([material_id]) REFERENCES [materials] ([id]);
+ALTER TABLE [product_variants] ADD CONSTRAINT [FK_variants_de_giay] FOREIGN KEY ([sole_id]) REFERENCES [soles] ([id]);
+ALTER TABLE [product_variants] ADD CONSTRAINT [FK_variants_mau_sac] FOREIGN KEY ([color_id]) REFERENCES [colors] ([id]);
 ALTER TABLE [products] ADD CONSTRAINT [FK__products__catego__6477ECF3] FOREIGN KEY ([category_id]) REFERENCES [categories] ([id]);
-ALTER TABLE [products] ADD CONSTRAINT [FK_products_de_giay] FOREIGN KEY ([de_giay_id]) REFERENCES [de_giay] ([id]);
+ALTER TABLE [products] ADD CONSTRAINT [FK_products_de_giay] FOREIGN KEY ([sole_id]) REFERENCES [soles] ([id]);
 ALTER TABLE [promotion_details] ADD CONSTRAINT [FK__promotion__produ__7A672E12] FOREIGN KEY ([product_id]) REFERENCES [products] ([id]);
 ALTER TABLE [promotion_details] ADD CONSTRAINT [FK__promotion__promo__797309D9] FOREIGN KEY ([promotion_id]) REFERENCES [promotions] ([id]);
 ALTER TABLE [promotion_details] ADD CONSTRAINT [FK_promotion_details_variant] FOREIGN KEY ([product_variant_id]) REFERENCES [product_variants] ([id]);
-ALTER TABLE [ten_tinh_thanh_cu] ADD CONSTRAINT [FK__ten_tinh___tinh___36470DEF] FOREIGN KEY ([tinh_thanh_id]) REFERENCES [tinh_thanh] ([id]);
-ALTER TABLE [tinh_thanh] ADD CONSTRAINT [FK__tinh_thanh__vung__32767D0B] FOREIGN KEY ([vung]) REFERENCES [vung_giao_hang] ([ma]);
+ALTER TABLE [legacy_province_names] ADD CONSTRAINT [FK__ten_tinh___tinh___36470DEF] FOREIGN KEY ([province_id]) REFERENCES [provinces] ([id]);
+ALTER TABLE [provinces] ADD CONSTRAINT [FK__tinh_thanh__vung__32767D0B] FOREIGN KEY ([zone_code]) REFERENCES [shipping_zones] ([code]);
 ALTER TABLE [users] ADD CONSTRAINT [FK__users__role_id__4E88ABD4] FOREIGN KEY ([role_id]) REFERENCES [roles] ([id]);
 ALTER TABLE [vouchers] ADD CONSTRAINT [FK__vouchers__custom__72C60C4A] FOREIGN KEY ([customer_id]) REFERENCES [customers] ([id]);
-ALTER TABLE [yeu_thich] ADD CONSTRAINT [fk_yeu_thich_customers] FOREIGN KEY ([customer_id]) REFERENCES [customers] ([id]) ON DELETE CASCADE;
-ALTER TABLE [yeu_thich] ADD CONSTRAINT [fk_yeu_thich_products] FOREIGN KEY ([product_id]) REFERENCES [products] ([id]) ON DELETE CASCADE;
+ALTER TABLE [favorites] ADD CONSTRAINT [fk_yeu_thich_customers] FOREIGN KEY ([customer_id]) REFERENCES [customers] ([id]) ON DELETE CASCADE;
+ALTER TABLE [favorites] ADD CONSTRAINT [fk_yeu_thich_products] FOREIGN KEY ([product_id]) REFERENCES [products] ([id]) ON DELETE CASCADE;
 GO
 -- ============================================================
 -- INDEXES
 -- ============================================================
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'uq_danh_gia_customer_product' AND object_id = OBJECT_ID('danh_gia'))
-    CREATE UNIQUE NONCLUSTERED INDEX [uq_danh_gia_customer_product] ON [danh_gia] ([customer_id], [product_id]);
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_chat_tin_nhan_created_at' AND object_id = OBJECT_ID('chat_tin_nhan'))
-    CREATE NONCLUSTERED INDEX [ix_chat_tin_nhan_created_at] ON [chat_tin_nhan] ([created_at]);
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_chat_legacy_ticket' AND object_id = OBJECT_ID('chat_hoi_thoai'))
-    CREATE UNIQUE NONCLUSTERED INDEX [UX_chat_legacy_ticket] ON [chat_hoi_thoai] ([legacy_ticket_id]) WHERE ([legacy_ticket_id] IS NOT NULL);
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_tinh_thanh_ma_hanh_chinh' AND object_id = OBJECT_ID('tinh_thanh'))
-    CREATE UNIQUE NONCLUSTERED INDEX [UX_tinh_thanh_ma_hanh_chinh] ON [tinh_thanh] ([ma_hanh_chinh]) WHERE ([ma_hanh_chinh] IS NOT NULL);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'uq_danh_gia_customer_product' AND object_id = OBJECT_ID('reviews'))
+    CREATE UNIQUE NONCLUSTERED INDEX [uq_danh_gia_customer_product] ON [reviews] ([customer_id], [product_id]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_chat_tin_nhan_created_at' AND object_id = OBJECT_ID('chat_messages'))
+    CREATE NONCLUSTERED INDEX [ix_chat_tin_nhan_created_at] ON [chat_messages] ([created_at]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_chat_legacy_ticket' AND object_id = OBJECT_ID('chat_conversations'))
+    CREATE UNIQUE NONCLUSTERED INDEX [UX_chat_legacy_ticket] ON [chat_conversations] ([legacy_ticket_id]) WHERE ([legacy_ticket_id] IS NOT NULL);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_tinh_thanh_ma_hanh_chinh' AND object_id = OBJECT_ID('provinces'))
+    CREATE UNIQUE NONCLUSTERED INDEX [UX_tinh_thanh_ma_hanh_chinh] ON [provinces] ([admin_code]) WHERE ([admin_code] IS NOT NULL);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_orders_payment_reference' AND object_id = OBJECT_ID('orders'))
     CREATE UNIQUE NONCLUSTERED INDEX [UX_orders_payment_reference] ON [orders] ([payment_reference]) WHERE ([payment_reference] IS NOT NULL);
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_admin_chat_tin_nhan_created' AND object_id = OBJECT_ID('admin_chat_tin_nhan'))
-    CREATE NONCLUSTERED INDEX [ix_admin_chat_tin_nhan_created] ON [admin_chat_tin_nhan] ([created_at]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_admin_chat_tin_nhan_created' AND object_id = OBJECT_ID('admin_chat_messages'))
+    CREATE NONCLUSTERED INDEX [ix_admin_chat_tin_nhan_created] ON [admin_chat_messages] ([created_at]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UQ__invoices__5ED70A35B59F8093' AND object_id = OBJECT_ID('invoices'))
     CREATE UNIQUE NONCLUSTERED INDEX [UQ__invoices__5ED70A35B59F8093] ON [invoices] ([invoice_code]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UQ__customer__B43B145F2A8C31C9' AND object_id = OBJECT_ID('customers'))
     CREATE UNIQUE NONCLUSTERED INDEX [UQ__customer__B43B145F2A8C31C9] ON [customers] ([phone]);
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UQ__tinh_tha__DC107AB17D777C19' AND object_id = OBJECT_ID('tinh_thanh'))
-    CREATE UNIQUE NONCLUSTERED INDEX [UQ__tinh_tha__DC107AB17D777C19] ON [tinh_thanh] ([ten]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UQ__tinh_tha__DC107AB17D777C19' AND object_id = OBJECT_ID('provinces'))
+    CREATE UNIQUE NONCLUSTERED INDEX [UQ__tinh_tha__DC107AB17D777C19] ON [provinces] ([name]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_promotion_details_variant' AND object_id = OBJECT_ID('promotion_details'))
     CREATE UNIQUE NONCLUSTERED INDEX [UX_promotion_details_variant] ON [promotion_details] ([promotion_id], [product_variant_id]) WHERE ([product_variant_id] IS NOT NULL);
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_phuong_xa_tinh' AND object_id = OBJECT_ID('phuong_xa'))
-    CREATE NONCLUSTERED INDEX [IX_phuong_xa_tinh] ON [phuong_xa] ([ma], [latitude], [longitude], [tinh_thanh_id], [ten]);
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_chat_state_last' AND object_id = OBJECT_ID('chat_hoi_thoai'))
-    CREATE NONCLUSTERED INDEX [IX_chat_state_last] ON [chat_hoi_thoai] ([trang_thai], [last_message_at] DESC);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_phuong_xa_tinh' AND object_id = OBJECT_ID('wards'))
+    CREATE NONCLUSTERED INDEX [IX_phuong_xa_tinh] ON [wards] ([code], [latitude], [longitude], [province_id], [name]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_chat_state_last' AND object_id = OBJECT_ID('chat_conversations'))
+    CREATE NONCLUSTERED INDEX [IX_chat_state_last] ON [chat_conversations] ([status], [last_message_at] DESC);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_employees_so_cccd' AND object_id = OBJECT_ID('employees'))
-    CREATE UNIQUE NONCLUSTERED INDEX [UX_employees_so_cccd] ON [employees] ([so_cccd]) WHERE ([so_cccd] IS NOT NULL);
+    CREATE UNIQUE NONCLUSTERED INDEX [UX_employees_so_cccd] ON [employees] ([citizen_id]) WHERE ([citizen_id] IS NOT NULL);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UQ__roles__72E12F1B69B8456C' AND object_id = OBJECT_ID('roles'))
     CREATE UNIQUE NONCLUSTERED INDEX [UQ__roles__72E12F1B69B8456C] ON [roles] ([name]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UQ__users__F3DBC5726E2D1326' AND object_id = OBJECT_ID('users'))
     CREATE UNIQUE NONCLUSTERED INDEX [UQ__users__F3DBC5726E2D1326] ON [users] ([username]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_product_images_main' AND object_id = OBJECT_ID('product_images'))
-    CREATE UNIQUE NONCLUSTERED INDEX [UX_product_images_main] ON [product_images] ([product_id]) WHERE ([la_anh_chinh]=(1));
+    CREATE UNIQUE NONCLUSTERED INDEX [UX_product_images_main] ON [product_images] ([product_id]) WHERE ([is_main]=(1));
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_variants_five_attributes' AND object_id = OBJECT_ID('product_variants'))
-    CREATE UNIQUE NONCLUSTERED INDEX [UX_variants_five_attributes] ON [product_variants] ([product_id], [size_id], [chat_lieu_id], [mau_sac_id], [de_giay_id]);
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_de_giay_ten' AND object_id = OBJECT_ID('de_giay'))
-    CREATE UNIQUE NONCLUSTERED INDEX [UX_de_giay_ten] ON [de_giay] ([ten]);
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_yeu_thich_product_date' AND object_id = OBJECT_ID('yeu_thich'))
-    CREATE NONCLUSTERED INDEX [ix_yeu_thich_product_date] ON [yeu_thich] ([product_id], [created_at]);
+    CREATE UNIQUE NONCLUSTERED INDEX [UX_variants_five_attributes] ON [product_variants] ([product_id], [size_id], [material_id], [color_id], [sole_id]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_de_giay_ten' AND object_id = OBJECT_ID('soles'))
+    CREATE UNIQUE NONCLUSTERED INDEX [UX_de_giay_ten] ON [soles] ([name]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_yeu_thich_product_date' AND object_id = OBJECT_ID('favorites'))
+    CREATE NONCLUSTERED INDEX [ix_yeu_thich_product_date] ON [favorites] ([product_id], [created_at]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UQ__employee__B0AA7345BC4D15D1' AND object_id = OBJECT_ID('employees'))
     CREATE UNIQUE NONCLUSTERED INDEX [UQ__employee__B0AA7345BC4D15D1] ON [employees] ([employee_code]);
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_chat_lieu_ma' AND object_id = OBJECT_ID('chat_lieu'))
-    CREATE UNIQUE NONCLUSTERED INDEX [UX_chat_lieu_ma] ON [chat_lieu] ([ma]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_chat_lieu_ma' AND object_id = OBJECT_ID('materials'))
+    CREATE UNIQUE NONCLUSTERED INDEX [UX_chat_lieu_ma] ON [materials] ([code]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_promotions_ma' AND object_id = OBJECT_ID('promotions'))
-    CREATE UNIQUE NONCLUSTERED INDEX [UX_promotions_ma] ON [promotions] ([ma]);
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_mau_sac_ten' AND object_id = OBJECT_ID('mau_sac'))
-    CREATE UNIQUE NONCLUSTERED INDEX [UX_mau_sac_ten] ON [mau_sac] ([ten]);
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_dia_chi_customer_default' AND object_id = OBJECT_ID('dia_chi_nhan_hang'))
-    CREATE UNIQUE NONCLUSTERED INDEX [UX_dia_chi_customer_default] ON [dia_chi_nhan_hang] ([customer_id]) WHERE ([la_mac_dinh]=(1));
+    CREATE UNIQUE NONCLUSTERED INDEX [UX_promotions_ma] ON [promotions] ([code]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_mau_sac_ten' AND object_id = OBJECT_ID('colors'))
+    CREATE UNIQUE NONCLUSTERED INDEX [UX_mau_sac_ten] ON [colors] ([name]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_dia_chi_customer_default' AND object_id = OBJECT_ID('shipping_addresses'))
+    CREATE UNIQUE NONCLUSTERED INDEX [UX_dia_chi_customer_default] ON [shipping_addresses] ([customer_id]) WHERE ([is_default]=(1));
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UQ__customer__6A9E4CB7CD0BE12E' AND object_id = OBJECT_ID('customers'))
     CREATE UNIQUE NONCLUSTERED INDEX [UQ__customer__6A9E4CB7CD0BE12E] ON [customers] ([customer_code]);
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_phieu_ho_tro_trang_thai' AND object_id = OBJECT_ID('phieu_ho_tro'))
-    CREATE NONCLUSTERED INDEX [ix_phieu_ho_tro_trang_thai] ON [phieu_ho_tro] ([trang_thai]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_phieu_ho_tro_trang_thai' AND object_id = OBJECT_ID('support_tickets'))
+    CREATE NONCLUSTERED INDEX [ix_phieu_ho_tro_trang_thai] ON [support_tickets] ([status]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UQ__vouchers__357D4CF970D7D48C' AND object_id = OBJECT_ID('vouchers'))
     CREATE UNIQUE NONCLUSTERED INDEX [UQ__vouchers__357D4CF970D7D48C] ON [vouchers] ([code]);
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_chat_thread_id' AND object_id = OBJECT_ID('chat_tin_nhan'))
-    CREATE NONCLUSTERED INDEX [IX_chat_thread_id] ON [chat_tin_nhan] ([hoi_thoai_id], [id]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_chat_thread_id' AND object_id = OBJECT_ID('chat_messages'))
+    CREATE NONCLUSTERED INDEX [IX_chat_thread_id] ON [chat_messages] ([conversation_id], [id]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'uq_pos_hold_variant' AND object_id = OBJECT_ID('pos_held_items'))
     CREATE UNIQUE NONCLUSTERED INDEX [uq_pos_hold_variant] ON [pos_held_items] ([held_id], [variant_id]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_promotion_details_promo_prod' AND object_id = OBJECT_ID('promotion_details'))
     CREATE NONCLUSTERED INDEX [IX_promotion_details_promo_prod] ON [promotion_details] ([promotion_id], [product_id]);
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_danh_gia_product_visible_date' AND object_id = OBJECT_ID('danh_gia'))
-    CREATE NONCLUSTERED INDEX [ix_danh_gia_product_visible_date] ON [danh_gia] ([product_id], [hien_thi], [created_at]);
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_phieu_ho_tro_created_at' AND object_id = OBJECT_ID('phieu_ho_tro'))
-    CREATE NONCLUSTERED INDEX [ix_phieu_ho_tro_created_at] ON [phieu_ho_tro] ([created_at]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_danh_gia_product_visible_date' AND object_id = OBJECT_ID('reviews'))
+    CREATE NONCLUSTERED INDEX [ix_danh_gia_product_visible_date] ON [reviews] ([product_id], [visible], [created_at]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_phieu_ho_tro_created_at' AND object_id = OBJECT_ID('support_tickets'))
+    CREATE NONCLUSTERED INDEX [ix_phieu_ho_tro_created_at] ON [support_tickets] ([created_at]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_customers_so_cccd' AND object_id = OBJECT_ID('customers'))
-    CREATE UNIQUE NONCLUSTERED INDEX [UX_customers_so_cccd] ON [customers] ([so_cccd]) WHERE ([so_cccd] IS NOT NULL);
+    CREATE UNIQUE NONCLUSTERED INDEX [UX_customers_so_cccd] ON [customers] ([citizen_id]) WHERE ([citizen_id] IS NOT NULL);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_products_de_giay' AND object_id = OBJECT_ID('products'))
-    CREATE NONCLUSTERED INDEX [IX_products_de_giay] ON [products] ([de_giay_id]);
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_chat_client' AND object_id = OBJECT_ID('chat_tin_nhan'))
-    CREATE UNIQUE NONCLUSTERED INDEX [UX_chat_client] ON [chat_tin_nhan] ([hoi_thoai_id], [nguoi_gui_loai], [client_id]) WHERE ([client_id] IS NOT NULL);
+    CREATE NONCLUSTERED INDEX [IX_products_de_giay] ON [products] ([sole_id]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_chat_client' AND object_id = OBJECT_ID('chat_messages'))
+    CREATE UNIQUE NONCLUSTERED INDEX [UX_chat_client] ON [chat_messages] ([conversation_id], [sender_type], [client_id]) WHERE ([client_id] IS NOT NULL);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UQ__products__357D4CF9368AB807' AND object_id = OBJECT_ID('products'))
     CREATE UNIQUE NONCLUSTERED INDEX [UQ__products__357D4CF9368AB807] ON [products] ([code]);
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UQ__phieu_ho__3213C8B6103E180A' AND object_id = OBJECT_ID('phieu_ho_tro'))
-    CREATE UNIQUE NONCLUSTERED INDEX [UQ__phieu_ho__3213C8B6103E180A] ON [phieu_ho_tro] ([ma]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UQ__phieu_ho__3213C8B6103E180A' AND object_id = OBJECT_ID('support_tickets'))
+    CREATE UNIQUE NONCLUSTERED INDEX [UQ__phieu_ho__3213C8B6103E180A] ON [support_tickets] ([code]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_inventory_logs_variant_time' AND object_id = OBJECT_ID('inventory_logs'))
     CREATE NONCLUSTERED INDEX [IX_inventory_logs_variant_time] ON [inventory_logs] ([variant_id], [created_at] DESC, [id] DESC);
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_chat_token' AND object_id = OBJECT_ID('chat_hoi_thoai'))
-    CREATE UNIQUE NONCLUSTERED INDEX [UX_chat_token] ON [chat_hoi_thoai] ([session_token_hash]) WHERE ([session_token_hash] IS NOT NULL);
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_mau_sac_ma' AND object_id = OBJECT_ID('mau_sac'))
-    CREATE UNIQUE NONCLUSTERED INDEX [UX_mau_sac_ma] ON [mau_sac] ([ma]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_chat_token' AND object_id = OBJECT_ID('chat_conversations'))
+    CREATE UNIQUE NONCLUSTERED INDEX [UX_chat_token] ON [chat_conversations] ([session_token_hash]) WHERE ([session_token_hash] IS NOT NULL);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_mau_sac_ma' AND object_id = OBJECT_ID('colors'))
+    CREATE UNIQUE NONCLUSTERED INDEX [UX_mau_sac_ma] ON [colors] ([code]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_employees_email_phase7' AND object_id = OBJECT_ID('employees'))
     CREATE UNIQUE NONCLUSTERED INDEX [UX_employees_email_phase7] ON [employees] ([email]) WHERE ([email] IS NOT NULL AND [email]<>'');
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_chat_ip_date' AND object_id = OBJECT_ID('chat_tin_nhan'))
-    CREATE NONCLUSTERED INDEX [IX_chat_ip_date] ON [chat_tin_nhan] ([nguoi_gui_loai], [ip_address], [created_at]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_chat_ip_date' AND object_id = OBJECT_ID('chat_messages'))
+    CREATE NONCLUSTERED INDEX [IX_chat_ip_date] ON [chat_messages] ([sender_type], [ip_address], [created_at]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_pos_hold_staff_expiry' AND object_id = OBJECT_ID('pos_held_orders'))
     CREATE NONCLUSTERED INDEX [ix_pos_hold_staff_expiry] ON [pos_held_orders] ([staff_user_id], [expires_at]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_product_images_order' AND object_id = OBJECT_ID('product_images'))
-    CREATE NONCLUSTERED INDEX [IX_product_images_order] ON [product_images] ([product_id], [thu_tu], [id]);
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UQ__chat_lie__DC107AB19F211014' AND object_id = OBJECT_ID('chat_lieu'))
-    CREATE UNIQUE NONCLUSTERED INDEX [UQ__chat_lie__DC107AB19F211014] ON [chat_lieu] ([ten]);
+    CREATE NONCLUSTERED INDEX [IX_product_images_order] ON [product_images] ([product_id], [sort_order], [id]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UQ__chat_lie__DC107AB19F211014' AND object_id = OBJECT_ID('materials'))
+    CREATE UNIQUE NONCLUSTERED INDEX [UQ__chat_lie__DC107AB19F211014] ON [materials] ([name]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UQ__chat_mai__0BBF6EE7CF478224' AND object_id = OBJECT_ID('chat_mail_log'))
     CREATE UNIQUE NONCLUSTERED INDEX [UQ__chat_mai__0BBF6EE7CF478224] ON [chat_mail_log] ([message_id]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UQ__sizes__2400227FD763FF7D' AND object_id = OBJECT_ID('sizes'))
     CREATE UNIQUE NONCLUSTERED INDEX [UQ__sizes__2400227FD763FF7D] ON [sizes] ([size_value]);
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UQ_dia_chi_customer_slot' AND object_id = OBJECT_ID('dia_chi_nhan_hang'))
-    CREATE UNIQUE NONCLUSTERED INDEX [UQ_dia_chi_customer_slot] ON [dia_chi_nhan_hang] ([customer_id], [thu_tu]);
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UQ__phuong_x__3213C8B6F1FD625F' AND object_id = OBJECT_ID('phuong_xa'))
-    CREATE UNIQUE NONCLUSTERED INDEX [UQ__phuong_x__3213C8B6F1FD625F] ON [phuong_xa] ([ma]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UQ_dia_chi_customer_slot' AND object_id = OBJECT_ID('shipping_addresses'))
+    CREATE UNIQUE NONCLUSTERED INDEX [UQ_dia_chi_customer_slot] ON [shipping_addresses] ([customer_id], [sort_order]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UQ__phuong_x__3213C8B6F1FD625F' AND object_id = OBJECT_ID('wards'))
+    CREATE UNIQUE NONCLUSTERED INDEX [UQ__phuong_x__3213C8B6F1FD625F] ON [wards] ([code]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UQ__invoices__465962289F4DAA27' AND object_id = OBJECT_ID('invoices'))
     CREATE UNIQUE NONCLUSTERED INDEX [UQ__invoices__465962289F4DAA27] ON [invoices] ([order_id]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'uq_order_mail_log_order_status' AND object_id = OBJECT_ID('order_mail_log'))
     CREATE UNIQUE NONCLUSTERED INDEX [uq_order_mail_log_order_status] ON [order_mail_log] ([order_id], [status]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_admin_chat_audit_thoi_gian' AND object_id = OBJECT_ID('admin_chat_audit'))
-    CREATE NONCLUSTERED INDEX [ix_admin_chat_audit_thoi_gian] ON [admin_chat_audit] ([thoi_gian]);
+    CREATE NONCLUSTERED INDEX [ix_admin_chat_audit_thoi_gian] ON [admin_chat_audit] ([created_at]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_product_variants_ma' AND object_id = OBJECT_ID('product_variants'))
-    CREATE UNIQUE NONCLUSTERED INDEX [UX_product_variants_ma] ON [product_variants] ([ma]);
+    CREATE UNIQUE NONCLUSTERED INDEX [UX_product_variants_ma] ON [product_variants] ([code]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UQ__employee__B43B145F4BC61A26' AND object_id = OBJECT_ID('employees'))
     CREATE UNIQUE NONCLUSTERED INDEX [UQ__employee__B43B145F4BC61A26] ON [employees] ([phone]);
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_chat_tin_nhan_hoi_thoai' AND object_id = OBJECT_ID('chat_tin_nhan'))
-    CREATE NONCLUSTERED INDEX [ix_chat_tin_nhan_hoi_thoai] ON [chat_tin_nhan] ([hoi_thoai_id]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_chat_tin_nhan_hoi_thoai' AND object_id = OBJECT_ID('chat_messages'))
+    CREATE NONCLUSTERED INDEX [ix_chat_tin_nhan_hoi_thoai] ON [chat_messages] ([conversation_id]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UQ__orders__99D12D3F9FE759DA' AND object_id = OBJECT_ID('orders'))
     CREATE UNIQUE NONCLUSTERED INDEX [UQ__orders__99D12D3F9FE759DA] ON [orders] ([order_code]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_categories_ma' AND object_id = OBJECT_ID('categories'))
-    CREATE UNIQUE NONCLUSTERED INDEX [UX_categories_ma] ON [categories] ([ma]);
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UQ__chat_hoi__69B13FDDDE26874F' AND object_id = OBJECT_ID('chat_hoi_thoai'))
-    CREATE UNIQUE NONCLUSTERED INDEX [UQ__chat_hoi__69B13FDDDE26874F] ON [chat_hoi_thoai] ([session_id]);
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_de_giay_ma' AND object_id = OBJECT_ID('de_giay'))
-    CREATE UNIQUE NONCLUSTERED INDEX [UX_de_giay_ma] ON [de_giay] ([ma]);
+    CREATE UNIQUE NONCLUSTERED INDEX [UX_categories_ma] ON [categories] ([code]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UQ__chat_hoi__69B13FDDDE26874F' AND object_id = OBJECT_ID('chat_conversations'))
+    CREATE UNIQUE NONCLUSTERED INDEX [UQ__chat_hoi__69B13FDDDE26874F] ON [chat_conversations] ([session_id]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_de_giay_ma' AND object_id = OBJECT_ID('soles'))
+    CREATE UNIQUE NONCLUSTERED INDEX [UX_de_giay_ma] ON [soles] ([code]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UQ__chatbot___3213C8B652573F3A' AND object_id = OBJECT_ID('chatbot_faq'))
-    CREATE UNIQUE NONCLUSTERED INDEX [UQ__chatbot___3213C8B652573F3A] ON [chatbot_faq] ([ma]);
+    CREATE UNIQUE NONCLUSTERED INDEX [UQ__chatbot___3213C8B652573F3A] ON [chatbot_faq] ([code]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_order_mail_log_order_id' AND object_id = OBJECT_ID('order_mail_log'))
     CREATE NONCLUSTERED INDEX [ix_order_mail_log_order_id] ON [order_mail_log] ([order_id]);
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_chat_hoi_thoai_created_at' AND object_id = OBJECT_ID('chat_hoi_thoai'))
-    CREATE NONCLUSTERED INDEX [ix_chat_hoi_thoai_created_at] ON [chat_hoi_thoai] ([created_at]);
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_chat_customer' AND object_id = OBJECT_ID('chat_hoi_thoai'))
-    CREATE UNIQUE NONCLUSTERED INDEX [UX_chat_customer] ON [chat_hoi_thoai] ([customer_id]) WHERE ([customer_id] IS NOT NULL);
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_chat_ma' AND object_id = OBJECT_ID('chat_hoi_thoai'))
-    CREATE UNIQUE NONCLUSTERED INDEX [UX_chat_ma] ON [chat_hoi_thoai] ([ma]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_chat_hoi_thoai_created_at' AND object_id = OBJECT_ID('chat_conversations'))
+    CREATE NONCLUSTERED INDEX [ix_chat_hoi_thoai_created_at] ON [chat_conversations] ([created_at]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_chat_customer' AND object_id = OBJECT_ID('chat_conversations'))
+    CREATE UNIQUE NONCLUSTERED INDEX [UX_chat_customer] ON [chat_conversations] ([customer_id]) WHERE ([customer_id] IS NOT NULL);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_chat_ma' AND object_id = OBJECT_ID('chat_conversations'))
+    CREATE UNIQUE NONCLUSTERED INDEX [UX_chat_ma] ON [chat_conversations] ([code]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UQ__pos_held__357D4CF90A0AD1C8' AND object_id = OBJECT_ID('pos_held_orders'))
     CREATE UNIQUE NONCLUSTERED INDEX [UQ__pos_held__357D4CF90A0AD1C8] ON [pos_held_orders] ([code]);
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_admin_chat_hoi_thoai_created' AND object_id = OBJECT_ID('admin_chat_hoi_thoai'))
-    CREATE NONCLUSTERED INDEX [ix_admin_chat_hoi_thoai_created] ON [admin_chat_hoi_thoai] ([created_at]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_admin_chat_hoi_thoai_created' AND object_id = OBJECT_ID('admin_chat_conversations'))
+    CREATE NONCLUSTERED INDEX [ix_admin_chat_hoi_thoai_created] ON [admin_chat_conversations] ([created_at]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_employees_user_phase7' AND object_id = OBJECT_ID('employees'))
     CREATE UNIQUE NONCLUSTERED INDEX [UX_employees_user_phase7] ON [employees] ([user_id]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_order_status_history_order' AND object_id = OBJECT_ID('order_status_history'))
     CREATE NONCLUSTERED INDEX [IX_order_status_history_order] ON [order_status_history] ([order_id], [changed_at], [id]);
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UQ__admin_ch__69B13FDDAAF8FD7E' AND object_id = OBJECT_ID('admin_chat_hoi_thoai'))
-    CREATE UNIQUE NONCLUSTERED INDEX [UQ__admin_ch__69B13FDDAAF8FD7E] ON [admin_chat_hoi_thoai] ([session_id]);
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UQ__ten_tinh__DC107AB11827711C' AND object_id = OBJECT_ID('ten_tinh_thanh_cu'))
-    CREATE UNIQUE NONCLUSTERED INDEX [UQ__ten_tinh__DC107AB11827711C] ON [ten_tinh_thanh_cu] ([ten]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UQ__admin_ch__69B13FDDAAF8FD7E' AND object_id = OBJECT_ID('admin_chat_conversations'))
+    CREATE UNIQUE NONCLUSTERED INDEX [UQ__admin_ch__69B13FDDAAF8FD7E] ON [admin_chat_conversations] ([session_id]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UQ__ten_tinh__DC107AB11827711C' AND object_id = OBJECT_ID('legacy_province_names'))
+    CREATE UNIQUE NONCLUSTERED INDEX [UQ__ten_tinh__DC107AB11827711C] ON [legacy_province_names] ([name]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_customers_email_phase7' AND object_id = OBJECT_ID('customers'))
     CREATE UNIQUE NONCLUSTERED INDEX [UX_customers_email_phase7] ON [customers] ([email]) WHERE ([email] IS NOT NULL AND [email]<>'');
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'uq_danh_gia_ma' AND object_id = OBJECT_ID('danh_gia'))
-    CREATE UNIQUE NONCLUSTERED INDEX [uq_danh_gia_ma] ON [danh_gia] ([ma]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'uq_danh_gia_ma' AND object_id = OBJECT_ID('reviews'))
+    CREATE UNIQUE NONCLUSTERED INDEX [uq_danh_gia_ma] ON [reviews] ([code]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_sizes_ma' AND object_id = OBJECT_ID('sizes'))
-    CREATE UNIQUE NONCLUSTERED INDEX [UX_sizes_ma] ON [sizes] ([ma]);
+    CREATE UNIQUE NONCLUSTERED INDEX [UX_sizes_ma] ON [sizes] ([code]);
 GO
 -- ============================================================
 -- DATA INSERTS
@@ -932,20 +932,20 @@ SET IDENTITY_INSERT [users] OFF;
 GO
 -- Data: customers (1 rows)
 SET IDENTITY_INSERT [customers] ON;
-INSERT INTO [customers] ([id], [customer_code], [full_name], [phone], [email], [address], [created_at], [status], [user_id], [so_cccd], [ngay_sinh], [gioi_tinh], [danh_gia_cua_so], [danh_gia_so_lan]) VALUES
+INSERT INTO [customers] ([id], [customer_code], [full_name], [phone], [email], [address], [created_at], [status], [user_id], [citizen_id], [date_of_birth], [gender], [review_window_at], [review_count]) VALUES
 (1559, N'KH00001', N'nguyenducmanh', N'0123999999', N'reydathu@gmail.com', N'nha so 2', '2026-11-10 23:25:11.853', 1, 3027, N'012131232132', '2026-10-29 00:00:00.000', N'Nam', '2026-11-10 23:39:36.420', 1);
 SET IDENTITY_INSERT [customers] OFF;
 GO
 -- Data: employees (2 rows)
 SET IDENTITY_INSERT [employees] ON;
-INSERT INTO [employees] ([id], [employee_code], [full_name], [phone], [email], [address], [position], [user_id], [status], [so_cccd], [ngay_sinh], [gioi_tinh]) VALUES
+INSERT INTO [employees] ([id], [employee_code], [full_name], [phone], [email], [address], [position], [user_id], [status], [citizen_id], [date_of_birth], [gender]) VALUES
 (1, N'NV00001', N'Quản Trị Viên', N'0900000000', N'admin@example.com', N'Hà Nội', N'Admin', 1, 1, NULL, NULL, NULL),
 (1618, N'NV00002', N'viet anh', N'0969978084', N'3.10a10.anhnguyenngocviet@gmail.com', N'Chương Mỹ - Hà Nội', N'Nhân viên', 3028, 1, N'001206003947', '2006-05-28 00:00:00.000', N'Nam');
 SET IDENTITY_INSERT [employees] OFF;
 GO
 -- Data: categories (6 rows)
 SET IDENTITY_INSERT [categories] ON;
-INSERT INTO [categories] ([id], [name], [status], [ma]) VALUES
+INSERT INTO [categories] ([id], [name], [status], [code]) VALUES
 (1, N'Nike', 1, N'TH001'),
 (2, N'Adidas', 1, N'TH002'),
 (3, N'Converse', 1, N'TH003'),
@@ -954,9 +954,9 @@ INSERT INTO [categories] ([id], [name], [status], [ma]) VALUES
 (6, N'New Balance', 1, N'TH006');
 SET IDENTITY_INSERT [categories] OFF;
 GO
--- Data: chat_lieu (9 rows)
-SET IDENTITY_INSERT [chat_lieu] ON;
-INSERT INTO [chat_lieu] ([id], [ten], [trang_thai], [ma]) VALUES
+-- Data: materials (9 rows)
+SET IDENTITY_INSERT [materials] ON;
+INSERT INTO [materials] ([id], [name], [status], [code]) VALUES
 (1, N'Da thật', 1, N'CL001'),
 (2, N'Da tổng hợp', 1, N'CL002'),
 (3, N'Da lộn', 1, N'CL003'),
@@ -966,11 +966,11 @@ INSERT INTO [chat_lieu] ([id], [ten], [trang_thai], [ma]) VALUES
 (7, N'Cao su', 1, N'CL007'),
 (8, N'Khác', 1, N'CL008'),
 (343, N'Da cao cấp', 1, N'CL343');
-SET IDENTITY_INSERT [chat_lieu] OFF;
+SET IDENTITY_INSERT [materials] OFF;
 GO
--- Data: de_giay (8 rows)
-SET IDENTITY_INSERT [de_giay] ON;
-INSERT INTO [de_giay] ([id], [ten], [trang_thai], [ma]) VALUES
+-- Data: soles (8 rows)
+SET IDENTITY_INSERT [soles] ON;
+INSERT INTO [soles] ([id], [name], [status], [code]) VALUES
 (1, N'Cao su', 1, N'DG001'),
 (2, N'EVA', 1, N'DG002'),
 (3, N'PU', 1, N'DG003'),
@@ -979,11 +979,11 @@ INSERT INTO [de_giay] ([id], [ten], [trang_thai], [ma]) VALUES
 (6, N'Đế độn', 1, N'DG006'),
 (7, N'Đế chống trượt', 1, N'DG007'),
 (8, N'Khác', 1, N'DG008');
-SET IDENTITY_INSERT [de_giay] OFF;
+SET IDENTITY_INSERT [soles] OFF;
 GO
--- Data: mau_sac (11 rows)
-SET IDENTITY_INSERT [mau_sac] ON;
-INSERT INTO [mau_sac] ([id], [ten], [ma_mau], [trang_thai], [ma]) VALUES
+-- Data: colors (11 rows)
+SET IDENTITY_INSERT [colors] ON;
+INSERT INTO [colors] ([id], [name], [hex_code], [status], [code]) VALUES
 (1, N'Đen', N'#111111', 1, N'MS001'),
 (2, N'Trắng', N'#FFFFFF', 1, N'MS002'),
 (3, N'Xám', N'#808080', 1, N'MS003'),
@@ -995,11 +995,11 @@ INSERT INTO [mau_sac] ([id], [ten], [ma_mau], [trang_thai], [ma]) VALUES
 (9, N'Be', N'#F5F5DC', 1, N'MS009'),
 (10, N'Hồng', N'#FFC0CB', 1, N'MS010'),
 (11, N'Khác', NULL, 1, N'MS011');
-SET IDENTITY_INSERT [mau_sac] OFF;
+SET IDENTITY_INSERT [colors] OFF;
 GO
 -- Data: sizes (8 rows)
 SET IDENTITY_INSERT [sizes] ON;
-INSERT INTO [sizes] ([id], [size_value], [ma], [trang_thai]) VALUES
+INSERT INTO [sizes] ([id], [size_value], [code], [status]) VALUES
 (1, N'36', N'KC001', 1),
 (2, N'37', N'KC002', 1),
 (3, N'38', N'KC003', 1),
@@ -1012,7 +1012,7 @@ SET IDENTITY_INSERT [sizes] OFF;
 GO
 -- Data: products (9 rows)
 SET IDENTITY_INSERT [products] ON;
-INSERT INTO [products] ([id], [code], [name], [description], [category_id], [image_url], [status], [de_giay_id]) VALUES
+INSERT INTO [products] ([id], [code], [name], [description], [category_id], [image_url], [status], [sole_id]) VALUES
 (2875, N'SP438', N'Giày New Balance 530 GS Steel Grey GR530KA', N'Giày New Balance 530 GS Steel Grey GR530KA
 Xuất xứ : Mỹ', 6, N'/uploads/products/f8ff9863-f717-4d0a-9ff0-7f20f37f9fa6.webp', 1, NULL),
 (2876, N'SP439', N'Giày New Balance Pro Court Beige Navy PROCTCCF', N'Giày New Balance Pro Court Beige Navy PROCTCCF
@@ -1038,7 +1038,7 @@ SET IDENTITY_INSERT [products] OFF;
 GO
 -- Data: product_variants (50 rows)
 SET IDENTITY_INSERT [product_variants] ON;
-INSERT INTO [product_variants] ([id], [product_id], [size_id], [price], [quantity], [status], [chat_lieu_id], [mau_sac_id], [de_giay_id], [ma]) VALUES
+INSERT INTO [product_variants] ([id], [product_id], [size_id], [price], [quantity], [status], [material_id], [color_id], [sole_id], [code]) VALUES
 (2565, 2875, 3, 1990000.00, 20, 1, 343, 9, 3, N'BT1988'),
 (2566, 2875, 4, 1990000.00, 20, 1, 343, 9, 3, N'BT1989'),
 (2567, 2875, 5, 1990000.00, 20, 1, 343, 9, 3, N'BT1990'),
@@ -1093,7 +1093,7 @@ SET IDENTITY_INSERT [product_variants] OFF;
 GO
 -- Data: product_images (17 rows)
 SET IDENTITY_INSERT [product_images] ON;
-INSERT INTO [product_images] ([id], [product_id], [duong_dan], [thu_tu], [la_anh_chinh]) VALUES
+INSERT INTO [product_images] ([id], [product_id], [image_path], [sort_order], [is_main]) VALUES
 (272, 2883, N'/uploads/products/f141ead2-bf4e-4fc5-b548-f94cec2a7907.webp', 0, 1),
 (273, 2883, N'/uploads/products/8ab7042e-3100-4af8-a107-65d86b50606a.webp', 1, 0),
 (274, 2882, N'/uploads/products/0c4b5c7e-79f4-4f60-b90b-b369eb863f01.webp', 0, 1),
@@ -1196,15 +1196,15 @@ INSERT INTO [inventory_logs] ([id], [variant_id], [quantity_change], [quantity_b
 (2606, 2660, -2, 13, 11, N'Trừ kho đơn DH002221 · ONLINE / VNPAY', N'reydathu', '2026-12-09 10:07:12.332');
 SET IDENTITY_INSERT [inventory_logs] OFF;
 GO
--- Data: vung_giao_hang (3 rows)
-INSERT INTO [vung_giao_hang] ([ma], [ten], [ngay_min], [ngay_max]) VALUES
+-- Data: shipping_zones (3 rows)
+INSERT INTO [shipping_zones] ([code], [name], [min_days], [max_days]) VALUES
 (N'BAC', N'Miền Bắc', 3, 3),
 (N'NAM', N'Miền Nam', 5, 7),
 (N'TRUNG', N'Miền Trung', 5, 7);
 GO
--- Data: tinh_thanh (34 rows)
-SET IDENTITY_INSERT [tinh_thanh] ON;
-INSERT INTO [tinh_thanh] ([id], [ten], [vung], [ma_hanh_chinh]) VALUES
+-- Data: provinces (34 rows)
+SET IDENTITY_INSERT [provinces] ON;
+INSERT INTO [provinces] ([id], [name], [zone_code], [admin_code]) VALUES
 (1, N'Hà Nội', N'BAC', N'01'),
 (2, N'Cao Bằng', N'BAC', N'04'),
 (3, N'Tuyên Quang', N'BAC', N'08'),
@@ -1239,11 +1239,11 @@ INSERT INTO [tinh_thanh] ([id], [ten], [vung], [ma_hanh_chinh]) VALUES
 (32, N'An Giang', N'NAM', N'91'),
 (33, N'Cần Thơ', N'NAM', N'92'),
 (34, N'Cà Mau', N'NAM', N'96');
-SET IDENTITY_INSERT [tinh_thanh] OFF;
+SET IDENTITY_INSERT [provinces] OFF;
 GO
--- Data: ten_tinh_thanh_cu (68 rows)
-SET IDENTITY_INSERT [ten_tinh_thanh_cu] ON;
-INSERT INTO [ten_tinh_thanh_cu] ([id], [ten], [tinh_thanh_id]) VALUES
+-- Data: legacy_province_names (68 rows)
+SET IDENTITY_INSERT [legacy_province_names] ON;
+INSERT INTO [legacy_province_names] ([id], [name], [province_id]) VALUES
 (1, N'An Giang', 32),
 (2, N'Kiên Giang', 32),
 (3, N'Bắc Ninh', 11),
@@ -1294,7 +1294,7 @@ INSERT INTO [ten_tinh_thanh_cu] ([id], [ten], [tinh_thanh_id]) VALUES
 (48, N'Hà Nam', 15),
 (49, N'Nam Định', 15),
 (50, N'Phú Thọ', 12);
-INSERT INTO [ten_tinh_thanh_cu] ([id], [ten], [tinh_thanh_id]) VALUES
+INSERT INTO [legacy_province_names] ([id], [name], [province_id]) VALUES
 (51, N'Vĩnh Phúc', 12),
 (52, N'Hòa Bình', 12),
 (53, N'Quảng Ngãi', 22),
@@ -1313,11 +1313,11 @@ INSERT INTO [ten_tinh_thanh_cu] ([id], [ten], [tinh_thanh_id]) VALUES
 (66, N'Vĩnh Long', 31),
 (67, N'Bến Tre', 31),
 (68, N'Trà Vinh', 31);
-SET IDENTITY_INSERT [ten_tinh_thanh_cu] OFF;
+SET IDENTITY_INSERT [legacy_province_names] OFF;
 GO
--- Data: phuong_xa (3321 rows)
-SET IDENTITY_INSERT [phuong_xa] ON;
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+-- Data: wards (3321 rows)
+SET IDENTITY_INSERT [wards] ON;
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (1, N'00004', N'Phường Ba Đình', 1, NULL, NULL, NULL, '2026-11-05 15:37:41.391'),
 (2, N'00008', N'Phường Ngọc Hà', 1, NULL, NULL, NULL, NULL),
 (3, N'00025', N'Phường Giảng Võ', 1, NULL, NULL, NULL, NULL),
@@ -1368,7 +1368,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (48, N'00592', N'Phường Từ Liêm', 1, NULL, NULL, NULL, NULL),
 (49, N'00598', N'Phường Thượng Cát', 1, NULL, NULL, NULL, NULL),
 (50, N'00602', N'Phường Đông Ngạc', 1, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (51, N'00611', N'Phường Xuân Đỉnh', 1, NULL, NULL, NULL, NULL),
 (52, N'00613', N'Phường Tây Tựu', 1, NULL, NULL, NULL, NULL),
 (53, N'00619', N'Phường Phú Diễn', 1, NULL, NULL, NULL, NULL),
@@ -1419,7 +1419,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (98, N'09982', N'Xã Hạ Bằng', 1, NULL, NULL, NULL, NULL),
 (99, N'09988', N'Xã Hòa Lạc', 1, NULL, NULL, NULL, NULL),
 (100, N'10003', N'Xã Tây Phương', 1, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (101, N'10015', N'Phường Chương Mỹ', 1, NULL, NULL, NULL, NULL),
 (102, N'10030', N'Xã Phú Nghĩa', 1, NULL, NULL, NULL, NULL),
 (103, N'10045', N'Xã Xuân Mai', 1, NULL, NULL, NULL, NULL),
@@ -1470,7 +1470,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (148, N'01414', N'Xã Tổng Cọt', 2, NULL, NULL, NULL, NULL),
 (149, N'01438', N'Xã Hà Quảng', 2, NULL, NULL, NULL, NULL),
 (150, N'01447', N'Xã Trà Lĩnh', 2, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (151, N'01456', N'Xã Quang Hán', 2, NULL, NULL, NULL, NULL),
 (152, N'01465', N'Xã Quang Trung', 2, NULL, NULL, NULL, NULL),
 (153, N'01477', N'Xã Trùng Khánh', 2, NULL, NULL, NULL, NULL),
@@ -1521,7 +1521,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (198, N'00820', N'Xã Yên Minh', 3, NULL, NULL, NULL, NULL),
 (199, N'00829', N'Xã Thắng Mố', 3, NULL, NULL, NULL, NULL),
 (200, N'00832', N'Xã Bạch Đích', 3, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (201, N'00847', N'Xã Mậu Duệ', 3, NULL, NULL, NULL, NULL),
 (202, N'00859', N'Xã Ngọc Long', 3, NULL, NULL, NULL, NULL),
 (203, N'00865', N'Xã Đường Thượng', 3, NULL, NULL, NULL, NULL),
@@ -1572,7 +1572,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (248, N'01216', N'Xã Đồng Yên', 3, NULL, NULL, NULL, NULL),
 (249, N'01225', N'Xã Tiên Nguyên', 3, NULL, NULL, NULL, NULL),
 (250, N'01234', N'Xã Yên Thành', 3, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (251, N'01237', N'Xã Quang Bình', 3, NULL, NULL, NULL, NULL),
 (252, N'01243', N'Xã Tân Trịnh', 3, NULL, NULL, NULL, NULL),
 (253, N'01246', N'Xã Bằng Lang', 3, NULL, NULL, NULL, NULL),
@@ -1623,7 +1623,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (298, N'02545', N'Xã Tân Trào', 3, NULL, NULL, NULL, NULL),
 (299, N'02548', N'Xã Bình Ca', 3, NULL, NULL, NULL, NULL),
 (300, N'02554', N'Xã Minh Thanh', 3, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (301, N'02572', N'Xã Đông Thọ', 3, NULL, NULL, NULL, NULL),
 (302, N'02578', N'Xã Tân Thanh', 3, NULL, NULL, NULL, NULL),
 (303, N'02608', N'Xã Hồng Sơn', 3, NULL, NULL, NULL, NULL),
@@ -1674,7 +1674,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (348, N'03368', N'Xã Mường Nhà', 4, NULL, NULL, NULL, NULL),
 (349, N'03370', N'Xã Pu Nhi', 4, NULL, NULL, NULL, NULL),
 (350, N'03382', N'Xã Phình Giàng', 4, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (351, N'03385', N'Xã Tìa Dình', 4, NULL, NULL, NULL, NULL),
 (352, N'03388', N'Phường Đoàn Kết', 5, NULL, NULL, NULL, NULL),
 (353, N'03390', N'Xã Bình Lư', 5, NULL, NULL, NULL, NULL),
@@ -1725,7 +1725,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (398, N'03721', N'Xã Thuận Châu', 6, NULL, NULL, NULL, NULL),
 (399, N'03724', N'Xã Bình Thuận', 6, NULL, NULL, NULL, NULL),
 (400, N'03727', N'Xã Mường É', 6, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (401, N'03754', N'Xã Chiềng La', 6, NULL, NULL, NULL, NULL),
 (402, N'03757', N'Xã Mường Khiêng', 6, NULL, NULL, NULL, NULL),
 (403, N'03760', N'Xã Mường Bám', 6, NULL, NULL, NULL, NULL),
@@ -1776,7 +1776,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (448, N'04132', N'Xã Chiềng Mai', 6, NULL, NULL, NULL, NULL),
 (449, N'04136', N'Xã Tà Hộc', 6, NULL, NULL, NULL, NULL),
 (450, N'04144', N'Xã Phiêng Cằm', 6, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (451, N'04159', N'Xã Phiêng Pằn', 6, NULL, NULL, NULL, NULL),
 (452, N'04168', N'Xã Sông Mã', 6, NULL, NULL, NULL, NULL),
 (453, N'04171', N'Xã Bó Sinh', 6, NULL, NULL, NULL, NULL),
@@ -1827,7 +1827,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (498, N'02998', N'Xã Phúc Khánh', 7, NULL, NULL, NULL, NULL),
 (499, N'03004', N'Xã Ngũ Chỉ Sơn', 7, NULL, NULL, NULL, NULL),
 (500, N'03006', N'Phường Sa Pa', 7, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (501, N'03013', N'Xã Tả Phìn', 7, NULL, NULL, NULL, NULL),
 (502, N'03037', N'Xã Tả Van', 7, NULL, NULL, NULL, NULL),
 (503, N'03043', N'Xã Mường Bo', 7, NULL, NULL, NULL, NULL),
@@ -1878,7 +1878,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (548, N'04630', N'Xã Tú Lệ', 7, NULL, NULL, NULL, NULL),
 (549, N'04636', N'Xã Gia Hội', 7, NULL, NULL, NULL, NULL),
 (550, N'04651', N'Xã Sơn Lương', 7, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (551, N'04660', N'Xã Liên Sơn', 7, NULL, NULL, NULL, NULL),
 (552, N'04663', N'Phường Trung Tâm', 7, NULL, NULL, NULL, NULL),
 (553, N'04672', N'Xã Văn Chấn', 7, NULL, NULL, NULL, NULL),
@@ -1929,7 +1929,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (598, N'02176', N'Xã Trần Phú', 8, NULL, NULL, NULL, NULL),
 (599, N'02185', N'Xã Côn Minh', 8, NULL, NULL, NULL, NULL),
 (600, N'02191', N'Xã Xuân Dương', 8, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (601, N'05443', N'Phường Phan Đình Phùng', 8, NULL, NULL, NULL, NULL),
 (602, N'05455', N'Phường Quyết Thắng', 8, NULL, NULL, NULL, NULL),
 (603, N'05467', N'Phường Gia Sàng', 8, NULL, NULL, NULL, NULL),
@@ -1980,7 +1980,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (648, N'05881', N'Xã Thành Công', 8, NULL, NULL, NULL, NULL),
 (649, N'05890', N'Phường Vạn Xuân', 8, NULL, NULL, NULL, NULL),
 (650, N'05899', N'Phường Trung Thành', 8, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (651, N'05908', N'Xã Phú Bình', 8, NULL, NULL, NULL, NULL),
 (652, N'05917', N'Xã Tân Khánh', 8, NULL, NULL, NULL, NULL),
 (653, N'05923', N'Xã Tân Thành', 8, NULL, NULL, NULL, NULL),
@@ -2031,7 +2031,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (698, N'06400', N'Xã Hữu Liên', 9, NULL, NULL, NULL, NULL),
 (699, N'06415', N'Xã Vân Nham', 9, NULL, NULL, NULL, NULL),
 (700, N'06427', N'Xã Cai Kinh', 9, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (701, N'06436', N'Xã Thiện Tân', 9, NULL, NULL, NULL, NULL),
 (702, N'06445', N'Xã Tân Thành', 9, NULL, NULL, NULL, NULL),
 (703, N'06457', N'Xã Tuấn Sơn', 9, NULL, NULL, NULL, NULL),
@@ -2082,7 +2082,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (748, N'06877', N'Xã Đông Ngũ', 10, NULL, NULL, NULL, NULL),
 (749, N'06886', N'Xã Hải Lạng', 10, NULL, NULL, NULL, NULL),
 (750, N'06895', N'Xã Đầm Hà', 10, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (751, N'06913', N'Xã Quảng Tân', 10, NULL, NULL, NULL, NULL),
 (752, N'06922', N'Xã Quảng Hà', 10, NULL, NULL, NULL, NULL),
 (753, N'06931', N'Xã Quảng Đức', 10, NULL, NULL, NULL, NULL),
@@ -2133,7 +2133,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (798, N'07498', N'Xã Bắc Lũng', 11, NULL, NULL, NULL, NULL),
 (799, N'07519', N'Xã Cẩm Lý', 11, NULL, NULL, NULL, NULL),
 (800, N'07525', N'Phường Chũ', 11, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (801, N'07531', N'Xã Tân Sơn', 11, NULL, NULL, NULL, NULL),
 (802, N'07534', N'Xã Sa Lý', 11, NULL, NULL, NULL, NULL),
 (803, N'07537', N'Xã Biên Sơn', 11, NULL, NULL, NULL, NULL),
@@ -2184,7 +2184,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (848, N'09313', N'Phường Chi Lăng', 11, NULL, NULL, NULL, NULL),
 (849, N'09319', N'Phường Tiên Du', 11, NULL, NULL, NULL, NULL),
 (850, N'09325', N'Phường Hạp Lĩnh', 11, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (851, N'09334', N'Xã Liên Bão', 11, NULL, NULL, NULL, NULL),
 (852, N'09340', N'Xã Đại Đồng', 11, NULL, NULL, NULL, NULL),
 (853, N'09343', N'Xã Tân Chi', 11, NULL, NULL, NULL, NULL),
@@ -2235,7 +2235,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (898, N'05152', N'Xã Vân Sơn', 12, NULL, NULL, NULL, NULL),
 (899, N'05158', N'Xã Mường Bi', 12, NULL, NULL, NULL, NULL),
 (900, N'05191', N'Xã Toàn Thắng', 12, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (901, N'05200', N'Xã Mai Châu', 12, NULL, NULL, NULL, NULL),
 (902, N'05206', N'Xã Tân Mai', 12, NULL, NULL, NULL, NULL),
 (903, N'05212', N'Xã Pà Cò', 12, NULL, NULL, NULL, NULL),
@@ -2286,7 +2286,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (948, N'08275', N'Xã Bình Phú', 12, NULL, NULL, NULL, NULL),
 (949, N'08290', N'Xã Yên Lập', 12, NULL, NULL, NULL, NULL),
 (950, N'08296', N'Xã Sơn Lương', 12, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (951, N'08305', N'Xã Xuân Viên', 12, NULL, NULL, NULL, NULL),
 (952, N'08311', N'Xã Trung Sơn', 12, NULL, NULL, NULL, NULL),
 (953, N'08323', N'Xã Thượng Long', 12, NULL, NULL, NULL, NULL),
@@ -2337,7 +2337,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (998, N'08848', N'Xã Sông Lô', 12, NULL, NULL, NULL, NULL),
 (999, N'08866', N'Xã Sơn Đông', 12, NULL, NULL, NULL, NULL),
 (1000, N'08869', N'Xã Tam Dương', 12, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (1001, N'08872', N'Xã Tam Dương Bắc', 12, NULL, NULL, NULL, NULL),
 (1002, N'08896', N'Xã Hoàng An', 12, NULL, NULL, NULL, NULL),
 (1003, N'08905', N'Xã Hội Thịnh', 12, NULL, NULL, NULL, NULL),
@@ -2388,7 +2388,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (1048, N'10792', N'Xã An Thành', 13, NULL, NULL, NULL, NULL),
 (1049, N'10804', N'Xã Kim Thành', 13, NULL, NULL, NULL, NULL),
 (1050, N'10813', N'Xã Thanh Hà', 13, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (1051, N'10816', N'Xã Hà Bắc', 13, NULL, NULL, NULL, NULL),
 (1052, N'10837', N'Phường Nam Đồng', 13, NULL, NULL, NULL, NULL),
 (1053, N'10843', N'Xã Hà Nam', 13, NULL, NULL, NULL, NULL),
@@ -2439,7 +2439,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (1098, N'11503', N'Xã Việt Khê', 13, NULL, NULL, NULL, NULL),
 (1099, N'11506', N'Phường Lê Ích Mộc', 13, NULL, NULL, NULL, NULL),
 (1100, N'11533', N'Phường Hòa Bình', 13, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (1101, N'11542', N'Phường Nam Triệu', 13, NULL, NULL, NULL, NULL),
 (1102, N'11557', N'Phường Thiên Hương', 13, NULL, NULL, NULL, NULL),
 (1103, N'11560', N'Phường Thủy Nguyên', 13, NULL, NULL, NULL, NULL),
@@ -2490,7 +2490,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (1148, N'12070', N'Xã Hoàn Long', 14, NULL, NULL, NULL, NULL),
 (1149, N'12073', N'Xã Yên Mỹ', 14, NULL, NULL, NULL, NULL),
 (1150, N'12091', N'Xã Việt Yên', 14, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (1151, N'12103', N'Phường Mỹ Hào', 14, NULL, NULL, NULL, NULL),
 (1152, N'12127', N'Phường Thượng Hồng', 14, NULL, NULL, NULL, NULL),
 (1153, N'12133', N'Phường Đường Hào', 14, NULL, NULL, NULL, NULL),
@@ -2541,7 +2541,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (1198, N'12736', N'Xã Đông Tiên Hưng', 14, NULL, NULL, NULL, NULL),
 (1199, N'12745', N'Xã Bắc Đông Quan', 14, NULL, NULL, NULL, NULL),
 (1200, N'12754', N'Xã Tiên Hưng', 14, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (1201, N'12763', N'Xã Nam Tiên Hưng', 14, NULL, NULL, NULL, NULL),
 (1202, N'12775', N'Xã Nam Đông Hưng', 14, NULL, NULL, NULL, NULL),
 (1203, N'12793', N'Xã Đông Quan', 14, NULL, NULL, NULL, NULL),
@@ -2592,7 +2592,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (1248, N'13366', N'Phường Hà Nam', 15, NULL, NULL, NULL, NULL),
 (1249, N'13384', N'Phường Kim Bảng', 15, NULL, NULL, NULL, NULL),
 (1250, N'13393', N'Phường Lê Hồ', 15, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (1251, N'13396', N'Phường Nguyễn Uý', 15, NULL, NULL, NULL, NULL),
 (1252, N'13402', N'Phường Kim Thanh', 15, NULL, NULL, NULL, NULL),
 (1253, N'13420', N'Phường Tam Chúc', 15, NULL, NULL, NULL, NULL),
@@ -2643,7 +2643,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (1298, N'13972', N'Phường Vị Khê', 15, NULL, NULL, NULL, NULL),
 (1299, N'13984', N'Phường Hồng Quang', 15, NULL, NULL, NULL, NULL),
 (1300, N'13987', N'Xã Nam Hồng', 15, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (1301, N'14005', N'Xã Nam Ninh', 15, NULL, NULL, NULL, NULL),
 (1302, N'14011', N'Xã Nam Minh', 15, NULL, NULL, NULL, NULL),
 (1303, N'14014', N'Xã Nam Đồng', 15, NULL, NULL, NULL, NULL),
@@ -2694,7 +2694,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (1348, N'14524', N'Xã Gia Phong', 15, NULL, NULL, NULL, NULL),
 (1349, N'14533', N'Phường Tây Hoa Lư', 15, NULL, NULL, NULL, NULL),
 (1350, N'14560', N'Xã Yên Khánh', 15, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (1351, N'14563', N'Xã Khánh Thiện', 15, NULL, NULL, NULL, NULL),
 (1352, N'14566', N'Phường Đông Hoa Lư', 15, NULL, NULL, NULL, NULL),
 (1353, N'14608', N'Xã Khánh Trung', 15, NULL, NULL, NULL, NULL),
@@ -2745,7 +2745,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (1398, N'15007', N'Xã Tam Thanh', 16, NULL, NULL, NULL, NULL),
 (1399, N'15010', N'Xã Sơn Thủy', 16, NULL, NULL, NULL, NULL),
 (1400, N'15013', N'Xã Na Mèo', 16, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (1401, N'15016', N'Xã Quan Sơn', 16, NULL, NULL, NULL, NULL),
 (1402, N'15019', N'Xã Tam Lư', 16, NULL, NULL, NULL, NULL),
 (1403, N'15022', N'Xã Sơn Điện', 16, NULL, NULL, NULL, NULL),
@@ -2796,7 +2796,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (1448, N'15568', N'Xã Thọ Lập', 16, NULL, NULL, NULL, NULL),
 (1449, N'15574', N'Xã Xuân Tín', 16, NULL, NULL, NULL, NULL),
 (1450, N'15592', N'Xã Xuân Lập', 16, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (1451, N'15607', N'Xã Bát Mọt', 16, NULL, NULL, NULL, NULL),
 (1452, N'15610', N'Xã Yên Nhân', 16, NULL, NULL, NULL, NULL),
 (1453, N'15622', N'Xã Vạn Xuân', 16, NULL, NULL, NULL, NULL),
@@ -2847,7 +2847,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (1498, N'16222', N'Xã Thanh Quân', 16, NULL, NULL, NULL, NULL),
 (1499, N'16225', N'Xã Thượng Ninh', 16, NULL, NULL, NULL, NULL),
 (1500, N'16228', N'Xã Như Thanh', 16, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (1501, N'16234', N'Xã Xuân Du', 16, NULL, NULL, NULL, NULL),
 (1502, N'16249', N'Xã Mậu Lâm', 16, NULL, NULL, NULL, NULL),
 (1503, N'16258', N'Xã Xuân Thái', 16, NULL, NULL, NULL, NULL),
@@ -2898,7 +2898,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (1548, N'16804', N'Xã Châu Bình', 17, NULL, NULL, NULL, NULL),
 (1549, N'16813', N'Xã Mường Xén', 17, NULL, NULL, NULL, NULL),
 (1550, N'16816', N'Xã Mỹ Lý', 17, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (1551, N'16819', N'Xã Bắc Lý', 17, NULL, NULL, NULL, NULL),
 (1552, N'16822', N'Xã Keng Đu', 17, NULL, NULL, NULL, NULL),
 (1553, N'16828', N'Xã Huồi Tụ', 17, NULL, NULL, NULL, NULL),
@@ -2949,7 +2949,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (1598, N'17239', N'Xã Mậu Thạch', 17, NULL, NULL, NULL, NULL),
 (1599, N'17242', N'Xã Cam Phục', 17, NULL, NULL, NULL, NULL),
 (1600, N'17248', N'Xã Châu Khê', 17, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (1601, N'17254', N'Xã Con Cuông', 17, NULL, NULL, NULL, NULL),
 (1602, N'17263', N'Xã Môn Sơn', 17, NULL, NULL, NULL, NULL),
 (1603, N'17266', N'Xã Tân Kỳ', 17, NULL, NULL, NULL, NULL),
@@ -3000,7 +3000,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (1648, N'17827', N'Xã Nghi Lộc', 17, NULL, NULL, NULL, NULL),
 (1649, N'17833', N'Xã Hải Lộc', 17, NULL, NULL, NULL, NULL),
 (1650, N'17842', N'Xã Thần Lĩnh', 17, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (1651, N'17854', N'Xã Văn Kiều', 17, NULL, NULL, NULL, NULL),
 (1652, N'17857', N'Xã Phúc Lộc', 17, NULL, NULL, NULL, NULL),
 (1653, N'17866', N'Xã Trung Lộc', 17, NULL, NULL, NULL, NULL),
@@ -3051,7 +3051,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (1698, N'18502', N'Xã Hà Linh', 18, NULL, NULL, NULL, NULL),
 (1699, N'18523', N'Xã Hương Bình', 18, NULL, NULL, NULL, NULL),
 (1700, N'18532', N'Xã Hương Phố', 18, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (1701, N'18544', N'Xã Hương Xuân', 18, NULL, NULL, NULL, NULL),
 (1702, N'18547', N'Xã Phúc Trạch', 18, NULL, NULL, NULL, NULL),
 (1703, N'18550', N'Xã Hương Đô', 18, NULL, NULL, NULL, NULL),
@@ -3102,7 +3102,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (1748, N'19009', N'Phường Ba Đồn', 19, NULL, NULL, NULL, NULL),
 (1749, N'19021', N'Xã Phú Trạch', 19, NULL, NULL, NULL, NULL),
 (1750, N'19030', N'Xã Trung Thuần', 19, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (1751, N'19033', N'Xã Hòa Trạch', 19, NULL, NULL, NULL, NULL),
 (1752, N'19051', N'Xã Tân Gianh', 19, NULL, NULL, NULL, NULL),
 (1753, N'19057', N'Xã Quảng Trạch', 19, NULL, NULL, NULL, NULL),
@@ -3153,7 +3153,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (1798, N'19594', N'Xã La Lay', 19, NULL, NULL, NULL, NULL),
 (1799, N'19597', N'Xã Cam Lộ', 19, NULL, NULL, NULL, NULL),
 (1800, N'19603', N'Xã Hiếu Giang', 19, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (1801, N'19624', N'Xã Triệu Phong', 19, NULL, NULL, NULL, NULL),
 (1802, N'19639', N'Xã Nam Cửa Việt', 19, NULL, NULL, NULL, NULL),
 (1803, N'19645', N'Xã Triệu Bình', 19, NULL, NULL, NULL, NULL),
@@ -3204,7 +3204,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (1848, N'20140', N'Xã Lộc An', 20, NULL, NULL, NULL, NULL),
 (1849, N'20161', N'Xã Khe Tre', 20, NULL, NULL, NULL, NULL),
 (1850, N'20179', N'Xã Nam Đông', 20, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (1851, N'20182', N'Xã Long Quảng', 20, NULL, NULL, NULL, NULL),
 (1852, N'20194', N'Phường Hải Vân', 21, NULL, NULL, NULL, NULL),
 (1853, N'20197', N'Phường Liên Chiểu', 21, NULL, NULL, NULL, NULL),
@@ -3255,7 +3255,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (1898, N'20611', N'Xã Thu Bồn', 21, NULL, NULL, NULL, NULL),
 (1899, N'20623', N'Xã Duy Xuyên', 21, NULL, NULL, NULL, NULL),
 (1900, N'20635', N'Xã Duy Nghĩa', 21, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (1901, N'20641', N'Xã Quế Sơn', 21, NULL, NULL, NULL, NULL),
 (1902, N'20650', N'Xã Xuân Phú', 21, NULL, NULL, NULL, NULL),
 (1903, N'20656', N'Xã Nông Sơn', 21, NULL, NULL, NULL, NULL),
@@ -3306,7 +3306,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (1948, N'21034', N'Xã An Phú', 22, NULL, NULL, NULL, NULL),
 (1949, N'21040', N'Xã Bình Sơn', 22, NULL, NULL, NULL, NULL),
 (1950, N'21061', N'Xã Vạn Tường', 22, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (1951, N'21085', N'Xã Bình Minh', 22, NULL, NULL, NULL, NULL),
 (1952, N'21100', N'Xã Bình Chương', 22, NULL, NULL, NULL, NULL),
 (1953, N'21109', N'Xã Đông Sơn', 22, NULL, NULL, NULL, NULL),
@@ -3357,7 +3357,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (1998, N'21523', N'Xã Ba Tô', 22, NULL, NULL, NULL, NULL),
 (1999, N'21529', N'Xã Ba Vì', 22, NULL, NULL, NULL, NULL),
 (2000, N'21538', N'Xã Ba Xa', 22, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (2001, N'21548', N'Đặc khu Lý Sơn', 22, NULL, NULL, NULL, NULL),
 (2002, N'23284', N'Phường Đăk Cấm', 22, NULL, NULL, NULL, NULL),
 (2003, N'23293', N'Phường Kon Tum', 22, NULL, NULL, NULL, NULL),
@@ -3408,7 +3408,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (2048, N'21609', N'Xã An Lão', 23, NULL, NULL, NULL, NULL),
 (2049, N'21616', N'Xã An Vinh', 23, NULL, NULL, NULL, NULL),
 (2050, N'21622', N'Xã An Toàn', 23, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (2051, N'21628', N'Xã An Hòa', 23, NULL, NULL, NULL, NULL),
 (2052, N'21637', N'Phường Tam Quan', 23, NULL, NULL, NULL, NULL),
 (2053, N'21640', N'Phường Bồng Sơn', 23, NULL, NULL, NULL, NULL),
@@ -3459,7 +3459,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (2098, N'21997', N'Xã Canh Liên', 23, NULL, NULL, NULL, NULL),
 (2099, N'22006', N'Xã Canh Vinh', 23, NULL, NULL, NULL, NULL),
 (2100, N'23563', N'Phường Diên Hồng', 23, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (2101, N'23575', N'Phường Pleiku', 23, NULL, NULL, NULL, NULL),
 (2102, N'23584', N'Phường Thống Nhất', 23, NULL, NULL, NULL, NULL),
 (2103, N'23586', N'Phường Hội Phú', 23, NULL, NULL, NULL, NULL),
@@ -3510,7 +3510,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (2148, N'23896', N'Xã Bàu Cạn', 23, NULL, NULL, NULL, NULL),
 (2149, N'23908', N'Xã Ia Tôr', 23, NULL, NULL, NULL, NULL),
 (2150, N'23911', N'Xã Ia Boòng', 23, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (2151, N'23917', N'Xã Ia Púch', 23, NULL, NULL, NULL, NULL),
 (2152, N'23926', N'Xã Ia Pia', 23, NULL, NULL, NULL, NULL),
 (2153, N'23935', N'Xã Ia Lâu', 23, NULL, NULL, NULL, NULL),
@@ -3561,7 +3561,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (2198, N'22561', N'Phường Đông Ninh Hòa', 24, NULL, NULL, NULL, NULL),
 (2199, N'22576', N'Xã Tân Định', 24, NULL, NULL, NULL, NULL),
 (2200, N'22591', N'Phường Hòa Thắng', 24, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (2201, N'22597', N'Xã Nam Ninh Hòa', 24, NULL, NULL, NULL, NULL),
 (2202, N'22609', N'Xã Khánh Vĩnh', 24, NULL, NULL, NULL, NULL),
 (2203, N'22612', N'Xã Trung Khánh Vĩnh', 24, NULL, NULL, NULL, NULL),
@@ -3612,7 +3612,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (2248, N'22076', N'Phường Xuân Đài', 25, NULL, NULL, NULL, NULL),
 (2249, N'22081', N'Xã Đồng Xuân', 25, NULL, NULL, NULL, NULL),
 (2250, N'22090', N'Xã Xuân Lãnh', 25, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (2251, N'22096', N'Xã Phú Mỡ', 25, NULL, NULL, NULL, NULL),
 (2252, N'22111', N'Xã Xuân Phước', 25, NULL, NULL, NULL, NULL),
 (2253, N'22114', N'Xã Tuy An Bắc', 25, NULL, NULL, NULL, NULL),
@@ -3663,7 +3663,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (2298, N'24280', N'Xã Cư M’gar', 25, NULL, NULL, NULL, NULL),
 (2299, N'24286', N'Xã Ea M’Droh', 25, NULL, NULL, NULL, NULL),
 (2300, N'24301', N'Xã Cuôr Đăng', 25, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (2301, N'24305', N'Phường Buôn Hồ', 25, NULL, NULL, NULL, NULL),
 (2302, N'24310', N'Xã Krông Búk', 25, NULL, NULL, NULL, NULL),
 (2303, N'24313', N'Xã Cư Pơng', 25, NULL, NULL, NULL, NULL),
@@ -3714,7 +3714,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (2348, N'22954', N'Phường Tiến Thành', 26, NULL, NULL, NULL, NULL),
 (2349, N'22960', N'Phường Bình Thuận', 26, NULL, NULL, NULL, NULL),
 (2350, N'22963', N'Xã Tuyên Quang', 26, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (2351, N'22969', N'Xã Liên Hương', 26, NULL, NULL, NULL, NULL),
 (2352, N'22972', N'Xã Phan Rí Cửa', 26, NULL, NULL, NULL, NULL),
 (2353, N'22978', N'Xã Tuy Phong', 26, NULL, NULL, NULL, NULL),
@@ -3765,7 +3765,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (2398, N'24649', N'Xã Nam Dong', 26, NULL, NULL, NULL, NULL),
 (2399, N'24664', N'Xã Đức Lập', 26, NULL, NULL, NULL, NULL),
 (2400, N'24670', N'Xã Đắk Mil', 26, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (2401, N'24678', N'Xã Đắk Sắk', 26, NULL, NULL, NULL, NULL),
 (2402, N'24682', N'Xã Thuận An', 26, NULL, NULL, NULL, NULL),
 (2403, N'24688', N'Xã Krông Nô', 26, NULL, NULL, NULL, NULL),
@@ -3816,7 +3816,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (2448, N'25007', N'Xã Đinh Trang Thượng', 26, NULL, NULL, NULL, NULL),
 (2449, N'25015', N'Xã Gia Hiệp', 26, NULL, NULL, NULL, NULL),
 (2450, N'25018', N'Xã Bảo Thuận', 26, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (2451, N'25036', N'Xã Hòa Ninh', 26, NULL, NULL, NULL, NULL),
 (2452, N'25042', N'Xã Hòa Bắc', 26, NULL, NULL, NULL, NULL),
 (2453, N'25051', N'Xã Sơn Điền', 26, NULL, NULL, NULL, NULL),
@@ -3867,7 +3867,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (2498, N'25390', N'Xã Đồng Tâm', 27, NULL, NULL, NULL, NULL),
 (2499, N'25396', N'Xã Bù Đăng', 27, NULL, NULL, NULL, NULL),
 (2500, N'25399', N'Xã Đak Nhau', 27, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (2501, N'25402', N'Xã Thọ Sơn', 27, NULL, NULL, NULL, NULL),
 (2502, N'25405', N'Xã Bom Bo', 27, NULL, NULL, NULL, NULL),
 (2503, N'25417', N'Xã Nghĩa Trung', 27, NULL, NULL, NULL, NULL),
@@ -3918,7 +3918,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (2548, N'26377', N'Phường Phước Tân', 27, NULL, NULL, NULL, NULL),
 (2549, N'26380', N'Phường Long Hưng', 27, NULL, NULL, NULL, NULL),
 (2550, N'26383', N'Xã An Phước', 27, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (2551, N'26389', N'Xã Bình An', 27, NULL, NULL, NULL, NULL),
 (2552, N'26413', N'Xã Long Phước', 27, NULL, NULL, NULL, NULL),
 (2553, N'26422', N'Xã Phước Thái', 27, NULL, NULL, NULL, NULL),
@@ -3969,7 +3969,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (2598, N'25987', N'Phường Bình Hòa', 28, NULL, NULL, NULL, NULL),
 (2599, N'26506', N'Phường Vũng Tàu', 28, NULL, NULL, NULL, NULL),
 (2600, N'26526', N'Phường Tam Thắng', 28, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (2601, N'26536', N'Phường Rạch Dừa', 28, NULL, NULL, NULL, NULL),
 (2602, N'26542', N'Phường Phước Thắng', 28, NULL, NULL, NULL, NULL),
 (2603, N'26545', N'Xã Long Sơn', 28, NULL, NULL, NULL, NULL),
@@ -4020,7 +4020,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (2648, N'26878', N'Phường An Hội Đông', 28, NULL, NULL, NULL, NULL),
 (2649, N'26882', N'Phường An Hội Tây', 28, NULL, NULL, NULL, NULL),
 (2650, N'26884', N'Phường Gò Vấp', 28, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (2651, N'26890', N'Phường Hạnh Thông', 28, NULL, NULL, NULL, NULL),
 (2652, N'26898', N'Phường Thông Tây Hội', 28, NULL, NULL, NULL, NULL),
 (2653, N'26905', N'Phường Bình Lợi Trung', 28, NULL, NULL, NULL, NULL),
@@ -4071,7 +4071,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (2698, N'27439', N'Phường Bình Hưng Hòa', 28, NULL, NULL, NULL, NULL),
 (2699, N'27442', N'Phường Bình Tân', 28, NULL, NULL, NULL, NULL),
 (2700, N'27448', N'Phường Bình Trị Đông', 28, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (2701, N'27457', N'Phường Tân Tạo', 28, NULL, NULL, NULL, NULL),
 (2702, N'27460', N'Phường An Lạc', 28, NULL, NULL, NULL, NULL),
 (2703, N'27475', N'Phường Tân Hưng', 28, NULL, NULL, NULL, NULL),
@@ -4122,7 +4122,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (2748, N'25588', N'Xã Hảo Đước', 29, NULL, NULL, NULL, NULL),
 (2749, N'25591', N'Xã Phước Vinh', 29, NULL, NULL, NULL, NULL),
 (2750, N'25606', N'Xã Hòa Hội', 29, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (2751, N'25621', N'Xã Ninh Điền', 29, NULL, NULL, NULL, NULL),
 (2752, N'25630', N'Phường Long Hoa', 29, NULL, NULL, NULL, NULL),
 (2753, N'25633', N'Phường Thanh Điền', 29, NULL, NULL, NULL, NULL),
@@ -4173,7 +4173,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (2798, N'27976', N'Xã Mỹ Hạnh', 29, NULL, NULL, NULL, NULL),
 (2799, N'27979', N'Xã Hòa Khánh', 29, NULL, NULL, NULL, NULL),
 (2800, N'27991', N'Xã Bến Lức', 29, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (2801, N'27994', N'Xã Thạnh Lợi', 29, NULL, NULL, NULL, NULL),
 (2802, N'28003', N'Xã Lương Hòa', 29, NULL, NULL, NULL, NULL),
 (2803, N'28015', N'Xã Bình Đức', 29, NULL, NULL, NULL, NULL),
@@ -4224,7 +4224,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (2848, N'28436', N'Phường Thanh Hòa', 30, NULL, NULL, NULL, NULL),
 (2849, N'28439', N'Phường Cai Lậy', 30, NULL, NULL, NULL, NULL),
 (2850, N'28444', N'Xã Thạnh Phú', 30, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (2851, N'28456', N'Xã Mỹ Thành', 30, NULL, NULL, NULL, NULL),
 (2852, N'28468', N'Xã Tân Phú', 30, NULL, NULL, NULL, NULL),
 (2853, N'28471', N'Xã Bình Phú', 30, NULL, NULL, NULL, NULL),
@@ -4275,7 +4275,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (2898, N'30001', N'Xã Tràm Chim', 30, NULL, NULL, NULL, NULL),
 (2899, N'30010', N'Xã Tam Nông', 30, NULL, NULL, NULL, NULL),
 (2900, N'30019', N'Xã An Hòa', 30, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (2901, N'30025', N'Xã Phú Cường', 30, NULL, NULL, NULL, NULL),
 (2902, N'30028', N'Xã An Long', 30, NULL, NULL, NULL, NULL),
 (2903, N'30034', N'Xã Phú Thọ', 30, NULL, NULL, NULL, NULL),
@@ -4326,7 +4326,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (2948, N'28969', N'Xã Thành Thới', 31, NULL, NULL, NULL, NULL),
 (2949, N'28981', N'Xã Hương Mỹ', 31, NULL, NULL, NULL, NULL),
 (2950, N'28984', N'Xã Giồng Trôm', 31, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (2951, N'28987', N'Xã Lương Hòa', 31, NULL, NULL, NULL, NULL),
 (2952, N'28993', N'Xã Lương Phú', 31, NULL, NULL, NULL, NULL),
 (2953, N'28996', N'Xã Châu Hòa', 31, NULL, NULL, NULL, NULL),
@@ -4377,7 +4377,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (2998, N'29413', N'Xã Long Hòa', 31, NULL, NULL, NULL, NULL),
 (2999, N'29416', N'Xã Cầu Ngang', 31, NULL, NULL, NULL, NULL),
 (3000, N'29419', N'Xã Mỹ Long', 31, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (3001, N'29431', N'Xã Vinh Kim', 31, NULL, NULL, NULL, NULL),
 (3002, N'29446', N'Xã Nhị Trường', 31, NULL, NULL, NULL, NULL),
 (3003, N'29455', N'Xã Hiệp Mỹ', 31, NULL, NULL, NULL, NULL),
@@ -4428,7 +4428,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (3048, N'29821', N'Xã Trà Ôn', 31, NULL, NULL, NULL, NULL),
 (3049, N'29830', N'Xã Hòa Bình', 31, NULL, NULL, NULL, NULL),
 (3050, N'29836', N'Xã Trà Côn', 31, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (3051, N'29845', N'Xã Vĩnh Xuân', 31, NULL, NULL, NULL, NULL),
 (3052, N'29857', N'Xã Lục Sĩ Thành', 31, NULL, NULL, NULL, NULL),
 (3053, N'30292', N'Phường Bình Đức', 32, NULL, NULL, NULL, NULL),
@@ -4479,7 +4479,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (3098, N'30658', N'Xã Nhơn Mỹ', 32, NULL, NULL, NULL, NULL),
 (3099, N'30664', N'Xã Long Kiến', 32, NULL, NULL, NULL, NULL),
 (3100, N'30673', N'Xã Hội An', 32, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (3101, N'30682', N'Xã Thoại Sơn', 32, NULL, NULL, NULL, NULL),
 (3102, N'30685', N'Xã Phú Hòa', 32, NULL, NULL, NULL, NULL),
 (3103, N'30688', N'Xã Óc Eo', 32, NULL, NULL, NULL, NULL),
@@ -4530,7 +4530,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (3148, N'31042', N'Xã Vân Khánh', 32, NULL, NULL, NULL, NULL),
 (3149, N'31051', N'Xã Vĩnh Phong', 32, NULL, NULL, NULL, NULL),
 (3150, N'31064', N'Xã Vĩnh Bình', 32, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (3151, N'31069', N'Xã Vĩnh Thuận', 32, NULL, NULL, NULL, NULL),
 (3152, N'31078', N'Đặc khu Phú Quốc', 32, NULL, NULL, NULL, NULL),
 (3153, N'31105', N'Đặc khu Thổ Châu', 32, NULL, NULL, NULL, NULL),
@@ -4581,7 +4581,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (3198, N'31396', N'Xã Hiệp Hưng', 33, NULL, NULL, NULL, NULL),
 (3199, N'31399', N'Xã Tân Bình', 33, NULL, NULL, NULL, NULL),
 (3200, N'31408', N'Xã Thạnh Hòa', 33, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (3201, N'31411', N'Phường Đại Thành', 33, NULL, NULL, NULL, NULL),
 (3202, N'31420', N'Xã Phụng Hiệp', 33, NULL, NULL, NULL, NULL),
 (3203, N'31426', N'Xã Phương Bình', 33, NULL, NULL, NULL, NULL),
@@ -4632,7 +4632,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (3248, N'31741', N'Xã Tân Long', 33, NULL, NULL, NULL, NULL),
 (3249, N'31753', N'Phường Mỹ Quới', 33, NULL, NULL, NULL, NULL),
 (3250, N'31756', N'Xã Phú Lộc', 33, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (3251, N'31759', N'Xã Lâm Tân', 33, NULL, NULL, NULL, NULL),
 (3252, N'31777', N'Xã Vĩnh Lợi', 33, NULL, NULL, NULL, NULL),
 (3253, N'31783', N'Phường Vĩnh Châu', 33, NULL, NULL, NULL, NULL),
@@ -4683,7 +4683,7 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (3298, N'32104', N'Xã Đá Bạc', 34, NULL, NULL, NULL, NULL),
 (3299, N'32110', N'Xã Khánh Bình', 34, NULL, NULL, NULL, NULL),
 (3300, N'32119', N'Xã Khánh Hưng', 34, NULL, NULL, NULL, NULL);
-INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
+INSERT INTO [wards] ([id], [code], [name], [province_id], [latitude], [longitude], [geocoded_at], [geocode_retry_after]) VALUES
 (3301, N'32128', N'Xã Cái Nước', 34, NULL, NULL, NULL, NULL),
 (3302, N'32134', N'Xã Lương Thế Trân', 34, NULL, NULL, NULL, NULL),
 (3303, N'32137', N'Xã Tân Hưng', 34, NULL, NULL, NULL, NULL),
@@ -4705,23 +4705,23 @@ INSERT INTO [phuong_xa] ([id], [ma], [ten], [tinh_thanh_id], [latitude], [longit
 (3319, N'32236', N'Xã Tân Ân', 34, NULL, NULL, NULL, NULL),
 (3320, N'32244', N'Xã Phan Ngọc Hiển', 34, NULL, NULL, NULL, NULL),
 (3321, N'32248', N'Xã Đất Mũi', 34, NULL, NULL, NULL, NULL);
-SET IDENTITY_INSERT [phuong_xa] OFF;
+SET IDENTITY_INSERT [wards] OFF;
 GO
--- Data: dia_chi_nhan_hang (3 rows)
-SET IDENTITY_INSERT [dia_chi_nhan_hang] ON;
-INSERT INTO [dia_chi_nhan_hang] ([id], [customer_id], [ten_nguoi_nhan], [so_dien_thoai], [dia_chi], [la_mac_dinh], [thu_tu], [created_at], [tinh_thanh_id], [phuong_xa_id], [so_nha_duong], [latitude], [longitude], [nguon_toa_do]) VALUES
+-- Data: shipping_addresses (3 rows)
+SET IDENTITY_INSERT [shipping_addresses] ON;
+INSERT INTO [shipping_addresses] ([id], [customer_id], [receiver_name], [phone], [address], [is_default], [sort_order], [created_at], [province_id], [ward_id], [street_address], [latitude], [longitude], [coordinate_source]) VALUES
 (180, 1559, N'ducmanh', N'0123999999', N'nha so 2', 1, 1, '2026-11-10 23:25:11.946', 10, 724, N'nha so 2', 20.9552964, 107.0236075, N'TAM_PHUONG_XA'),
 (181, 1559, N'ducmanh2', N'0123999999', N'nha so 22', 0, 2, '2026-11-12 20:44:36.628', 10, 765, N'nha so 22', 21.1314405, 106.5023080, N'TAM_PHUONG_XA'),
 (182, 1559, N'03.Nguyen Ngoc Viet Anh', N'0983893000', N'yuyuf', 0, 3, '2026-11-13 01:32:21.462', 11, 781, N'yuyuf', 21.4636300, 106.1997789, N'TAM_PHUONG_XA');
-SET IDENTITY_INSERT [dia_chi_nhan_hang] OFF;
+SET IDENTITY_INSERT [shipping_addresses] OFF;
 GO
--- Data: cau_hinh_phi_ship (1 rows)
-INSERT INTO [cau_hinh_phi_ship] ([id], [dia_chi_kho], [latitude_kho], [longitude_kho], [moc_1_km], [moc_2_km], [phi_1], [phi_2], [phi_xa], [so_luong_mien_phi], [tinh_thanh_id], [phuong_xa_id], [updated_by_user_id]) VALUES
+-- Data: shipping_settings (1 rows)
+INSERT INTO [shipping_settings] ([id], [origin_address], [origin_latitude], [origin_longitude], [tier1_km], [tier2_km], [tier1_fee], [tier2_fee], [far_fee], [free_quantity], [province_id], [ward_id], [updated_by_user_id]) VALUES
 (1, N'Cao đẳng FPT Polytechnic, Trịnh Văn Bô, Hà Nội', 21.0380100, 105.7469000, 30.00, 50.00, 25000.00, 35000.00, 55000.00, 2, 1, 54, 1);
 GO
 -- Data: promotions (2 rows)
 SET IDENTITY_INSERT [promotions] ON;
-INSERT INTO [promotions] ([id], [name], [discount_type], [discount_value], [start_date], [end_date], [status], [ma]) VALUES
+INSERT INTO [promotions] ([id], [name], [discount_type], [discount_value], [start_date], [end_date], [status], [code]) VALUES
 (1091, N'giam gia ngay hoi luong ve', N'PERCENT', 17.00, '2026-11-14 00:13:00.000', '2026-11-15 00:13:00.000', 0, N'KM003'),
 (1092, N'giam gia sinh nhat', N'AMOUNT', 140000.00, '2026-11-11 00:14:00.000', '2026-12-16 00:14:00.000', 1, N'KM004');
 SET IDENTITY_INSERT [promotions] OFF;
@@ -4784,7 +4784,7 @@ SET IDENTITY_INSERT [promotion_details] OFF;
 GO
 -- Data: orders (9 rows)
 SET IDENTITY_INSERT [orders] ON;
-INSERT INTO [orders] ([id], [order_code], [customer_id], [employee_id], [order_type], [status], [total_amount], [discount_amount], [final_amount], [payment_method], [shipping_address], [phone_number], [voucher_id], [created_at], [updated_at], [receiver_name], [email], [payment_status], [shipping_fee], [da_tru_kho], [payment_reference], [tinh_thanh_id], [ten_tinh_thanh], [du_kien_giao_tu], [du_kien_giao_den], [ngay_giao_thuc_te], [phuong_xa_id], [ma_tinh_giao], [ma_phuong_giao], [ten_phuong_giao], [so_nha_duong], [dia_chi_giao_snapshot], [latitude], [longitude], [nguon_toa_do], [distance_km], [is_free_ship], [shipping_policy_version], [shipping_note], [order_source], [sales_note], [tien_mat], [tien_chuyen_khoan], [ghi_chu_thanh_toan]) VALUES
+INSERT INTO [orders] ([id], [order_code], [customer_id], [employee_id], [order_type], [status], [total_amount], [discount_amount], [final_amount], [payment_method], [shipping_address], [phone_number], [voucher_id], [created_at], [updated_at], [receiver_name], [email], [payment_status], [shipping_fee], [stock_deducted], [payment_reference], [province_id], [province_name], [estimated_from], [estimated_to], [delivered_on], [ward_id], [shipping_province_code], [shipping_ward_code], [shipping_ward_name], [street_address], [shipping_address_snapshot], [latitude], [longitude], [coordinate_source], [distance_km], [is_free_ship], [shipping_policy_version], [shipping_note], [order_source], [sales_note], [cash_amount], [transfer_amount], [payment_note]) VALUES
 (2213, N'DH002213', 1559, NULL, N'ONLINE', N'PREPARING', 4980000.00, 0.00, 4980000.00, N'VNPAY', N'nha so 2', N'0123999999', NULL, '2026-11-13 10:42:37.283', '2026-11-13 10:43:07.530', N'manhchimteo', N'reydathu@gmail.com', N'PAID', 0.00, 1, N'VP2213T1794541357411', 10, N'Quảng Ninh', NULL, NULL, NULL, 724, N'22', N'06673', N'Phường Bãi Cháy', N'nha so 2', N'nha so 2, Phường Bãi Cháy, Quảng Ninh', 20.9552964, 107.0236075, N'TAM_PHUONG_XA', NULL, 1, 1, N'Miễn phí vận chuyển F6S', NULL, NULL, 0, 4980000, NULL),
 (2214, N'DH002214', NULL, 1, N'POS', N'CONFIRMED', 1500000.00, 0.00, 1500000.00, N'VNPAY', N'Tại quầy', NULL, NULL, '2026-11-25 23:40:20.513', '2026-11-25 23:54:51.997', NULL, NULL, N'PAID', 0.00, 1, N'VP2214T1795624820644', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 1, NULL, NULL, NULL, 0, 1500000, N''),
 (2215, N'DH002215', 1559, NULL, N'ONLINE', N'PENDING', 3400000.00, 200000.00, 3200000.00, N'VNPAY', N'nha so 2', N'0123999999', 1093, '2026-12-04 20:34:28.043', '2026-12-04 20:34:28.043', N'ducmanh', N'reydathu@gmail.com', N'PAID', 0.00, 1, N'LOCAL-QR-1796391271238', 10, N'Quảng Ninh', NULL, NULL, NULL, 724, N'22', N'06673', N'Phường Bãi Cháy', N'nha so 2', N'nha so 2, Phường Bãi Cháy, Quảng Ninh', 20.9552964, 107.0236075, N'TAM_PHUONG_XA', NULL, 1, 1, N'Miễn phí vận chuyển F6S', NULL, NULL, 0, 3200000, N'VNPay Demo đã cọc 10% (320000 ₫ - LOCAL-QR-1796391271238)'),
@@ -4798,7 +4798,7 @@ SET IDENTITY_INSERT [orders] OFF;
 GO
 -- Data: order_details (9 rows)
 SET IDENTITY_INSERT [order_details] ON;
-INSERT INTO [order_details] ([id], [order_id], [product_variant_id], [price], [quantity], [total_price], [product_name], [size_name], [ten_chat_lieu], [ten_mau_sac], [ten_de_giay]) VALUES
+INSERT INTO [order_details] ([id], [order_id], [product_variant_id], [price], [quantity], [total_price], [product_name], [size_name], [material_name], [color_name], [sole_name]) VALUES
 (1923, 2213, 2589, 2490000.00, 2, 4980000.00, N'Giày Nike Air Force 1 ’07 M All White CW2288-111', N'37', N'Da cao cấp', N'Trắng', N'PU'),
 (1924, 2214, 2595, 1500000.00, 1, 1500000.00, N'Giày Adidas Day Jogger ‘Dash Green Linen’ FW4829', N'39', N'Da tổng hợp', N'Xanh lá', N'Đế chống trượt'),
 (1925, 2215, 2660, 1700000.00, 2, 3400000.00, N'Giày Puma RS X The Unity Collection 373308-01', N'40', N'Da tổng hợp', N'Xám', N'EVA'),
@@ -4836,7 +4836,7 @@ SET IDENTITY_INSERT [order_status_history] OFF;
 GO
 -- Data: order_mail_log (14 rows)
 SET IDENTITY_INSERT [order_mail_log] ON;
-INSERT INTO [order_mail_log] ([id], [order_id], [status], [email], [sent_at], [thanh_cong], [loi]) VALUES
+INSERT INTO [order_mail_log] ([id], [order_id], [status], [email], [sent_at], [success], [error_message]) VALUES
 (186, 2213, N'PLACED', N'reydathu@gmail.com', '2026-11-13 10:42:37.426', 1, NULL),
 (187, 2213, N'PAYMENT_CONFIRMED', N'reydathu@gmail.com', '2026-11-13 10:43:02.925', 1, NULL),
 (188, 2213, N'CONFIRMED', N'reydathu@gmail.com', '2026-11-13 10:43:05.673', 1, NULL),
@@ -4869,14 +4869,14 @@ SET IDENTITY_INSERT [invoices] OFF;
 GO
 -- Data: pos_held_orders (1 rows)
 SET IDENTITY_INSERT [pos_held_orders] ON;
-INSERT INTO [pos_held_orders] ([id], [code], [staff_user_id], [customer_id], [customer_label], [voucher_code], [payment_method], [note], [created_at], [expires_at], [order_type], [delivery_data], [la_giao_hang], [thong_tin_giao_hang]) VALUES
+INSERT INTO [pos_held_orders] ([id], [code], [staff_user_id], [customer_id], [customer_label], [voucher_code], [payment_method], [note], [created_at], [expires_at], [order_type], [delivery_data], [is_delivery], [delivery_info]) VALUES
 (85, N'HC-20BD63C7', 1, NULL, N'Khách lẻ', NULL, N'CASH', NULL, '2026-12-09 09:45:36.295', '2026-12-10 00:00:00.000', N'POS', NULL, 0, NULL);
 SET IDENTITY_INSERT [pos_held_orders] OFF;
 GO
 -- Data: chatbot_faq (9 rows)
 SET IDENTITY_INSERT [chatbot_faq] ON;
-INSERT INTO [chatbot_faq] ([id], [ma], [cau_hoi], [tu_khoa], [tra_loi], [hien_thi], [doi_tuong], [created_by_user_id]) VALUES
-(1, N'KB001', N'Chính sách đổi trả hàng như thế nào?', N'đổi trả, doi tra, hoàn tiền, hoan tien, trả hàng, tra hang, bảo hành, bao hanh', N'F6S Store hỗ trợ đổi trả trong vòng 7 ngày kể từ khi nhận hàng với điều kiện giày còn nguyên tem mác, hộp và chưa qua sử dụng.', 1, N'KHACH', 1),
+INSERT INTO [chatbot_faq] ([id], [code], [question], [keywords], [answer], [visible], [audience], [created_by_user_id]) VALUES
+(1, N'KB001', N'Chính sách kiểm tra hàng như thế nào?', N'đổi trả, doi tra, hoàn tiền, hoan tien, trả hàng, tra hang, bảo hành, bao hanh, kiểm tra hàng', N'Quý khách vui lòng kiểm tra kỹ sản phẩm khi nhận hàng. Nếu có vấn đề phát sinh, hãy liên hệ nhân viên qua khung chat hỗ trợ hoặc hotline để được kiểm tra trực tiếp.', 1, N'KHACH', 1),
 (2, N'KB002', N'Thời gian và chính sách giao hàng ra sao?', N'giao hàng, giao hang, vận chuyển, van chuyen, ship, phí ship, phi ship, bao lâu nhận', N'F6S Store giao hàng toàn quốc qua các đơn vị vận chuyển uy tín. Thời gian giao từ 2-4 ngày làm việc. Phí vận chuyển do bên thứ ba thu theo biểu phí thực tế.', 1, N'KHACH', 1),
 (3, N'KB003', N'Cửa hàng hỗ trợ những phương thức thanh toán nào?', N'thanh toán, thanh toan, cod, chuyển khoản, chuyen khoan, quét mã, qr, tiền mặt, tien mat', N'Cửa hàng hỗ trợ thanh toán khi nhận hàng (COD), chuyển khoản ngân hàng qua VietQR tự động, và thanh toán tiền mặt/kết hợp trực tiếp tại quầy.', 1, N'KHACH', 1),
 (4, N'KB004', N'Chính sách bảo mật thông tin khách hàng?', N'bảo mật, bao mat, thông tin, thong tin, quyền riêng tư, quyen rieng tu', N'Chúng tôi cam kết bảo mật thông tin cá nhân của bạn. Dữ liệu chỉ dùng để xử lý đơn hàng và liên hệ hỗ trợ khi cần thiết.', 1, N'KHACH', 1),
@@ -4887,35 +4887,35 @@ INSERT INTO [chatbot_faq] ([id], [ma], [cau_hoi], [tu_khoa], [tra_loi], [hien_th
 (9, N'KB_ADMIN_04', N'Hướng dẫn xử lý phiếu hỗ trợ khách hàng', N'phieu ho tro, ho tro khach, support ticket, tra loi khach, khach can gap', N'Để tiếp nhận và phản hồi phiếu hỗ trợ: 1) Vào menu Hỗ trợ > Phiếu hỗ trợ (/admin/support-tickets); 2) Lọc các phiếu trạng thái "Mới"; 3) Bấm "Xem chi tiết" để đọc nội dung và trích đoạn 10 tin nhắn gần nhất của khách với Chatbot; 4) Nhập nội dung giải đáp vào ô "Phản hồi" và bấm Gửi (hệ thống tự động gửi email thông báo cho khách nếu có email, hoặc ghi chú liên hệ SĐT).', 1, N'NOI_BO', 1);
 SET IDENTITY_INSERT [chatbot_faq] OFF;
 GO
--- Data: chat_hoi_thoai (1 rows)
-SET IDENTITY_INSERT [chat_hoi_thoai] ON;
-INSERT INTO [chat_hoi_thoai] ([id], [session_id], [khach_id], [ip_address], [created_at], [updated_at], [session_token_hash], [ma], [customer_id], [ho_ten], [lien_he], [trang_thai], [nhan_vien_phu_trach_id], [last_message_at], [chua_doc_khach], [chua_doc_nhan_vien], [da_co_nhan_vien], [cho_nhan_vien], [assigned_user_id], [legacy_ticket_id], [last_customer_seen_at], [last_mail_at]) VALUES
+-- Data: chat_conversations (1 rows)
+SET IDENTITY_INSERT [chat_conversations] ON;
+INSERT INTO [chat_conversations] ([id], [session_id], [legacy_customer_id], [ip_address], [created_at], [updated_at], [session_token_hash], [code], [customer_id], [full_name], [contact], [status], [employee_id], [last_message_at], [customer_unread], [staff_unread], [has_staff], [waiting_for_staff], [assigned_user_id], [legacy_ticket_id], [last_customer_seen_at], [last_mail_at]) VALUES
 (309, N'b16917f3-2d56-4b08-aad6-0223d9bb5b26', NULL, N'0:0:0:0:0:0:0:1', '2026-11-10 23:37:20.181', '2026-11-10 23:37:43.325', NULL, N'CH0309', 1559, N'manhchimteo', N'reydathu@gmail.com', N'DANG_XU_LY', 1, '2026-11-10 23:37:43.325', 0, 0, 1, 0, 1, NULL, '2026-12-09 10:12:40.217', NULL);
-SET IDENTITY_INSERT [chat_hoi_thoai] OFF;
+SET IDENTITY_INSERT [chat_conversations] OFF;
 GO
--- Data: chat_tin_nhan (3 rows)
-SET IDENTITY_INSERT [chat_tin_nhan] ON;
-INSERT INTO [chat_tin_nhan] ([id], [hoi_thoai_id], [sender], [noi_dung], [payload_json], [created_at], [nguoi_gui_loai], [nguoi_gui_id], [loai], [tep_dinh_kem], [da_xem_luc], [client_id], [ip_address], [faq_id]) VALUES
+-- Data: chat_messages (3 rows)
+SET IDENTITY_INSERT [chat_messages] ON;
+INSERT INTO [chat_messages] ([id], [conversation_id], [sender], [content], [payload_json], [created_at], [sender_type], [sender_id], [message_type], [attachment], [seen_at], [client_id], [ip_address], [faq_id]) VALUES
 (2851, 309, N'USER', N'chào shop', NULL, '2026-11-10 23:37:28.276', N'KHACH', 1559, N'VAN_BAN', NULL, '2026-11-10 23:37:34.058', N'fb79ee80-9a9d-456d-8583-4a5c4afc8497', N'0:0:0:0:0:0:0:1', NULL),
 (2852, 309, N'SYSTEM', N'Mình đã chuyển tin nhắn cho nhân viên, bạn sẽ được phản hồi sớm', NULL, '2026-11-10 23:37:28.307', N'HE_THONG', NULL, N'VAN_BAN', NULL, '2026-11-10 23:37:28.368', NULL, NULL, NULL),
 (2853, 309, N'STAFF', N'có yc gì vậy ạ', NULL, '2026-11-10 23:37:43.318', N'NHAN_VIEN', 1, N'VAN_BAN', NULL, '2026-11-10 23:37:43.373', N'7735e139-98f7-4a26-8563-efe2ad95ca81', N'0:0:0:0:0:0:0:1', NULL);
-SET IDENTITY_INSERT [chat_tin_nhan] OFF;
+SET IDENTITY_INSERT [chat_messages] OFF;
 GO
 -- Data: chat_action_audit (1 rows)
 SET IDENTITY_INSERT [chat_action_audit] ON;
-INSERT INTO [chat_action_audit] ([id], [hoi_thoai_id], [user_id], [actor_name], [hanh_dong], [created_at]) VALUES
+INSERT INTO [chat_action_audit] ([id], [conversation_id], [user_id], [actor_name], [action], [created_at]) VALUES
 (104, 309, 1, N'admin', N'claim', '2026-11-10 23:37:43.318');
 SET IDENTITY_INSERT [chat_action_audit] OFF;
 GO
--- Data: admin_chat_hoi_thoai (1 rows)
-SET IDENTITY_INSERT [admin_chat_hoi_thoai] ON;
-INSERT INTO [admin_chat_hoi_thoai] ([id], [session_id], [username], [created_at], [updated_at], [user_id]) VALUES
+-- Data: admin_chat_conversations (1 rows)
+SET IDENTITY_INSERT [admin_chat_conversations] ON;
+INSERT INTO [admin_chat_conversations] ([id], [session_id], [username], [created_at], [updated_at], [user_id]) VALUES
 (44, N'adm_1794487837169_ouwrh4j', N'admin', '2026-11-12 19:50:37.213', '2026-11-12 19:50:41.889', 1);
-SET IDENTITY_INSERT [admin_chat_hoi_thoai] OFF;
+SET IDENTITY_INSERT [admin_chat_conversations] OFF;
 GO
--- Data: admin_chat_tin_nhan (4 rows)
-SET IDENTITY_INSERT [admin_chat_tin_nhan] ON;
-INSERT INTO [admin_chat_tin_nhan] ([id], [conversation_id], [sender], [noi_dung], [created_at], [faq_id]) VALUES
+-- Data: admin_chat_messages (4 rows)
+SET IDENTITY_INSERT [admin_chat_messages] ON;
+INSERT INTO [admin_chat_messages] ([id], [conversation_id], [sender], [content], [created_at], [faq_id]) VALUES
 (209, 44, N'USER', N'Doanh thu hôm nay', '2026-11-12 19:50:37.226', NULL),
 (210, 44, N'BOT', N'📊 **Báo cáo doanh thu hôm nay (12/11/2026)**:
 - **Tổng doanh thu**: **0 đ** (từ **0** đơn hợp lệ)
@@ -4931,11 +4931,11 @@ INSERT INTO [admin_chat_tin_nhan] ([id], [conversation_id], [sender], [noi_dung]
 (212, 44, N'BOT', N'Tuyệt vời! Hiện tại không có đơn hàng nào đang chờ xử lý.
 
 👉 [Xem Quản lý hóa đơn](/admin/invoices)', '2026-11-12 19:50:41.897', NULL);
-SET IDENTITY_INSERT [admin_chat_tin_nhan] OFF;
+SET IDENTITY_INSERT [admin_chat_messages] OFF;
 GO
 -- Data: admin_chat_audit (2 rows)
 SET IDENTITY_INSERT [admin_chat_audit] ON;
-INSERT INTO [admin_chat_audit] ([id], [username], [role], [thoi_gian], [cau_hoi_tom_tat], [cong_cu_da_goi], [session_id], [user_id], [conversation_id]) VALUES
+INSERT INTO [admin_chat_audit] ([id], [username], [role], [created_at], [question_summary], [tools_called], [session_id], [user_id], [conversation_id]) VALUES
 (105, N'admin', N'ROLE_ADMIN', '2026-11-12 19:50:37.430', N'Doanh thu hôm nay', N'getRevenue', N'adm_1794487837169_ouwrh4j', 1, 44),
 (106, N'admin', N'ROLE_ADMIN', '2026-11-12 19:50:41.896', N'Đơn chờ xử lý', N'getPendingOrders', N'adm_1794487837169_ouwrh4j', 1, 44);
 SET IDENTITY_INSERT [admin_chat_audit] OFF;

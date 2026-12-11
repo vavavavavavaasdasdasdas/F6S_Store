@@ -67,8 +67,8 @@ class CheckoutPresentationIntegrationTest {
     }
     @Test void codOrderUsesServerPriceAndDoesNotDeductStock() throws Exception {
         int before=jdbc.queryForObject("SELECT quantity FROM product_variants WHERE id=?",Integer.class,variantId);
-        int province=jdbc.queryForObject("SELECT TOP 1 tinh_thanh_id FROM phuong_xa ORDER BY id",Integer.class);
-        int ward=jdbc.queryForObject("SELECT TOP 1 id FROM phuong_xa WHERE tinh_thanh_id=? ORDER BY id",Integer.class,province);
+        int province=jdbc.queryForObject("SELECT TOP 1 province_id FROM wards ORDER BY id",Integer.class);
+        int ward=jdbc.queryForObject("SELECT TOP 1 id FROM wards WHERE province_id=? ORDER BY id",Integer.class,province);
         mvc.perform(post("/checkout/place").session(session).with(csrf()).param("receiverName","Nguyễn Văn Ánh").param("phone","0912345678").param("email","gd27@example.test")
             .param("provinceId",""+province).param("wardId",""+ward).param("streetAddress","Số 12, đường Lê Lợi").param("paymentMethod","COD")
             .param("coordinateSource","").param("discount","999999999").param("total","1"))

@@ -30,10 +30,10 @@ public class OrderMailLog {
     @Column(name = "sent_at", nullable = false)
     private LocalDateTime sentAt;
 
-    @Column(name = "thanh_cong", nullable = false)
+    @Column(name = "success", nullable = false)
     private boolean thanhCong;
 
     @org.hibernate.annotations.Nationalized
-    @Column(name = "loi", columnDefinition = "nvarchar(max)")
+    @Column(name = "error_message", columnDefinition = "nvarchar(max)")
     private String loi;
 }

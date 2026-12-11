@@ -23,8 +23,8 @@ public class AddressDirectory {
     public static String normalizedName(String raw){return VietnameseText.fold(raw).replaceFirst("^(thanh pho|tinh|phuong|xa|dac khu|tp)\\s+","");}
     public Province matchProvince(String raw){
         String key=normalizedName(raw);if(key.isBlank())return null;
-        var names=jdbc.queryForList("SELECT tinh_thanh_id,ten FROM ten_tinh_thanh_cu");
-        var ids=names.stream().filter(row->normalizedName(String.valueOf(row.get("ten"))).equals(key)).map(row->((Number)row.get("tinh_thanh_id")).intValue()).distinct().toList();
+        var names=jdbc.queryForList("SELECT province_id,name FROM legacy_province_names");
+        var ids=names.stream().filter(row->normalizedName(String.valueOf(row.get("name"))).equals(key)).map(row->((Number)row.get("province_id")).intValue()).distinct().toList();
         return ids.size()==1?provinces.findById(ids.get(0)).orElse(null):null;
     }
     public Ward matchWard(Province province,String raw){

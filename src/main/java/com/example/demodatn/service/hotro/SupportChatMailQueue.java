@@ -21,10 +21,10 @@ public class SupportChatMailQueue {
         if(chat.customerOnline(c)||c.getLastMailAt()!=null&&c.getLastMailAt().isAfter(now.minusMinutes(30)))return null;
         Integer owner=chat.ownerId(c);String email=owner==null?c.getContact():jdbc.queryForObject("SELECT email FROM customers WHERE id=?",String.class,owner);
         if(email==null||!email.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+"))return null;
-        var rows=jdbc.queryForList("SELECT noi_dung FROM chat_tin_nhan WHERE id=? AND hoi_thoai_id=? AND nguoi_gui_loai=N'NHAN_VIEN'",event.messageId(),c.getId());if(rows.isEmpty())return null;
-        String text=java.util.Objects.toString(rows.get(0).get("noi_dung"),"[Tin nhắn đính kèm]");if(text.isBlank())text="[Tin nhắn đính kèm]";if(text.length()>180)text=text.substring(0,180)+"…";
-        c.setLastMailAt(now);jdbc.update("INSERT chat_mail_log(hoi_thoai_id,message_id,trang_thai,created_at) VALUES(?,?,N'PENDING',?)",c.getId(),event.messageId(),now);
+        var rows=jdbc.queryForList("SELECT content FROM chat_messages WHERE id=? AND conversation_id=? AND sender_type=N'NHAN_VIEN'",event.messageId(),c.getId());if(rows.isEmpty())return null;
+        String text=java.util.Objects.toString(rows.get(0).get("content"),"[Tin nhắn đính kèm]");if(text.isBlank())text="[Tin nhắn đính kèm]";if(text.length()>180)text=text.substring(0,180)+"…";
+        c.setLastMailAt(now);jdbc.update("INSERT chat_mail_log(conversation_id,message_id,status,created_at) VALUES(?,?,N'PENDING',?)",c.getId(),event.messageId(),now);
         return new Notice(event.messageId(),email,c.getName(),text);
     }
-    @Transactional(propagation=Propagation.REQUIRES_NEW) public void finish(long messageId,boolean success){jdbc.update("UPDATE chat_mail_log SET trang_thai=? WHERE message_id=?",success?"SENT":"FAILED",messageId);}
+    @Transactional(propagation=Propagation.REQUIRES_NEW) public void finish(long messageId,boolean success){jdbc.update("UPDATE chat_mail_log SET status=? WHERE message_id=?",success?"SENT":"FAILED",messageId);}
 }

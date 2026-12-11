@@ -28,13 +28,13 @@ class AdminFrameIntegrationTest {
   mvc.perform(post("/admin/variants/save").with(user("admin").roles("ADMIN"))).andExpect(status().isForbidden());
   mvc.perform(post("/admin/promotions/save").with(user("ordinary").roles("USER")).with(csrf())).andExpect(status().isForbidden());
   String name="G9 forgery "+UUID.randomUUID();mvc.perform(post("/admin/categories/save").with(user("admin").roles("ADMIN")).with(csrf()).param("value",name).param("status","true").param("code","FORGED-G9")).andExpect(status().is3xxRedirection());
-  String code=jdbc.queryForObject("SELECT ma FROM categories WHERE name=?",String.class,name);assertTrue(code.matches("TH[0-9]{3,}"));assertNotEquals("FORGED-G9",code);
+  String code=jdbc.queryForObject("SELECT code FROM categories WHERE name=?",String.class,name);assertTrue(code.matches("TH[0-9]{3,}"));assertNotEquals("FORGED-G9",code);
   System.out.println("GD9 SECURITY cases=8 statuses=302,403,403,403,403,403,403,302; forged code ignored="+code);
  }
  @Test void codesSearchAndReadOnlyFormsAndProductMenu() throws Exception {
   jdbc.update("INSERT promotions(name,discount_type,discount_value,start_date,end_date,status) VALUES(N'Đợt kiểm thử mã riêng','PERCENT',10,'20000101','21000101',1)");
   for(String[] d:List.of(new String[]{"categories","categories"},new String[]{"sizes","sizes"},new String[]{"materials","chat_lieu"},new String[]{"colors","mau_sac"},new String[]{"soles","de_giay"},new String[]{"promotions","promotions"})){
-   var row=jdbc.queryForMap("SELECT TOP 1 id,ma FROM "+d[1]+" ORDER BY id");String html=mvc.perform(get("/admin/"+d[0]).param("keyword",row.get("ma").toString()).with(user("admin").roles("ADMIN"))).andExpect(status().isOk()).andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);assertTrue(html.contains(row.get("ma").toString()),d[0]);
+   var row=jdbc.queryForMap("SELECT TOP 1 id,code FROM "+d[1]+" ORDER BY id");String html=mvc.perform(get("/admin/"+d[0]).param("keyword",row.get("ma").toString()).with(user("admin").roles("ADMIN"))).andExpect(status().isOk()).andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);assertTrue(html.contains(row.get("ma").toString()),d[0]);
    String form=mvc.perform(get("/admin/"+d[0]+"/edit/"+row.get("id")).with(user("admin").roles("ADMIN"))).andExpect(status().isOk()).andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);assertTrue(form.contains("readonly")&&form.contains(row.get("ma").toString()),d[0]+" readonly code");
   }
  }

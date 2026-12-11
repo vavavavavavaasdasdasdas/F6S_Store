@@ -81,7 +81,7 @@ class SaleStatusAndCodeIntegrationTest {
         // Giai đoạn 27 keeps the blocked cart visible inside the checkout order card.
         mvc.perform(get("/checkout").session(session)).andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("data-cart-warning")));
-        var checkout=new CheckoutRequest();checkout.setProvinceId(jdbc.queryForObject("SELECT TOP 1 id FROM tinh_thanh ORDER BY id",Integer.class));checkout.setWardId(jdbc.queryForObject("SELECT TOP 1 id FROM phuong_xa WHERE tinh_thanh_id=? ORDER BY id",Integer.class,checkout.getProvinceId()));checkout.setStreetAddress("Số 12, đường Nguyễn Huệ");checkout.setPaymentMethod("COD");
+        var checkout=new CheckoutRequest();checkout.setProvinceId(jdbc.queryForObject("SELECT TOP 1 id FROM provinces ORDER BY id",Integer.class));checkout.setWardId(jdbc.queryForObject("SELECT TOP 1 id FROM wards WHERE province_id=? ORDER BY id",Integer.class,checkout.getProvinceId()));checkout.setStreetAddress("Số 12, đường Nguyễn Huệ");checkout.setPaymentMethod("COD");
         assertThrows(IllegalArgumentException.class,()->orders.placeOrder(checkout,basket,null,BigDecimal.ZERO));
         assertThrows(IllegalArgumentException.class,()->holds.checkout("admin",hold,basket,request));
         catalog.productStatus(p.getId(),true);assertTrue(ProductSalePolicy.isSelling(v));assertFalse(ProductSalePolicy.isSelling(children.get(1)));

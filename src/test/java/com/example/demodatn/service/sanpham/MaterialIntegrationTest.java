@@ -66,7 +66,7 @@ class MaterialIntegrationTest {
         var cart=List.of(item(a),item(b));var o=orders.createPosOrder(cart,null,employees.findByUser_Username("admin").orElseThrow(),null,"CASH","Tại quầy",BigDecimal.valueOf(300000));
         assertEquals(2,o.getOrderDetails().size());assertEquals(4,a.getQuantity());assertEquals(6,b.getQuantity());assertEquals(0,BigDecimal.valueOf(250000).compareTo(o.getFinalAmount()));
         m.setName("Tên mới "+UUID.randomUUID());materials.flush();
-        assertEquals(original,jdbc.queryForObject("SELECT ten_chat_lieu FROM order_details WHERE order_id=? AND product_variant_id=?",String.class,o.getId(),a.getId()));
+        assertEquals(original,jdbc.queryForObject("SELECT material_name FROM order_details WHERE order_id=? AND product_variant_id=?",String.class,o.getId(),a.getId()));
         var mvc=MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
         for(String url:List.of("/admin/invoices/"+invoices.findByOrder_Id(o.getId()).orElseThrow().getId()))mvc.perform(get(url)).andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.containsString(original)));
     }

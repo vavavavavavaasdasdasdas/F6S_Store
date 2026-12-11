@@ -9,7 +9,7 @@ import lombok.Setter;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "chat_tin_nhan")
+@Table(name = "chat_messages")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -21,14 +21,14 @@ public class ChatMessage {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "hoi_thoai_id", nullable = false)
+    @JoinColumn(name = "conversation_id", nullable = false)
     private ChatConversation conversation;
 
     @Column(nullable = false, length = 20)
     private String sender; // USER or BOT
 
     @org.hibernate.annotations.Nationalized
-    @Column(name = "noi_dung", nullable = false, length = 2000)
+    @Column(name = "content", nullable = false, length = 2000)
     private String noiDung;
 
     @org.hibernate.annotations.Nationalized
@@ -37,11 +37,11 @@ public class ChatMessage {
 
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
-    @org.hibernate.annotations.Nationalized @Column(name="nguoi_gui_loai",length=20,nullable=false) private String senderType="HE_THONG";
-    @Column(name="nguoi_gui_id") private Integer senderId;
-    @org.hibernate.annotations.Nationalized @Column(name="loai",length=20,nullable=false) private String type="VAN_BAN";
-    @org.hibernate.annotations.Nationalized @Column(name="tep_dinh_kem",length=255) private String attachment;
-    @Column(name="da_xem_luc") private LocalDateTime seenAt;
+    @org.hibernate.annotations.Nationalized @Column(name="sender_type",length=20,nullable=false) private String senderType="HE_THONG";
+    @Column(name="sender_id") private Integer senderId;
+    @org.hibernate.annotations.Nationalized @Column(name="message_type",length=20,nullable=false) private String type="VAN_BAN";
+    @org.hibernate.annotations.Nationalized @Column(name="attachment",length=255) private String attachment;
+    @Column(name="seen_at") private LocalDateTime seenAt;
     @Column(name="client_id",length=64) private String clientId;
     @Column(name="ip_address",length=45) private String ipAddress;
     @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "faq_id") private ChatbotFaq faq;

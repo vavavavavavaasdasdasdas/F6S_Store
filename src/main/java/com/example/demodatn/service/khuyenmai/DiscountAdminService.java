@@ -90,7 +90,7 @@ public class DiscountAdminService {
         Integer maxNum = null;
         try {
             maxNum = jdbc.queryForObject(
-                "SELECT MAX(TRY_CAST(SUBSTRING(ma, 3, 20) AS INT)) FROM promotions WHERE ma LIKE 'KM[0-9]%'",
+                "SELECT MAX(TRY_CAST(SUBSTRING(code, 3, 20) AS INT)) FROM promotions WHERE code LIKE 'KM[0-9]%'",
                 Integer.class
             );
         } catch (Exception ignored) {
@@ -141,16 +141,16 @@ public class DiscountAdminService {
         if (f.getId() == null) {
             try {
                 Integer maxNum = jdbc.queryForObject(
-                    "SELECT MAX(TRY_CAST(SUBSTRING(ma, 3, 20) AS INT)) FROM promotions WHERE ma LIKE 'KM[0-9]%'",
+                    "SELECT MAX(TRY_CAST(SUBSTRING(code, 3, 20) AS INT)) FROM promotions WHERE code LIKE 'KM[0-9]%'",
                     Integer.class
                 );
                 int nextVal = (maxNum != null ? maxNum : 0) + 1;
                 Long currentSeq = jdbc.queryForObject(
-                    "SELECT CAST(current_value AS BIGINT) FROM sys.sequences WHERE name = 'promotions_ma_seq'",
+                    "SELECT CAST(current_value AS BIGINT) FROM sys.sequences WHERE name = 'promotions_code_seq'",
                     Long.class
                 );
                 if (currentSeq != null && currentSeq < nextVal) {
-                    jdbc.execute("ALTER SEQUENCE dbo.promotions_ma_seq RESTART WITH " + nextVal);
+                    jdbc.execute("ALTER SEQUENCE dbo.promotions_code_seq RESTART WITH " + nextVal);
                 }
             } catch (Exception ignored) {
             }

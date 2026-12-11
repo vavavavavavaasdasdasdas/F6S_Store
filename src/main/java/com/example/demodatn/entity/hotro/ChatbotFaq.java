@@ -19,25 +19,25 @@ public class ChatbotFaq {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @Column(nullable = false, unique = true, length = 50)
+    @Column(name = "code", nullable = false, unique = true, length = 50)
     private String ma;
 
     @org.hibernate.annotations.Nationalized
-    @Column(name = "cau_hoi", nullable = false, length = 300)
+    @Column(name = "question", nullable = false, length = 300)
     private String cauHoi;
 
     @org.hibernate.annotations.Nationalized
-    @Column(name = "tu_khoa", length = 300)
+    @Column(name = "keywords", length = 300)
     private String tuKhoa;
 
     @org.hibernate.annotations.Nationalized
-    @Column(name = "tra_loi", nullable = false, length = 1500)
+    @Column(name = "answer", nullable = false, length = 1500)
     private String traLoi;
 
-    @Column(name = "hien_thi", nullable = false)
+    @Column(name = "visible", nullable = false)
     private Boolean hienThi = true;
 
-    @Column(name = "doi_tuong", nullable = false, length = 20)
+    @Column(name = "audience", nullable = false, length = 20)
     private String doiTuong = "KHACH";
 
     @ManyToOne(fetch = FetchType.LAZY)

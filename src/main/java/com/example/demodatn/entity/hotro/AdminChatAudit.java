@@ -35,14 +35,14 @@ public class AdminChatAudit {
     @Column(name = "role", nullable = false, length = 50)
     private String role;
 
-    @Column(name = "thoi_gian", nullable = false)
+    @Column(name = "created_at", nullable = false)
     private LocalDateTime thoiGian = LocalDateTime.now();
 
     @org.hibernate.annotations.Nationalized
-    @Column(name = "cau_hoi_tom_tat", nullable = false, length = 500)
+    @Column(name = "question_summary", nullable = false, length = 500)
     private String cauHoiTomTat;
 
-    @Column(name = "cong_cu_da_goi", nullable = false, length = 100)
+    @Column(name = "tools_called", nullable = false, length = 100)
     private String congCuDaGoi;
 
     @Column(name = "session_id", length = 100)

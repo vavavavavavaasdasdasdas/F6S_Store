@@ -248,12 +248,12 @@ public class AdminChatbotToolService {
     @Transactional(readOnly = true)
     public String getLowStockProducts() {
         int threshold = Math.max(0, lowStockThreshold);
-        String sql = "SELECT v.id, v.ma AS variant_code, p.code AS product_code, p.name AS product_name, " +
+        String sql = "SELECT v.id, v.code AS variant_code, p.code AS product_code, p.name AS product_name, " +
                      "s.size_value, c.ten AS color_name, v.quantity " +
                      "FROM product_variants v " +
                      "JOIN products p ON p.id = v.product_id " +
                      "JOIN sizes s ON s.id = v.size_id " +
-                     "JOIN mau_sac c ON c.id = v.mau_sac_id " +
+                     "JOIN colors c ON c.id = v.color_id " +
                      "WHERE v.status = 1 AND p.status = 1 AND v.quantity <= ? " +
                      "ORDER BY v.quantity ASC, v.id ASC";
 
@@ -422,7 +422,7 @@ public class AdminChatbotToolService {
     // ==========================================
     @Transactional(readOnly = true)
     public String getNewSupportTickets() {
-        var counts=jdbc.queryForMap("SELECT COALESCE(SUM(chua_doc_nhan_vien),0) unread,COALESCE(SUM(CASE WHEN assigned_user_id IS NULL AND trang_thai<>N'DA_DONG' THEN 1 ELSE 0 END),0) unassigned FROM chat_hoi_thoai WHERE customer_id IS NOT NULL OR khach_id IS NULL OR legacy_ticket_id IS NOT NULL");
+        var counts=jdbc.queryForMap("SELECT COALESCE(SUM(staff_unread),0) unread,COALESCE(SUM(CASE WHEN assigned_user_id IS NULL AND status<>N'DA_DONG' THEN 1 ELSE 0 END),0) unassigned FROM chat_conversations WHERE customer_id IS NOT NULL OR legacy_customer_id IS NULL OR legacy_ticket_id IS NOT NULL");
         return "Hiện có "+counts.get("unread")+" tin nhắn chưa đọc và "+counts.get("unassigned")+" hội thoại chưa ai nhận.\n\n👉 [Xem chi tiết](/admin/chat)";
     }
 

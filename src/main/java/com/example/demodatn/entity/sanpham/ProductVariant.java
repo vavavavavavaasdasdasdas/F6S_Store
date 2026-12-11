@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ProductVariant {
-    @Column(name="ma",length=20,nullable=false,insertable=false,updatable=false)
+    @Column(name="code",length=20,nullable=false,insertable=false,updatable=false)
     @org.hibernate.annotations.Generated(event=org.hibernate.generator.EventType.INSERT)
     private String code;
 
@@ -26,15 +26,15 @@ public class ProductVariant {
     private Size size;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "chat_lieu_id", nullable = false)
+    @JoinColumn(name = "material_id", nullable = false)
     private Material material;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "mau_sac_id", nullable = false)
+    @JoinColumn(name = "color_id", nullable = false)
     private Color color;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "de_giay_id", nullable = false)
+    @JoinColumn(name = "sole_id", nullable = false)
     private Sole sole;
 
     @Column(nullable = false)

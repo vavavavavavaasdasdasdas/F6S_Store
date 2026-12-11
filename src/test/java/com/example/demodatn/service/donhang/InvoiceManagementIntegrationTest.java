@@ -45,7 +45,7 @@ class InvoiceManagementIntegrationTest {
         com.example.demodatn.TestDatabaseGuard.check(jdbc);mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
         variantId = new org.springframework.transaction.support.TransactionTemplate(fixtureTransactions)
                 .execute(tx -> com.example.demodatn.CatalogTestFixtures.variant(jdbc));
-        var w = jdbc.queryForMap("SELECT TOP 1 id, tinh_thanh_id FROM phuong_xa ORDER BY id");
+        var w = jdbc.queryForMap("SELECT TOP 1 id, province_id FROM wards ORDER BY id");
         wardId = ((Number) w.get("id")).intValue();
         provinceId = ((Number) w.get("tinh_thanh_id")).intValue();
         initialStock = getStock();
@@ -112,7 +112,7 @@ class InvoiceManagementIntegrationTest {
                 .andExpect(status().is3xxRedirection());
 
         assertEquals("CONFIRMED", jdbc.queryForObject("SELECT status FROM orders WHERE id=?", String.class, order.getId()));
-        assertEquals(1, jdbc.queryForObject("SELECT da_tru_kho FROM orders WHERE id=?", Integer.class, order.getId()));
+        assertEquals(1, jdbc.queryForObject("SELECT stock_deducted FROM orders WHERE id=?", Integer.class, order.getId()));
         assertEquals(initialStock - 1, getStock());
 
         // 3. CONFIRMED -> PREPARING
@@ -172,7 +172,7 @@ class InvoiceManagementIntegrationTest {
                 .andExpect(flash().attributeExists("message"));
 
         assertEquals("CANCELLED", jdbc.queryForObject("SELECT status FROM orders WHERE id=?", String.class, order.getId()));
-        assertEquals(0, jdbc.queryForObject("SELECT da_tru_kho FROM orders WHERE id=?", Integer.class, order.getId()));
+        assertEquals(0, jdbc.queryForObject("SELECT stock_deducted FROM orders WHERE id=?", Integer.class, order.getId()));
         // Stock restored!
         assertEquals(initialStock, getStock());
     }
@@ -204,7 +204,7 @@ class InvoiceManagementIntegrationTest {
                 .andExpect(flash().attributeExists("message"));
 
         assertEquals("DELIVERY_FAILED", jdbc.queryForObject("SELECT status FROM orders WHERE id=?", String.class, order.getId()));
-        assertEquals(0, jdbc.queryForObject("SELECT da_tru_kho FROM orders WHERE id=?", Integer.class, order.getId()));
+        assertEquals(0, jdbc.queryForObject("SELECT stock_deducted FROM orders WHERE id=?", Integer.class, order.getId()));
         // Stock restored!
         assertEquals(initialStock, getStock());
     }

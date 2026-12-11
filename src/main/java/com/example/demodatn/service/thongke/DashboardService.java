@@ -119,16 +119,16 @@ public class DashboardService {
         data.put("reviewSummary", repository.reviewSummary(from, until, categoryId));
         data.put("topRatedProducts", repository.topRatedProducts(from, until, categoryId));
         data.put("recentReviews", repository.recentReviews(from, until, categoryId));
-        String revSql = "SELECT d.id, d.ma, d.so_sao, d.noi_dung, d.created_at, p.id AS product_id, p.code AS product_code, p.name AS product_name, c.full_name AS customer_name FROM danh_gia d JOIN products p ON p.id=d.product_id JOIN customers c ON c.id=d.customer_id WHERE d.hien_thi=1 AND d.created_at>=? AND d.created_at<? AND (? IS NULL OR p.category_id=?) ORDER BY d.created_at DESC, d.id DESC";
-        String revCountSql = "SELECT COUNT_BIG(*) FROM danh_gia d JOIN products p ON p.id=d.product_id WHERE d.hien_thi=1 AND d.created_at>=? AND d.created_at<? AND (? IS NULL OR p.category_id=?)";
+        String revSql = "SELECT d.id, d.code, d.rating, d.content, d.created_at, p.id AS product_id, p.code AS product_code, p.name AS product_name, c.full_name AS customer_name FROM reviews d JOIN products p ON p.id=d.product_id JOIN customers c ON c.id=d.customer_id WHERE d.visible=1 AND d.created_at>=? AND d.created_at<? AND (? IS NULL OR p.category_id=?) ORDER BY d.created_at DESC, d.id DESC";
+        String revCountSql = "SELECT COUNT_BIG(*) FROM reviews d JOIN products p ON p.id=d.product_id WHERE d.visible=1 AND d.created_at>=? AND d.created_at<? AND (? IS NULL OR p.category_id=?)";
         Page<Map<String, Object>> rvPage = pagination.sql(jdbc, revSql, revCountSql, Arrays.asList(prodFilterArgs), reviewPage);
         data.put("reviews", rvPage.getContent());
         data.put("reviewPage", rvPage);
 
         // Favorites (Block 8) - filtered by date and brand; independent of sales channel
         data.put("favoriteSummary", repository.favoriteSummary(from, until, categoryId));
-        String favSql = "SELECT p.id, p.code, p.name, p.image_url, COUNT_BIG(*) AS favorite_count FROM yeu_thich y JOIN products p ON p.id=y.product_id WHERE y.created_at>=? AND y.created_at<? AND (? IS NULL OR p.category_id=?) GROUP BY p.id, p.code, p.name, p.image_url ORDER BY favorite_count DESC, p.id";
-        String favCountSql = "SELECT COUNT_BIG(*) FROM (SELECT p.id FROM yeu_thich y JOIN products p ON p.id=y.product_id WHERE y.created_at>=? AND y.created_at<? AND (? IS NULL OR p.category_id=?) GROUP BY p.id) f_ranks";
+        String favSql = "SELECT p.id, p.code, p.name, p.image_url, COUNT_BIG(*) AS favorite_count FROM favorites y JOIN products p ON p.id=y.product_id WHERE y.created_at>=? AND y.created_at<? AND (? IS NULL OR p.category_id=?) GROUP BY p.id, p.code, p.name, p.image_url ORDER BY favorite_count DESC, p.id";
+        String favCountSql = "SELECT COUNT_BIG(*) FROM (SELECT p.id FROM favorites y JOIN products p ON p.id=y.product_id WHERE y.created_at>=? AND y.created_at<? AND (? IS NULL OR p.category_id=?) GROUP BY p.id) f_ranks";
         Page<Map<String, Object>> fvPage = pagination.sql(jdbc, favSql, favCountSql, Arrays.asList(prodFilterArgs), favoritePage);
         data.put("topFavoriteProducts", fvPage.getContent());
         data.put("favoritePage", fvPage);
@@ -136,7 +136,7 @@ public class DashboardService {
         // Low stock (Block 9) - filtered by threshold, brand, and inventory movement in period; independent of sales channel
         int safeThreshold = Math.max(0, threshold);
         Object[] lowStockArgs = {safeThreshold, categoryId, categoryId, from, until};
-        String lowSql = "SELECT v.id, v.ma AS variant_code, p.code, p.name, s.size_value, m.ten AS material_name, c.ten AS color_name, sole.ten AS sole_name, v.quantity FROM product_variants v JOIN products p ON p.id=v.product_id JOIN sizes s ON s.id=v.size_id JOIN chat_lieu m ON m.id=v.chat_lieu_id JOIN mau_sac c ON c.id=v.mau_sac_id JOIN de_giay sole ON sole.id=v.de_giay_id WHERE v.status=1 AND p.status=1 AND v.quantity <= ? AND (? IS NULL OR p.category_id=?) AND EXISTS (SELECT 1 FROM inventory_logs l WHERE l.variant_id=v.id AND l.created_at >= ? AND l.created_at < ?) ORDER BY v.quantity, v.id";
+        String lowSql = "SELECT v.id, v.code AS variant_code, p.code, p.name, s.size_value, m.name AS material_name, c.name AS color_name, sole.name AS sole_name, v.quantity FROM product_variants v JOIN products p ON p.id=v.product_id JOIN sizes s ON s.id=v.size_id JOIN materials m ON m.id=v.material_id JOIN colors c ON c.id=v.color_id JOIN soles sole ON sole.id=v.sole_id WHERE v.status=1 AND p.status=1 AND v.quantity <= ? AND (? IS NULL OR p.category_id=?) AND EXISTS (SELECT 1 FROM inventory_logs l WHERE l.variant_id=v.id AND l.created_at >= ? AND l.created_at < ?) ORDER BY v.quantity, v.id";
         String lowCountSql = "SELECT COUNT_BIG(*) FROM product_variants v JOIN products p ON p.id=v.product_id WHERE v.status=1 AND p.status=1 AND v.quantity <= ? AND (? IS NULL OR p.category_id=?) AND EXISTS (SELECT 1 FROM inventory_logs l WHERE l.variant_id=v.id AND l.created_at >= ? AND l.created_at < ?)";
         Page<Map<String, Object>> lsPage = pagination.sql(jdbc, lowSql, lowCountSql, Arrays.asList(lowStockArgs), lowStockPage);
         data.put("lowStock", lsPage.getContent());

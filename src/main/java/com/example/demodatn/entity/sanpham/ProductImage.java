@@ -13,11 +13,11 @@ public class ProductImage {
     @ManyToOne(fetch=FetchType.LAZY, optional=false)
     @JoinColumn(name="product_id", nullable=false)
     private Product product;
-    @Column(name="duong_dan", nullable=false, length=2048, columnDefinition="nvarchar(2048)")
+    @Column(name="image_path", nullable=false, length=2048, columnDefinition="nvarchar(2048)")
     @org.hibernate.annotations.Nationalized private String path;
-    @Column(name="thu_tu", nullable=false)
+    @Column(name="sort_order", nullable=false)
     private int position;
-    @Column(name="la_anh_chinh", nullable=false)
+    @Column(name="is_main", nullable=false)
     private boolean main;
     public String getDisplayPath() { return ProductMedia.source(path); }
 }

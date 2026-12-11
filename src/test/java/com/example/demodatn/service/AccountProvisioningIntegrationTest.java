@@ -49,7 +49,7 @@ class AccountProvisioningIntegrationTest {
     }
     @AfterAll static void close(){SMTP.stop();}
     CustomerDto form() {
-        String token=UUID.randomUUID().toString().substring(0,8);var f=new CustomerDto();f.setProvinceId(jdbc.queryForObject("SELECT TOP 1 id FROM tinh_thanh ORDER BY id",Integer.class));f.setWardId(jdbc.queryForObject("SELECT TOP 1 id FROM phuong_xa WHERE tinh_thanh_id=? ORDER BY id",Integer.class,f.getProvinceId()));f.setStreetAddress("Số 12, đường Nguyễn Huệ");
+        String token=UUID.randomUUID().toString().substring(0,8);var f=new CustomerDto();f.setProvinceId(jdbc.queryForObject("SELECT TOP 1 id FROM provinces ORDER BY id",Integer.class));f.setWardId(jdbc.queryForObject("SELECT TOP 1 id FROM wards WHERE province_id=? ORDER BY id",Integer.class,f.getProvinceId()));f.setStreetAddress("Số 12, đường Nguyễn Huệ");
         f.setCustomerCode("G4-"+token);f.setFullName("Nguyễn Văn Ánh");f.setEmail(token+"@example.test");
         f.setPhone("09"+String.format("%08d",Math.floorMod(token.hashCode(),100000000)));f.setAddress("Số 12, đường Lê Lợi, Đà Nẵng");f.setStreetAddress("Số 12, đường Lê Lợi, Đà Nẵng");
         SMTP.setUser(f.getEmail(),token,token);return f;

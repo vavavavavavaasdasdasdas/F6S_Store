@@ -16,7 +16,7 @@ public class SupportChatEvents {
     public record Typing(Long conversationId,String senderType) {}
     @TransactionalEventListener(phase=TransactionPhase.AFTER_COMMIT)
     public void committed(Changed event) {
-        var targets=jdbc.queryForList("SELECT DISTINCT h.id FROM chat_hoi_thoai source JOIN chat_hoi_thoai h ON h.id=source.id OR COALESCE(source.customer_id,source.khach_id)=COALESCE(h.customer_id,h.khach_id) WHERE source.id=?",Long.class,event.conversationId());
+        var targets=jdbc.queryForList("SELECT DISTINCT h.id FROM chat_conversations source JOIN chat_conversations h ON h.id=source.id OR COALESCE(source.customer_id,source.legacy_customer_id)=COALESCE(h.customer_id,h.legacy_customer_id) WHERE source.id=?",Long.class,event.conversationId());
         for(var id:targets)messaging.convertAndSend("/topic/support/"+id,(Object)Map.of("type",event.type()));
         messaging.convertAndSend("/topic/support-staff",(Object)Map.of("id",event.conversationId(),"type",event.type()));
     }

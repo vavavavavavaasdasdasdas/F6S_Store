@@ -63,7 +63,7 @@ public class SupportChatApiController {
         if(!chat.identity(actor(request)).staff())throw new org.springframework.web.server.ResponseStatusException(HttpStatus.FORBIDDEN);
         if(!status.isBlank()&&!Set.of("MOI","DANG_XU_LY","DA_DONG").contains(status))throw new IllegalArgumentException("Trạng thái không hợp lệ.");
         String query=q.trim().replace("!","!!").replace("%","!%").replace("_","!_");
-        return jdbc.queryForList("SELECT id,ma,ho_ten,trang_thai,nhan_vien_phu_trach_id,last_message_at,chua_doc_nhan_vien FROM chat_hoi_thoai WHERE (customer_id IS NOT NULL OR khach_id IS NULL) AND (?='' OR trang_thai=?) AND (ma LIKE ? ESCAPE '!' OR ho_ten LIKE ? ESCAPE '!') ORDER BY last_message_at DESC,id DESC OFFSET ? ROWS FETCH NEXT 12 ROWS ONLY",status,status,"%"+query+"%","%"+query+"%",Math.max(0,Math.min(page,10000))*12);
+        return jdbc.queryForList("SELECT id,code AS ma,full_name AS ho_ten,status AS trang_thai,employee_id AS nhan_vien_phu_trach_id,last_message_at,staff_unread AS chua_doc_nhan_vien FROM chat_conversations WHERE (customer_id IS NOT NULL OR legacy_customer_id IS NULL) AND (?='' OR status=?) AND (code LIKE ? ESCAPE '!' OR full_name LIKE ? ESCAPE '!') ORDER BY last_message_at DESC,id DESC OFFSET ? ROWS FETCH NEXT 12 ROWS ONLY",status,status,"%"+query+"%","%"+query+"%",Math.max(0,Math.min(page,10000))*12);
     }
     @PostMapping("/admin/support-chat/{id}/claim") public Object claim(@PathVariable Long id,HttpServletRequest request){chat.claim(id,actor(request),false);return Map.of("claimed",true);}
     @PostMapping("/admin/support-chat/{id}/close") public Object close(@PathVariable Long id,HttpServletRequest request){chat.claim(id,actor(request),true);return Map.of("closed",true);}
