@@ -249,7 +249,7 @@ public class AdminChatbotToolService {
     public String getLowStockProducts() {
         int threshold = Math.max(0, lowStockThreshold);
         String sql = "SELECT v.id, v.code AS variant_code, p.code AS product_code, p.name AS product_name, " +
-                     "s.size_value, c.ten AS color_name, v.quantity " +
+                     "s.size_value, c.name AS color_name, v.quantity " +
                      "FROM product_variants v " +
                      "JOIN products p ON p.id = v.product_id " +
                      "JOIN sizes s ON s.id = v.size_id " +
