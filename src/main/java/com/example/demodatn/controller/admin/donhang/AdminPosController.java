@@ -409,7 +409,6 @@ public class AdminPosController {
                 item.setPromotionName(pInfo.getPromotionName());
                 item.setPromotionDiscountLabel(pInfo.getDiscountLabel());
             }
-            session.removeAttribute("posCheckoutToken");
             pricing.refreshCart(cart);
             syncLoadedHold(session, principal);
             stockReservations.notifyVariantsChanged(List.of(variant.getId()));
@@ -482,7 +481,6 @@ public class AdminPosController {
                     item.setPromotionName(pInfo.getPromotionName());
                     item.setPromotionDiscountLabel(pInfo.getDiscountLabel());
                 }
-                session.removeAttribute("posCheckoutToken");
                 pricing.refreshCart(cart);
                 syncLoadedHold(session, principal);
                 stockReservations.notifyVariantsChanged(List.of(v.getId()));
@@ -558,7 +556,6 @@ public class AdminPosController {
                 var item = cart(session).stream().filter(i -> i.getVariantId().equals(variantId)).findFirst()
                         .orElseThrow(() -> new IllegalArgumentException("Sản phẩm không còn trong giỏ."));
                 item.setQuantity(quantity);
-                session.removeAttribute("posCheckoutToken");
                 pricing.refreshCart(cart(session));
                 syncLoadedHold(session, principal);
                 stockReservations.notifyVariantsChanged(List.of(variantId));
@@ -599,7 +596,6 @@ public class AdminPosController {
                          HttpSession session, Principal principal) {
         synchronized (session) {
             cart(session).removeIf(i -> i.getVariantId().equals(variantId));
-            session.removeAttribute("posCheckoutToken");
             pricing.refreshCart(cart(session));
             syncLoadedHold(session, principal);
             stockReservations.notifyVariantsChanged(List.of(variantId));
