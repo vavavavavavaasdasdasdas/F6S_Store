@@ -92,4 +92,45 @@
     </div>
 </dialog>
 
-</article><script src="/js/sua-bien-the-san-pham.js" defer></script></section></body></html>
+</article>
+<script src="/js/sua-bien-the-san-pham.js" defer></script>
+<script>
+(() => {
+    if (typeof EventSource === 'undefined') return;
+    const es = new EventSource('/api/stock/stream');
+    es.addEventListener('stock-update', (ev) => {
+        try {
+            const items = JSON.parse(ev.data || '[]');
+            if (!Array.isArray(items) || !items.length) return;
+            let touched = false;
+            items.forEach((it) => {
+                const row = document.querySelector(`tr[data-variant-row="${it.variantId}"]`);
+                if (!row) return;
+                const qtyInput = row.querySelector('input[name="quantity"]');
+                const qtyTd = qtyInput ? qtyInput.closest('td') : null;
+                const qtySpan = qtyTd ? qtyTd.querySelector('span[data-read]') : null;
+                const newQty = Math.max(0, Number(it.availableQuantity ?? 0));
+                if (qtySpan) qtySpan.textContent = String(newQty);
+                if (qtyInput && document.activeElement !== qtyInput) qtyInput.value = String(newQty);
+                const adjustBtn = row.querySelector('[data-variant-adjust]');
+                if (adjustBtn) adjustBtn.dataset.qty = String(newQty);
+                touched = true;
+            });
+            if (touched) {
+                let total = 0;
+                document.querySelectorAll('tr[data-variant-row]').forEach((row) => {
+                    const statusSpan = row.querySelector('select[name="status"]')?.closest('td')?.querySelector('span[data-read]');
+                    if (statusSpan && statusSpan.textContent.trim() === 'Ngừng bán') return;
+                    const qtySpan = row.querySelector('input[name="quantity"]')?.closest('td')?.querySelector('span[data-read]');
+                    const n = parseInt(qtySpan?.textContent || '0', 10);
+                    if (!Number.isNaN(n)) total += n;
+                });
+                const totalEl = document.querySelector('[data-product-total-stock]');
+                if (totalEl) totalEl.textContent = String(total);
+            }
+        } catch (e) {}
+    });
+    window.addEventListener('beforeunload', () => es.close());
+})();
+</script>
+</section></body></html>

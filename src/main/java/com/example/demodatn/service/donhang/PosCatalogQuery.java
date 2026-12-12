@@ -52,7 +52,7 @@ public class PosCatalogQuery {
             }
             return cb.and(preds.toArray(new Predicate[0]));
         };
-        return variantsRepo.findAll(filter, PageRequest.of(Math.max(0, page), 12, Sort.by("product.name", "id")));
+        return variantsRepo.findAll(filter, PageRequest.of(Math.max(0, page), 12, Sort.by(Sort.Order.desc("product.id"), Sort.Order.desc("id"))));
     }
     public Page<Product> products(String q,Integer category,Object page) {
         return products(q, category, null, null, page);
