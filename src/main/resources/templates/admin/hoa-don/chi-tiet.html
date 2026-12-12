@@ -82,7 +82,7 @@
                 <dd class="col-sm-7" th:text="${o.email ?: (o.customer != null ? o.customer.email : '—')}"></dd>
 
                 <!-- Thông tin người nhận nếu là đơn trực tuyến -->
-                <th:block th:if="${o.orderType == 'ONLINE' or o.province != null or (o.shippingAddressSnapshot != null and !#strings.isEmpty(o.shippingAddressSnapshot))}">
+                <th:block th:if="${o.orderType == 'ONLINE' or o.province != null}">
                     <dt class="col-sm-5 text-muted">Người nhận hàng:</dt>
                     <dd class="col-sm-7" th:text="${o.receiverName ?: invoice.customerName}"></dd>
 
@@ -116,7 +116,7 @@
     </div>
 
     <!-- KHỐI ĐƠN TRỰC TUYẾN: TIẾN TRÌNH & XỬ LÝ (KHÔNG HIỆN CHO POS) -->
-    <th:block th:if="${o.orderType == 'ONLINE' or o.province != null or (o.shippingAddressSnapshot != null and !#strings.isEmpty(o.shippingAddressSnapshot))}">
+    <th:block th:if="${o.orderType == 'ONLINE' or o.province != null}">
         <!-- 1. Timeline tiến trình các bước -->
         <section class="admin-panel order-tracking mb-3" aria-label="Tiến trình giao hàng trực tuyến">
             <div class="panel-heading">
