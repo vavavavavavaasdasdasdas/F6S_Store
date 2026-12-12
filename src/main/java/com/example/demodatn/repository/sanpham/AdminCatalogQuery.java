@@ -11,6 +11,7 @@ import java.util.*;
 public class AdminCatalogQuery {
     private final JdbcTemplate jdbc;
     private final com.example.demodatn.util.Pagination pagination;
+    private final com.example.demodatn.service.donhang.PosStockReservationService stockReservations;
 
     private static String likePattern(String raw) {
         return "%" + raw.trim().replace("!","!!").replace("%","!%").replace("_","!_").replace("[","![") + "%";
@@ -85,12 +86,34 @@ public class AdminCatalogQuery {
                     product.put(attr[2].replace("_names","_extra"),Math.max(0,names.size()-3));
                 }
             }
+            Map<Integer, Integer> reserved = stockReservations.reservedMap();
+            if (!reserved.isEmpty()) {
+                var vRows = jdbc.queryForList("SELECT id, product_id, quantity FROM product_variants WHERE status=1 AND product_id IN (" + placeholders + ")", ids.toArray());
+                Map<Object, Long> availByProduct = new HashMap<>();
+                for (var vr : vRows) {
+                    int vid = ((Number) vr.get("id")).intValue();
+                    int qty = vr.get("quantity") != null ? ((Number) vr.get("quantity")).intValue() : 0;
+                    long avail = Math.max(0L, qty - reserved.getOrDefault(vid, 0));
+                    availByProduct.merge(vr.get("product_id"), avail, Long::sum);
+                }
+                for (var product : result) {
+                    product.put("stock", availByProduct.getOrDefault(product.get("id"), 0L));
+                }
+            }
         }
         return result;
     }
 
     public Long productStock(Integer id) {
-        return jdbc.queryForObject("SELECT COALESCE(SUM(CASE WHEN status=1 THEN CAST(quantity AS bigint) ELSE 0 END),0) FROM product_variants WHERE product_id=?",Long.class,id);
+        Map<Integer, Integer> reserved = stockReservations.reservedMap();
+        var rows = jdbc.queryForList("SELECT id, quantity FROM product_variants WHERE status=1 AND product_id=?", id);
+        long total = 0L;
+        for (var r : rows) {
+            int vid = ((Number) r.get("id")).intValue();
+            int qty = r.get("quantity") != null ? ((Number) r.get("quantity")).intValue() : 0;
+            total += Math.max(0L, qty - reserved.getOrDefault(vid, 0));
+        }
+        return total;
     }
     public List<Map<String,Object>> variants(Integer productId, String stock, int threshold) {
         return variantsPage(productId,stock,threshold,0).getContent();
@@ -122,7 +145,16 @@ public class AdminCatalogQuery {
         if ("in".equals(stock)) { sql += " AND v.quantity > ?"; args.add(threshold); }
         if ("low".equals(stock)) { sql += " AND v.quantity > 0 AND v.quantity <= ?"; args.add(threshold); }
         if ("out".equals(stock)) sql += " AND v.quantity=0";
-        return pagination.sql(jdbc,sql+" ORDER BY p.id DESC,s.size_value,v.id","SELECT COUNT_BIG(*) "+sql.substring(sql.indexOf("FROM product_variants")),args,page);
+        Page<Map<String,Object>> pageResult = pagination.sql(jdbc,sql+" ORDER BY p.id DESC,s.size_value,v.id","SELECT COUNT_BIG(*) "+sql.substring(sql.indexOf("FROM product_variants")),args,page);
+        Map<Integer, Integer> reserved = stockReservations.reservedMap();
+        if (!reserved.isEmpty() && !pageResult.isEmpty()) {
+            for (var row : pageResult.getContent()) {
+                int vid = ((Number) row.get("id")).intValue();
+                int qty = row.get("quantity") != null ? ((Number) row.get("quantity")).intValue() : 0;
+                row.put("quantity", Math.max(0, qty - reserved.getOrDefault(vid, 0)));
+            }
+        }
+        return pageResult;
     }
 
     public List<Map<String,Object>> history(Integer variantId){return history(variantId,0).getContent();}

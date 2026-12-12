@@ -834,7 +834,7 @@ public class AdminPosController {
                     return "redirect:/admin/invoices/" + invoice.getId();
                 }
                 flash.addFlashAttribute("message", "Thanh toán thành công!");
-                return "redirect:/admin/invoices/" + order.getId();
+                return "redirect:/admin/orders/" + order.getId();
             } catch (org.springframework.web.server.ResponseStatusException ex) {
                 throw ex;
             } catch (IllegalArgumentException ex) {
