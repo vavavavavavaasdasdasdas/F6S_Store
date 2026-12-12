@@ -1785,6 +1785,17 @@
                     if (transferAmountField) transferAmountField.value = transferVal;
                 }
             }
+            if (paymentForm.dataset.confirmed !== 'true' && typeof window.adminConfirm === 'function') {
+                e.preventDefault();
+                const title = isDelivery ? 'Xác nhận tạo đơn giao hàng' : 'Xác nhận thanh toán';
+                const msg = `Tổng thanh toán: ${formatVND(finalAmount)}. Bạn có chắc chắn muốn hoàn tất đơn hàng này không?`;
+                window.adminConfirm(title, msg, 'Xác nhận').then((ok) => {
+                    if (ok) {
+                        paymentForm.dataset.confirmed = 'true';
+                        paymentForm.submit();
+                    }
+                });
+            }
         });
     }
 
