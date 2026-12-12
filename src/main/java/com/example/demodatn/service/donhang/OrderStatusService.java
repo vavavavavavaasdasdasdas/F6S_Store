@@ -90,7 +90,7 @@ public class OrderStatusService {
     public void place(Order order) {
         if(order.getId()!=null)throw new IllegalArgumentException("Đơn hàng đã được tạo.");
         boolean pos="POS".equals(order.getOrderType());
-        if(!pos && !"COD".equals(order.getPaymentMethod()) && !bankTransfer(order) && !"VNPAY".equals(order.getPaymentMethod()))
+        if(!pos && !"COD".equals(order.getPaymentMethod()) && !"CASH".equals(order.getPaymentMethod()) && !bankTransfer(order) && !"VNPAY".equals(order.getPaymentMethod()))
             throw new IllegalArgumentException("Phương thức thanh toán không hợp lệ.");
         order.setStatus(pos?"CONFIRMED":"PENDING");
         order.setPaymentStatus((pos && !"VNPAY".equals(order.getPaymentMethod()) && !"COMBINED".equals(order.getPaymentMethod()))?"PAID":"UNPAID");
