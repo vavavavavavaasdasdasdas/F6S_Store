@@ -972,6 +972,8 @@
     const btnCheckout = document.querySelector('#btn-pos-checkout');
 
     let currentDiscount = 0;
+    let currentShippingFee = 0;
+    let currentFreeShip = false;
     let appliedVoucherCode = (voucherCodeHidden?.value || voucherInput?.value || '').trim();
     let appliedVoucherName = '';
     let voucherManuallyCleared = false;
@@ -1162,8 +1164,70 @@
     }
 
     function getFinalTotal() {
-        return Math.max(0, getSubtotal() - currentDiscount);
+        const goodsAfterDiscount = Math.max(0, getSubtotal() - currentDiscount);
+        const ship = (deliverySwitch?.checked && getSubtotal() > 0) ? currentShippingFee : 0;
+        return goodsAfterDiscount + ship;
     }
+
+    async function refreshPosShippingFee() {
+        const feeRows = document.querySelector('#pos-delivery-fee-rows');
+        const goodsEl = document.querySelector('#pos-goods-subtotal');
+        const shipEl = document.querySelector('#pos-shipping-fee');
+        const origEl = document.querySelector('#pos-subtotal-original');
+        const isDel = Boolean(deliverySwitch?.checked);
+        const baseOrig = origEl ? parseVND(origEl.dataset.subtotalOriginal || origEl.textContent) : getSubtotal();
+
+        if (!isDel) {
+            currentShippingFee = 0;
+            currentFreeShip = false;
+            if (feeRows) feeRows.classList.add('d-none');
+            if (origEl) origEl.textContent = formatVND(baseOrig);
+            recalculateTotals();
+            return;
+        }
+        if (feeRows) feeRows.classList.remove('d-none');
+        if (goodsEl) goodsEl.textContent = formatVND(baseOrig);
+
+        const provinceId = document.querySelector('#pos-del-province')?.value || '';
+        const wardId = document.querySelector('#pos-del-ward')?.value || '';
+        const streetAddress = document.querySelector('#pos-street')?.value || '';
+        if (!provinceId || getSubtotal() <= 0) {
+            currentShippingFee = 0;
+            currentFreeShip = false;
+            if (shipEl) shipEl.textContent = '0 đ';
+            if (origEl) origEl.textContent = formatVND(baseOrig);
+            recalculateTotals();
+            return;
+        }
+        try {
+            const fd = new URLSearchParams();
+            fd.set('scope', 'admin');
+            fd.set('provinceId', provinceId);
+            if (wardId) fd.set('wardId', wardId);
+            if (streetAddress) fd.set('streetAddress', streetAddress);
+            if (appliedVoucherCode) fd.set('voucherCode', appliedVoucherCode);
+            const res = await fetch('/shipping/quote', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8', ...csrfHeaders() },
+                body: fd.toString()
+            });
+            if (res.ok) {
+                const data = await res.json();
+                currentFreeShip = Boolean(data.freeShip);
+                currentShippingFee = currentFreeShip ? 0 : (Number(data.shippingFee) || 0);
+                if (shipEl) {
+                    shipEl.textContent = currentFreeShip ? 'Miễn phí' : formatVND(currentShippingFee);
+                    shipEl.className = currentFreeShip ? 'text-success' : 'text-primary';
+                }
+                if (origEl) origEl.textContent = formatVND(baseOrig + currentShippingFee);
+            }
+        } catch (e) {}
+        recalculateTotals();
+    }
+
+    document.querySelector('#pos-del-province')?.addEventListener('change', () => setTimeout(refreshPosShippingFee, 120));
+    document.querySelector('#pos-del-ward')?.addEventListener('change', refreshPosShippingFee);
+    deliverySwitch?.addEventListener('change', () => setTimeout(refreshPosShippingFee, 80));
 
     function recalculateTotals() {
         const finalAmount = getFinalTotal();

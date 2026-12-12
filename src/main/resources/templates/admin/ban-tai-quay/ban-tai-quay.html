@@ -311,9 +311,21 @@
 
                     <!-- Tóm tắt số tiền -->
                     <div class="pos-summary mb-3">
+                        <!-- 2 dòng Tiền hàng và Phí ship (hiện khi bật Giao hàng) -->
+                        <div id="pos-delivery-fee-rows" th:classappend="${posCheckoutRequest.delivery} ? '' : 'd-none'">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="text-muted">Tiền hàng:</span>
+                                <strong id="pos-goods-subtotal" th:text="${@money.format(originalTotal) + ' đ'}">0 đ</strong>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="text-muted">Phí ship:</span>
+                                <strong id="pos-shipping-fee" class="text-primary">0 đ</strong>
+                            </div>
+                        </div>
+
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <span class="text-muted">Tổng tiền hàng:</span>
-                            <strong id="pos-subtotal-original" data-subtotal-original="${originalTotal != null ? originalTotal.longValue() : 0}"
+                            <strong id="pos-subtotal-original" th:data-subtotal-original="${originalTotal != null ? originalTotal.longValue() : 0}"
                                     th:text="${@money.format(originalTotal) + ' đ'}">0 đ</strong>
                         </div>
 
