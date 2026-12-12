@@ -202,12 +202,12 @@
 <tbody>
 <tr th:each="row, rowIndex : ${dashboard.reviews}">
 <td class="row-number" th:text="${dashboard.reviewPage.number * dashboard.reviewPage.size + rowIndex.count}"></td>
-<td th:text="${row.ma}"></td>
+<td th:text="${row.code}"></td>
 <td th:text="${row.product_code}"></td>
 <td><a th:href="@{/admin/products-crud/view/{id}(id=${row.product_id})}" th:text="${row.product_name}"></a></td>
 <td th:text="${row.customer_name}"></td>
-<td><span th:text="${row.so_sao} + ' ★'"></span></td>
-<td th:text="${row.noi_dung}"></td>
+<td><span th:text="${row.rating} + ' ★'"></span></td>
+<td th:text="${row.content}"></td>
 <td th:text="${#strings.substring(row.created_at.toString(),0,16)}"></td>
 </tr>
 <tr th:if="${#lists.isEmpty(dashboard.reviews)}"><td colspan="8" class="chart-empty">Chưa có đánh giá trong kỳ lọc.</td></tr>

@@ -108,7 +108,7 @@ public class AdminCatalogQuery {
         String sql = "SELECT v.code AS variant_code,v.id,v.product_id,v.size_id,v.material_id,v.color_id,v.sole_id,p.code,p.name,s.size_value,m.name AS material_name,cl.name AS color_name,cl.hex_code AS color_hex,sole.name AS sole_name,v.price,v.quantity,v.status,CAST(CASE WHEN EXISTS(SELECT 1 FROM order_details od WHERE od.product_variant_id=v.id) OR EXISTS(SELECT 1 FROM pos_held_items hi WHERE hi.variant_id=v.id) THEN 0 ELSE 1 END AS bit) AS can_delete FROM product_variants v JOIN products p ON p.id=v.product_id JOIN sizes s ON s.id=v.size_id JOIN materials m ON m.id=v.material_id JOIN colors cl ON cl.id=v.color_id JOIN soles sole ON sole.id=v.sole_id WHERE 1=1";
         List<Object> args = new ArrayList<>();
         if (keyword != null && !keyword.isBlank()) {
-            sql += " AND (p.code LIKE ? ESCAPE '!' OR p.name LIKE ? ESCAPE '!' OR s.size_value LIKE ? ESCAPE '!' OR m.ten LIKE ? ESCAPE '!' OR v.ma LIKE ? ESCAPE '!')";
+            sql += " AND (p.code LIKE ? ESCAPE '!' OR p.name LIKE ? ESCAPE '!' OR s.size_value LIKE ? ESCAPE '!' OR m.name LIKE ? ESCAPE '!' OR v.code LIKE ? ESCAPE '!')";
             String pattern = likePattern(keyword);
             args.add(pattern); args.add(pattern); args.add(pattern); args.add(pattern); args.add(pattern);
         }
@@ -139,7 +139,7 @@ public class AdminCatalogQuery {
         if(soleId!=null){from+=" AND v.sole_id=? ";args.add(soleId);}
         if(materialId!=null){from+=" AND v.material_id=? ";args.add(materialId);}
         if(keyword!=null && !keyword.isBlank()) {
-            from+=" AND (p.code LIKE ? ESCAPE '!' OR p.name LIKE ? ESCAPE '!' OR l.reason LIKE ? ESCAPE '!' OR v.ma LIKE ? ESCAPE '!') ";
+            from+=" AND (p.code LIKE ? ESCAPE '!' OR p.name LIKE ? ESCAPE '!' OR l.reason LIKE ? ESCAPE '!' OR v.code LIKE ? ESCAPE '!') ";
             String pattern=likePattern(keyword);
             args.add(pattern);args.add(pattern);args.add(pattern);args.add(pattern);
         }
