@@ -1186,7 +1186,7 @@
         }
 
         const method = document.querySelector('input[name="paymentMethod"]:checked')?.value || (deliverySwitch?.checked ? 'COD' : 'CASH');
-        if (method === 'CASH') {
+        if (method === 'CASH' || method === 'COD') {
             updateCashCalculations();
         } else if (method === 'TRANSFER' || method === 'VNPAY') {
             if (btnCheckout) {
@@ -1194,10 +1194,6 @@
             }
         } else if (method === 'COMBINED') {
             updateCombinedCalculations();
-        } else if (method === 'COD') {
-            if (btnCheckout) {
-                btnCheckout.disabled = (finalAmount <= 0);
-            }
         }
     }
 
@@ -1652,6 +1648,18 @@
                     alert('Vui lòng nhập số nhà, tên đường giao hàng.');
                     document.querySelector('#pos-street')?.focus();
                     return;
+                }
+                if (method === 'CASH' || method === 'COD') {
+                    const given = parseVND(cashInput?.value);
+                    if (given < finalAmount) {
+                        e.preventDefault();
+                        alert('Tiền khách đưa phải đủ thanh toán tổng đơn hàng.');
+                        cashInput?.focus();
+                        return;
+                    }
+                    if (cashInput) cashInput.value = given;
+                } else if (cashInput) {
+                    cashInput.value = '';
                 }
             } else {
                 if (method === 'CASH') {
