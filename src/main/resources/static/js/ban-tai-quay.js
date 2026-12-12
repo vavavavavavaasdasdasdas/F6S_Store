@@ -1200,15 +1200,26 @@
             return;
         }
         try {
+            const lat = document.querySelector('#pos-del-latitude')?.value || '';
+            const lng = document.querySelector('#pos-del-longitude')?.value || '';
+            const src = document.querySelector('#pos-del-source')?.value || 'WARD_CENTER';
             const fd = new URLSearchParams();
             fd.set('scope', 'admin');
             fd.set('provinceId', provinceId);
             if (wardId) fd.set('wardId', wardId);
-            if (streetAddress) fd.set('streetAddress', streetAddress);
+            fd.set('streetAddress', streetAddress.trim() || 'Tại quầy');
+            if (lat) fd.set('latitude', lat);
+            if (lng) fd.set('longitude', lng);
+            if (src) fd.set('coordinateSource', src);
             if (appliedVoucherCode) fd.set('voucherCode', appliedVoucherCode);
+            const csrfToken = document.querySelector('meta[name="_csrf"]')?.content
+                || document.querySelector('input[name="_csrf"]')?.value || '';
+            const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content || 'X-CSRF-TOKEN';
+            const headers = { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' };
+            if (csrfToken) headers[csrfHeader] = csrfToken;
             const res = await fetch('/shipping/quote', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8', ...csrfHeaders() },
+                headers,
                 body: fd.toString()
             });
             if (res.ok) {
@@ -1225,9 +1236,12 @@
         recalculateTotals();
     }
 
-    document.querySelector('#pos-del-province')?.addEventListener('change', () => setTimeout(refreshPosShippingFee, 120));
-    document.querySelector('#pos-del-ward')?.addEventListener('change', refreshPosShippingFee);
-    document.querySelector('#deliverySwitch')?.addEventListener('change', () => setTimeout(refreshPosShippingFee, 80));
+    document.querySelector('#pos-del-province')?.addEventListener('change', () => setTimeout(refreshPosShippingFee, 250));
+    document.querySelector('#pos-del-ward')?.addEventListener('change', () => setTimeout(refreshPosShippingFee, 150));
+    document.querySelector('#deliverySwitch')?.addEventListener('change', () => setTimeout(refreshPosShippingFee, 150));
+    if (document.querySelector('#deliverySwitch')?.checked) {
+        setTimeout(refreshPosShippingFee, 300);
+    }
 
     function recalculateTotals() {
         const finalAmount = getFinalTotal();

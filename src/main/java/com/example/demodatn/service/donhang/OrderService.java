@@ -215,6 +215,9 @@ public class OrderService {
         order.setFinalAmount(netMerchandise.add(order.getShippingFee() != null ? order.getShippingFee() : BigDecimal.ZERO));
         if ("POS".equals(order.getOrderType())) {
             if ("CASH".equals(order.getPaymentMethod())) {
+                if (cashReceived == null && order.getProvince() != null) {
+                    cashReceived = order.getFinalAmount();
+                }
                 if (cashReceived == null || cashReceived.compareTo(order.getFinalAmount()) < 0)
                     throw new IllegalArgumentException("Tiền khách đưa phải đủ thanh toán tổng đơn hàng.");
                 order.setCashAmount(order.getFinalAmount().longValue());
