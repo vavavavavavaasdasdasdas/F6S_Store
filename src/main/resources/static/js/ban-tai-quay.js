@@ -1224,8 +1224,9 @@
             });
             if (res.ok) {
                 const data = await res.json();
-                currentFreeShip = Boolean(data.freeShip);
-                currentShippingFee = currentFreeShip ? 0 : (Number(data.shippingFee) || 0);
+                const q = data.shipping || data;
+                currentFreeShip = Boolean(q.freeShip);
+                currentShippingFee = currentFreeShip ? 0 : (Number(q.shippingFee) || 0);
                 if (shipEl) {
                     shipEl.textContent = currentFreeShip ? 'Miễn phí' : formatVND(currentShippingFee);
                     shipEl.className = currentFreeShip ? 'text-success' : 'text-primary';
