@@ -151,7 +151,7 @@
             </div>
 
             <!-- Thao tác thanh toán nếu chưa thanh toán -->
-            <div th:if="${o.status != 'CANCELLED' and o.status != 'DELIVERY_FAILED' and o.paymentStatus != 'PAID'}" class="d-flex gap-2 flex-wrap mb-3">
+            <div th:if="${o.status != 'CANCELLED' and o.status != 'DELIVERY_FAILED' and o.paymentStatus != 'PAID' and (o.paymentMethod == 'TRANSFER' or o.paymentMethod == 'BANK_TRANSFER' or o.paymentMethod == 'COMBINED' or o.paymentMethod == 'VNPAY')}" class="d-flex gap-2 flex-wrap mb-3">
                 <a th:href="@{/payment/vnpay/create/{id}(id=${o.id},returnUrl='/admin/invoices/' + ${invoice.id})}"
                    class="btn btn-outline-primary">
                     <span class="badge bg-danger me-1">VN</span> Thanh toán qua Cổng VNPay
