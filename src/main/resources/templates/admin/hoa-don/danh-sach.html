@@ -115,7 +115,7 @@
                             <a class="btn btn-sm btn-outline-secondary" th:href="@{/admin/invoices/{id}(id=${i.id})}" title="Xem và xử lý chi tiết">Xem / xử lý</a>
                             <a class="btn btn-sm btn-outline-secondary" th:href="@{/admin/invoices/{id}(id=${i.id},print=true)}" title="In hóa đơn">In</a>
                             <!-- Nút chuyển bước tiếp theo cho đơn trực tuyến nếu có bước hợp lệ -->
-                            <th:block th:if="${i.order.orderType == 'ONLINE' and @orderStatusService.nextLinearStatus(i.order) != null}"
+                            <th:block th:if="${(i.order.orderType == 'ONLINE' or i.order.province != null) and @orderStatusService.nextLinearStatus(i.order) != null}"
                                       th:with="nextStep=${@orderStatusService.nextLinearStatus(i.order)}, nextStepLabel=${@orderStatusService.nextLinearStatusLabel(nextStep)}">
                                 <form method="post" th:action="@{/admin/invoices/{id}/status(id=${i.id})}" class="d-inline" novalidate>
                                     <input type="hidden" name="status" th:value="${nextStep}">
