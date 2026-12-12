@@ -1555,7 +1555,7 @@
         const isDelivery = Boolean(deliverySwitch?.checked);
         const val = document.querySelector('input[name="paymentMethod"]:checked')?.value || (isDelivery ? 'COD' : 'CASH');
 
-        if (panelCash) panelCash.hidden = isDelivery || (val !== 'CASH');
+        if (panelCash) panelCash.hidden = (val !== 'CASH' && val !== 'COD');
         if (panelTransfer) panelTransfer.hidden = (val !== 'TRANSFER' && val !== 'VNPAY');
         if (panelCombined) panelCombined.hidden = isDelivery || (val !== 'COMBINED');
 
