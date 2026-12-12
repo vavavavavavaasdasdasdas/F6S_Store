@@ -79,7 +79,7 @@ public class OrderService {
                                 String voucherCode, String paymentMethod, String address, BigDecimal cashReceived, BigDecimal transferAmount, String reference, String paymentNote) {
         if (employee == null || !Boolean.TRUE.equals(employee.getStatus()) || employee.getUser() == null || !Boolean.TRUE.equals(employee.getUser().getStatus()))
             throw new IllegalArgumentException("Tài khoản chưa gắn với nhân viên đang hoạt động.");
-        if (!java.util.Set.of("CASH", "TRANSFER", "COMBINED", "VNPAY").contains(paymentMethod))
+        if (!java.util.Set.of("CASH", "COD", "TRANSFER", "COMBINED", "VNPAY").contains(paymentMethod))
             throw new IllegalArgumentException("Phương thức thanh toán không hợp lệ.");
         if (customer != null && !Boolean.TRUE.equals(customer.getStatus()))
             throw new IllegalArgumentException("Khách hàng đã bị vô hiệu hóa.");
