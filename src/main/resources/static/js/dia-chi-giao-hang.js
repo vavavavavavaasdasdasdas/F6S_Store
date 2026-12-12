@@ -58,6 +58,7 @@
    data.set('scope',root.dataset.scope);data.set('voucherCode',appliedVoucher);
    try{const result=await jsonPost('/shipping/quote',data,quoteRequest.signal);if(current!==revision)return;const q=result.shipping;
     text(form,'[data-delivery-fee]',q.freeShip?'Miễn phí vận chuyển':money(q.shippingFee));text(root,'[data-delivery-note]',q.note);text(root,'[data-delivery-hint]',q.hint);
+    root.dispatchEvent(new CustomEvent('pos:shipping-quoted',{bubbles:true,detail:q}));
     if(root.dataset.scope!=='admin'){
      form.querySelectorAll('[data-subtotal]').forEach(el=>{el.textContent=money(result.subtotal);el.dataset.subtotal=result.subtotal;});
      form.querySelectorAll('[data-total]').forEach(el=>{el.textContent=money(result.total);el.dataset.amount=result.total;});

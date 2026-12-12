@@ -1237,6 +1237,26 @@
         recalculateTotals();
     }
 
+    document.addEventListener('pos:shipping-quoted', (e) => {
+        const q = e.detail;
+        if (!q || !document.querySelector('#deliverySwitch')?.checked) return;
+        const feeRows = document.querySelector('#pos-delivery-fee-rows');
+        const goodsEl = document.querySelector('#pos-goods-subtotal');
+        const shipEl = document.querySelector('#pos-shipping-fee');
+        const origEl = document.querySelector('#pos-subtotal-original');
+        const baseOrig = origEl ? parseVND(origEl.dataset.subtotalOriginal || origEl.textContent) : getSubtotal();
+        if (feeRows) feeRows.classList.remove('d-none');
+        if (goodsEl) goodsEl.textContent = formatVND(baseOrig);
+        currentFreeShip = Boolean(q.freeShip);
+        currentShippingFee = currentFreeShip ? 0 : (Number(q.shippingFee) || 0);
+        if (shipEl) {
+            shipEl.textContent = currentFreeShip ? 'Miễn phí' : formatVND(currentShippingFee);
+            shipEl.className = currentFreeShip ? 'text-success' : 'text-primary';
+        }
+        if (origEl) origEl.textContent = formatVND(baseOrig + currentShippingFee);
+        recalculateTotals();
+    });
+
     document.querySelector('#pos-del-province')?.addEventListener('change', () => setTimeout(refreshPosShippingFee, 250));
     document.querySelector('#pos-del-ward')?.addEventListener('change', () => setTimeout(refreshPosShippingFee, 150));
     document.querySelector('#deliverySwitch')?.addEventListener('change', () => setTimeout(refreshPosShippingFee, 150));
