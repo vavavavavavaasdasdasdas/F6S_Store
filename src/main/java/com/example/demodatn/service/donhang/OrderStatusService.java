@@ -99,7 +99,9 @@ public class OrderStatusService {
         orders.saveAndFlush(order);
         record(order,"Đã tạo đơn hàng.",null,null);
         order.setOrderCode(String.format("DH%06d",order.getId()));orders.flush();
-        inventory.truKhoChoDon(order);
+        if (pos) {
+            inventory.truKhoChoDon(order);
+        }
     }
 
     @Transactional
