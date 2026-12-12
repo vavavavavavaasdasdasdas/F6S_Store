@@ -57,7 +57,8 @@ public class OrderStatusService {
     }
 
     public String nextLinearStatus(Order order) {
-        if (!"ONLINE".equals(order.getOrderType())) return null;
+        boolean isDelivery = "ONLINE".equals(order.getOrderType()) || order.getProvince() != null;
+        if (!isDelivery) return null;
         return switch (order.getStatus()) {
             case "PENDING" -> "CONFIRMED";
             case "CONFIRMED" -> "PREPARING";
