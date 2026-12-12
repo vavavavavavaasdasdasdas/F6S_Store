@@ -27,6 +27,18 @@
     <h2 id="confirm-title">Xác nhận thao tác</h2><p id="confirm-description"></p>
     <div class="catalog-form-actions"><button type="button" class="btn btn-outline-secondary" data-dialog-cancel autofocus>Hủy</button><button type="button" class="btn btn-danger" data-dialog-accept>Xác nhận</button></div>
 </dialog>
+<dialog th:if="${welcomeAdminName != null}" id="admin-login-welcome" class="catalog-dialog" aria-labelledby="admin-welcome-title" style="max-width:420px;text-align:center;">
+    <div style="font-size:2rem;margin-bottom:0.5rem;">👋</div>
+    <h2 id="admin-welcome-title" class="h5 fw-bold mb-2">Chào mừng trở lại!</h2>
+    <p class="text-muted mb-3">Xin chào <strong th:text="${welcomeAdminName}">Quản trị viên</strong>, chúc bạn một ngày làm việc hiệu quả tại F6S Store.</p>
+    <div class="d-flex justify-content-center"><button type="button" class="btn btn-primary px-4" onclick="document.getElementById('admin-login-welcome').close()">Bắt đầu làm việc</button></div>
+</dialog>
+<script th:if="${welcomeAdminName != null}">
+document.addEventListener('DOMContentLoaded', () => {
+    const dlg = document.getElementById('admin-login-welcome');
+    if (dlg && typeof dlg.showModal === 'function') dlg.showModal();
+});
+</script>
 <a class="admin-skip" href="#admin-content">Đến nội dung chính</a>
 <aside th:replace="~{fragments/thanh-ben-quan-tri :: sidebar}"></aside>
 <button class="admin-backdrop" aria-label="Đóng menu" tabindex="-1" hidden></button>

@@ -42,7 +42,7 @@
  }
  function showQr(qr){
   const canvas=form.querySelector('[data-checkout-qr]'),details=form.querySelector('[data-qr-details]');
-  canvas.hidden=details.hidden=!qr.configured;text('[data-qr-message]',qr.message||'');
+  if(canvas)canvas.hidden=!qr.configured;if(details)details.hidden=!qr.configured;text('[data-qr-message]',qr.message||'');
   if(qr.configured){window.drawVietQr(canvas,qr.payload);text('[data-qr-amount]',money(qr.amount));text('[data-qr-bank]',qr.bankName);text('[data-qr-owner]',qr.accountName);text('[data-qr-account]',qr.account);text('[data-qr-content]',qr.content);}
  }
  async function preview(code=voucher.value,closeOnSuccess=false){
@@ -58,7 +58,7 @@
    text('[data-subtotal]',money(p.subtotal));text('[data-total]',money(p.total));text('[data-discount]','− '+money(p.discountAmount));
    text('[data-shipping-fee]',p.shipping&&p.shipping.freeShip?'Miễn phí (0 ₫)':money(p.shippingFee));
    updateOrderButtonLabel();
-   form.querySelector('[data-discount-row]').hidden=!p.valid||Number(p.discountAmount)===0;
+   const discRow=form.querySelector('[data-discount-row]');if(discRow)discRow.hidden=!p.valid||Number(p.discountAmount)===0;
    message.textContent=p.valid?'':p.message;
    if(p.valid&&code){
     const cleanCode=code.trim().toUpperCase();

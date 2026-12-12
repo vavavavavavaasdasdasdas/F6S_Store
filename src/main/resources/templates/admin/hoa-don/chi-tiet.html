@@ -176,7 +176,9 @@
                       method="post" class="d-inline" novalidate>
                     <input type="hidden" name="status" value="SHIPPING">
                     <input type="hidden" name="carrier" value="Giao Hàng Nhanh">
-                    <button type="submit" class="btn btn-primary"
+                    <button type="button" class="btn btn-primary" data-confirm
+                            data-confirm-title="Xác nhận bàn giao vận chuyển"
+                            data-confirm-message="Xác nhận bàn giao đơn hàng này cho đơn vị vận chuyển Giao Hàng Nhanh?"
                             th:text="'Chuyển bước tiếp theo: ' + ${nextLinearStatusLabel}">
                     </button>
                 </form>
