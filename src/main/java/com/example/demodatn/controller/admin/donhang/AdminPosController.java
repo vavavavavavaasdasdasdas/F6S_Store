@@ -739,11 +739,11 @@ public class AdminPosController {
                 }
 
                 if (request.isDelivery()) {
-                    if ("CASH".equalsIgnoreCase(request.getPaymentMethod())) {
-                        request.setPaymentMethod("COD");
+                    if ("COD".equalsIgnoreCase(request.getPaymentMethod())) {
+                        request.setPaymentMethod("CASH");
                     }
-                    if (!Set.of("COD", "TRANSFER", "VNPAY").contains(request.getPaymentMethod())) {
-                        throw new IllegalArgumentException("Đơn giao hàng chỉ hỗ trợ Tiền mặt, Chuyển khoản hoặc VNPay.");
+                    if (!Set.of("CASH", "TRANSFER", "VNPAY").contains(request.getPaymentMethod())) {
+                        throw new IllegalArgumentException("Đơn giao hàng tại quầy chỉ hỗ trợ Tiền mặt, Chuyển khoản hoặc VNPay.");
                     }
                     if ("TRANSFER".equals(request.getPaymentMethod())) {
                         if (!request.isTransferReceived()) {

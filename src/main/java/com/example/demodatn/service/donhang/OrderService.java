@@ -113,11 +113,11 @@ public class OrderService {
             throw new IllegalArgumentException("Tài khoản chưa gắn với nhân viên đang hoạt động.");
         if (customer != null && !Boolean.TRUE.equals(customer.getStatus()))
             throw new IllegalArgumentException("Khách hàng đã bị vô hiệu hóa.");
-        if ("CASH".equalsIgnoreCase(paymentMethod)) {
-            paymentMethod = "COD";
+        if ("COD".equalsIgnoreCase(paymentMethod)) {
+            paymentMethod = "CASH";
         }
-        if (!java.util.Set.of("COD", "TRANSFER", "VNPAY").contains(paymentMethod))
-            throw new IllegalArgumentException("Đơn giao hàng chỉ hỗ trợ Tiền mặt, Chuyển khoản hoặc VNPay.");
+        if (!java.util.Set.of("CASH", "TRANSFER", "VNPAY").contains(paymentMethod))
+            throw new IllegalArgumentException("Đơn giao hàng tại quầy chỉ hỗ trợ Tiền mặt, Chuyển khoản hoặc VNPay.");
         if (receiverName == null || receiverName.isBlank())
             throw new IllegalArgumentException("Vui lòng nhập họ tên người nhận.");
         if (phone == null || phone.isBlank())
@@ -134,7 +134,7 @@ public class OrderService {
         Order order = new Order();
         order.setCustomer(customer);
         order.setEmployee(employee);
-        order.setOrderType("ONLINE");
+        order.setOrderType("POS");
         order.setPaymentMethod(paymentMethod);
         order.setReceiverName(receiverName.trim());
         order.setPhoneNumber(phone.trim());
@@ -161,11 +161,14 @@ public class OrderService {
 
         saveSale(order, items, voucherCode, null, null);
 
-        if ("TRANSFER".equals(paymentMethod) && transferReceived) {
-            statuses.confirmPayment(order.getId());
+        if (!confirmNow && "CONFIRMED".equals(order.getStatus())) {
+            order.setStatus("PENDING");
+            orders.saveAndFlush(order);
         }
-        if (confirmNow) {
-            statuses.updateStatus(order.getId(), "CONFIRMED");
+        if ("CASH".equals(paymentMethod) || ("TRANSFER".equals(paymentMethod) && transferReceived)) {
+            if (!"PAID".equals(order.getPaymentStatus())) {
+                statuses.confirmPayment(order.getId());
+            }
         }
         return order;
     }
