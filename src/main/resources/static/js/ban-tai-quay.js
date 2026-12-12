@@ -1165,7 +1165,7 @@
 
     function getFinalTotal() {
         const goodsAfterDiscount = Math.max(0, getSubtotal() - currentDiscount);
-        const ship = (deliverySwitch?.checked && getSubtotal() > 0) ? currentShippingFee : 0;
+        const ship = (document.querySelector('#deliverySwitch')?.checked && getSubtotal() > 0) ? currentShippingFee : 0;
         return goodsAfterDiscount + ship;
     }
 
@@ -1174,7 +1174,7 @@
         const goodsEl = document.querySelector('#pos-goods-subtotal');
         const shipEl = document.querySelector('#pos-shipping-fee');
         const origEl = document.querySelector('#pos-subtotal-original');
-        const isDel = Boolean(deliverySwitch?.checked);
+        const isDel = Boolean(document.querySelector('#deliverySwitch')?.checked);
         const baseOrig = origEl ? parseVND(origEl.dataset.subtotalOriginal || origEl.textContent) : getSubtotal();
 
         if (!isDel) {
@@ -1227,7 +1227,7 @@
 
     document.querySelector('#pos-del-province')?.addEventListener('change', () => setTimeout(refreshPosShippingFee, 120));
     document.querySelector('#pos-del-ward')?.addEventListener('change', refreshPosShippingFee);
-    deliverySwitch?.addEventListener('change', () => setTimeout(refreshPosShippingFee, 80));
+    document.querySelector('#deliverySwitch')?.addEventListener('change', () => setTimeout(refreshPosShippingFee, 80));
 
     function recalculateTotals() {
         const finalAmount = getFinalTotal();
