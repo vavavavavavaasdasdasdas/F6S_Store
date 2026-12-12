@@ -176,11 +176,6 @@ public class AdminPosController {
                         lineWarnings.put(item.getVariantId(), "Sản phẩm đã ngừng bán. Xóa dòng này để tiếp tục.");
                     } else {
                         var current = pricing.calculatePrice(v).getFinalPrice();
-                        var previous = baseline.get(item.getVariantId());
-                        if (previous != null && previous.compareTo(current) != 0) {
-                            session.setAttribute("posHoldReview", true);
-                            lineWarnings.put(item.getVariantId(), "Giá đã thay đổi. Xác nhận giá mới trước khi thanh toán.");
-                        }
                         item.setPrice(current);
                         int maxForTab = stockReservations.maxQuantityForPosSession(v, session);
                         if (maxForTab < item.getQuantity()) {
@@ -196,11 +191,8 @@ public class AdminPosController {
                 valid = false;
                 model.addAttribute("error", ex.getMessage());
             }
-            if (Boolean.TRUE.equals(session.getAttribute("posHoldReview"))) {
-                valid = false;
-            }
             model.addAttribute("lineWarnings", lineWarnings);
-            model.addAttribute("holdNeedsReview", Boolean.TRUE.equals(session.getAttribute("posHoldReview")));
+            model.addAttribute("holdNeedsReview", false);
             model.addAttribute("loadedHoldId", loadedId);
             model.addAttribute("heldOrders", holds.list(principal.getName(), "POS"));
             model.addAttribute("cartValid", valid);
@@ -809,9 +801,6 @@ public class AdminPosController {
 
                 request.setPaymentReference((String) session.getAttribute("posPaymentReference"));
                 Long heldId = (Long) session.getAttribute("posLoadedHold");
-                if (heldId != null && Boolean.TRUE.equals(session.getAttribute("posHoldReview"))) {
-                    throw new IllegalArgumentException("Xác nhận giá đã tính lại trước khi thanh toán.");
-                }
 
                 for (var ci : cart) {
                     var pv = variants.findById(ci.getVariantId()).orElseThrow(() -> new IllegalArgumentException("Sản phẩm không tồn tại."));
