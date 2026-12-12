@@ -86,6 +86,15 @@
      let valid=true;fields(form).forEach(f=>{if(!validate(f))valid=false;});
      if(!valid){event.preventDefault();focusField(fields(form).find(field=>field.getAttribute('aria-invalid')==='true'));return;}
      if(!navigator.onLine){event.preventDefault();const msg=form.querySelector('.form-message');msg.textContent='Mất kết nối. Thông tin vẫn ở đây; kết nối lại rồi lưu.';msg.hidden=false;return;}
+     if(form.method.toLowerCase()==='post' && form.dataset.confirmed!=='true' && !form.hasAttribute('data-no-confirm')) {
+       event.preventDefault();
+       ask('Xác nhận lưu thay đổi','Bạn có chắc chắn muốn lưu thông tin này không?','Xác nhận lưu',()=>{
+         form.dataset.confirmed='true';
+         busy(form);
+         form.submit();
+       },event.submitter||null);
+       return;
+     }
      busy(form);
    });
    focusField(fields(form).find(field=>field.getAttribute('aria-invalid')==='true'));

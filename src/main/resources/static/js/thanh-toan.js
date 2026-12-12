@@ -288,6 +288,28 @@
    field.setAttribute('aria-invalid',String(Boolean(error)));field._comboInput?.setAttribute('aria-invalid',String(Boolean(error)));if(error&&!invalid)invalid=field;
   });
   if(invalid){event.preventDefault();const target=invalid._comboInput||invalid;target.scrollIntoView({block:'center',behavior:'smooth'});target.focus({preventScroll:true});return;}
+  if(form.dataset.confirmed!=='true') {
+   event.preventDefault();
+   let dlg=document.getElementById('checkout-confirm-dialog');
+   if(!dlg){
+    dlg=document.createElement('dialog');
+    dlg.id='checkout-confirm-dialog';
+    dlg.style.cssText='border:none;border-radius:12px;padding:1.5rem;max-width:420px;width:90%;box-shadow:0 12px 32px rgba(0,0,0,0.2);';
+    dlg.innerHTML='<h3 style="font-size:1.15rem;font-weight:700;margin:0 0 .5rem;">Xác nhận đặt hàng</h3><p id="checkout-confirm-msg" style="color:#4b5563;margin:0 0 1.25rem;"></p><div style="display:flex;justify-content:flex-end;gap:.5rem;"><button type="button" class="btn btn-outline-secondary" data-co-cancel>Hủy</button><button type="button" class="btn btn-primary" data-co-accept>Xác nhận đặt hàng</button></div>';
+    document.body.appendChild(dlg);
+    dlg.querySelector('[data-co-cancel]').addEventListener('click',()=>dlg.close());
+    dlg.querySelector('[data-co-accept]').addEventListener('click',()=>{
+     dlg.close();
+     form.dataset.confirmed='true';
+     form.dataset.submitting='true';form.setAttribute('aria-busy','true');text('[data-order-button-label]','Đang xử lý…');lock();
+     form.submit();
+    });
+   }
+   const totalText=form.querySelector('[data-total]')?.textContent||'';
+   dlg.querySelector('#checkout-confirm-msg').textContent='Bạn có chắc chắn muốn đặt đơn hàng này'+(totalText?' với tổng thanh toán '+totalText:'')+'?';
+   dlg.showModal();
+   return;
+  }
   form.dataset.submitting='true';form.setAttribute('aria-busy','true');text('[data-order-button-label]','Đang xử lý…');lock();
  });
  window.addEventListener('pageshow',()=>{delete form.dataset.submitting;form.removeAttribute('aria-busy');text('[data-order-button-label]','Đặt hàng');lock();});
