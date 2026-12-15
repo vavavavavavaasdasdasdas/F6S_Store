@@ -31,7 +31,8 @@
         <div class="catalog-field"><label for="colorPicker">Chọn màu mẫu</label><input type="color" id="colorPicker" th:value="${lookup.hexCode ?: '#111111'}" data-color-picker></div>
         <div class="catalog-field"><label for="hexCode">Mã màu (không bắt buộc)</label><input id="hexCode" class="form-control" th:field="*{hexCode}" maxlength="7" placeholder="#RRGGBB" aria-describedby="hexCode-error"><p id="hexCode-error" class="field-error" th:errors="*{hexCode}"></p></div>
         <script src="/js/chon-ma-mau.js" defer></script>
-        <div class="catalog-field" th:if="${kind != 'sizes'}">
+        <input type="hidden" th:if="${lookup.id == null}" name="status" value="true">
+        <div class="catalog-field" th:if="${lookup.id != null and kind != 'sizes'}">
             <label for="status">Trạng thái hiển thị</label>
             <select class="form-select" id="status" th:field="*{status}">
                 <option value="true">Đang hiển thị (Hoạt động)</option>

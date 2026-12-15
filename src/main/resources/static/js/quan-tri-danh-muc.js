@@ -111,6 +111,19 @@
      busy(button.form);button.form.requestSubmit();
    },button);
  }));
+ document.addEventListener('click',event=>{
+   const link=event.target.closest('a[href]');
+   if(!link||link.target==='_blank'||link.hasAttribute('download'))return;
+   const href=link.getAttribute('href')||'';
+   if(!href||href.startsWith('#')||href.startsWith('javascript:'))return;
+   const dirtyForm=forms.find(f=>f.dataset.dirty==='true'&&f.dataset.submitting!=='true');
+   if(!dirtyForm)return;
+   event.preventDefault();
+   ask('Bạn chưa lưu thay đổi','Dữ liệu bạn đang nhập chưa được lưu. Bạn có chắc chắn muốn rời khỏi trang này không?','Rời khỏi trang',()=>{
+     delete dirtyForm.dataset.dirty;
+     window.location.href=link.href;
+   },link);
+ });
  document.querySelectorAll('[data-catalog-switch]').forEach(form=>{
    const input=form.querySelector('input[role="switch"]');
    const label=form.querySelector('label.discount-switch');
