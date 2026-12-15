@@ -20,7 +20,7 @@ public class CheckoutService {
 
     @Transactional
     public Order place(CheckoutRequest request, List<CartItemDto> cart, Customer customer, String username) {
-        if (request.isSaveAddress() && request.getShippingAddressId() == null) {
+        if (username != null && !username.isBlank() && request.isSaveAddress() && request.getShippingAddressId() == null) {
             var address = new ShippingAddressForm();
             org.springframework.beans.BeanUtils.copyProperties(request, address);
             address.setAddress(request.getStreetAddress());
