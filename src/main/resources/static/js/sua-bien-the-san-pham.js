@@ -88,6 +88,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const form=event.target;if(!form.matches('[data-inline-variant],[data-batch-variants]'))return;
         event.preventDefault();const row=form.closest('[data-variant-row]'),root=row||form;
         if(root.getAttribute('aria-busy')==='true')return;
+        if(typeof window.adminConfirm==='function'){
+            const ok=await window.adminConfirm(row?'Xác nhận cập nhật biến thể':'Xác nhận thêm biến thể',row?'Bạn có chắc chắn muốn lưu thay đổi này? Giá và tồn kho mới sẽ tự động đồng bộ sang POS và cửa hàng.':'Bạn có chắc chắn muốn thêm các biến thể này không?','Xác nhận lưu',event.submitter||null);
+            if(!ok)return;
+        }
         const data=new FormData(form);errors(root);busy(root,true);say('Đang lưu…');
         try{
             const result=await post(form.action,data);
