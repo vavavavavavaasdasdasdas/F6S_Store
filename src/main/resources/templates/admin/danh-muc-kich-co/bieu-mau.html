@@ -21,6 +21,7 @@
             </label>
             <input class="form-control" type="text" id="value" th:field="*{value}" required
                    th:maxlength="${kind == 'sizes' ? 10 : 100}"
+                   th:attr="inputmode=${kind == 'sizes' ? 'decimal' : null},pattern=${kind == 'sizes' ? '[0-9]+(\.[0-9]+)?' : null},oninput=${kind == 'sizes' ? 'this.value=this.value.replace(/[^0-9.]/g,'''')' : null}"
                    th:placeholder="${kind == 'sizes' ? 'Ví dụ: 38, 39, 40, 41...' : (kind == 'materials' ? 'Ví dụ: Da thật, Vải canvas...' : (kind == 'soles' ? 'Ví dụ: Cao su, EVA, PU...' : 'Ví dụ: Nike, Adidas...'))}"
                    aria-describedby="value-error" autofocus>
             <p class="field-error text-danger small mt-1" id="value-error" aria-live="polite">

@@ -8,5 +8,6 @@
 <div class="catalog-field"><label for="endDate">Kết thúc *</label><input class="form-control" id="endDate" type="datetime-local" step="any" th:field="*{endDate}" required aria-describedby="endDate-error"><p class="field-error" id="endDate-error" aria-live="polite"><span th:if="${#fields.hasErrors('endDate')}" th:errors="*{endDate}"></span></p></div>
 
 <div><p th:if="${usedCount!=null}" th:text="'Đã dùng: '+${usedCount}"></p></div>
-<div class="catalog-field"><label class="discount-switch" for="status"><input type="checkbox" role="switch" id="status" th:field="*{status}"><span class="discount-switch-track" aria-hidden="true"></span><span>Hoạt động</span></label></div>
+<input type="hidden" th:if="${voucher.id == null}" name="status" value="true">
+<div class="catalog-field" th:if="${voucher.id != null}"><label class="discount-switch" for="status"><input type="checkbox" role="switch" id="status" th:field="*{status}"><span class="discount-switch-track" aria-hidden="true"></span><span>Hoạt động</span></label></div>
 </div><div class="catalog-form-actions"><button type="submit" class="btn btn-primary">Lưu phiếu giảm giá</button><a class="btn btn-outline-secondary" href="/admin/vouchers">Quay lại danh sách</a></div></form><script src="/js/quan-tri-giam-gia.js" defer></script></section></body></html>
