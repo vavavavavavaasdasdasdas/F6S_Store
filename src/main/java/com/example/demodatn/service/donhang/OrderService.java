@@ -197,7 +197,7 @@ public class OrderService {
             subtotal = subtotal.add(detail.getTotalPrice());
         }
         order.setTotalAmount(subtotal);
-        if ("POS".equals(order.getOrderType())) {
+        if ("POS".equals(order.getOrderType()) && order.getProvince() == null) {
             order.setShippingFee(BigDecimal.ZERO);
             order.setFreeShip(false);
             order.setShippingPolicyVersion(1);

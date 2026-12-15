@@ -363,6 +363,11 @@
             <dt>Phiếu giảm giá (Voucher)</dt>
             <dd th:text="${o.voucher != null ? o.voucher.code + ' (' + o.voucher.name + ')' : 'Không áp dụng'}"></dd>
 
+            <th:block th:if="${o.orderType == 'ONLINE' or o.province != null}">
+                <dt>Phí vận chuyển</dt>
+                <dd th:text="${o.freeShip ? 'Miễn phí (0 đ)' : @money.format(o.shippingFee != null ? o.shippingFee : 0) + ' đ'}"></dd>
+            </th:block>
+
             <dt>TỔNG THANH TOÁN</dt>
             <dd><strong class="fs-5 text-primary" th:text="${@money.format(o.finalAmount)} + ' đ'"></strong></dd>
 
