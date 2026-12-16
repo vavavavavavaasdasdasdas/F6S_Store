@@ -1368,7 +1368,7 @@
                 cashDiffBox.classList.add('d-none', 'bg-light');
             }
             if (cashWarning) cashWarning.hidden = true;
-            if (btnCheckout) btnCheckout.disabled = (finalAmount > 0 || getSubtotal() <= 0);
+            if (btnCheckout) btnCheckout.disabled = (getSubtotal() <= 0);
             return;
         }
 
@@ -1749,7 +1749,8 @@
                     return;
                 }
                 if (method === 'CASH' || method === 'COD') {
-                    const given = parseVND(cashInput?.value);
+                    const rawCash = (cashInput?.value || '').trim();
+                    const given = rawCash ? parseVND(rawCash) : finalAmount;
                     if (given < finalAmount) {
                         e.preventDefault();
                         alert('Tiền khách đưa phải đủ thanh toán tổng đơn hàng.');
@@ -1762,7 +1763,8 @@
                 }
             } else {
                 if (method === 'CASH') {
-                    const given = parseVND(cashInput?.value);
+                    const rawCash = (cashInput?.value || '').trim();
+                    const given = rawCash ? parseVND(rawCash) : finalAmount;
                     if (given < finalAmount) {
                         e.preventDefault();
                         alert('Tiền khách đưa phải đủ thanh toán tổng đơn hàng.');

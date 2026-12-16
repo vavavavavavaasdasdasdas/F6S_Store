@@ -53,12 +53,12 @@
 
                 <!-- Display Price from the first variant by default -->
                 <div class="price-display mb-4" th:if="${!variants.isEmpty()}" th:with="firstPrice=${variantPrices.get(variants[0].id)}">
-                    <div th:if="${firstPrice != null and firstPrice.hasPromotion}" class="mb-1">
+                    <div th:if="${firstPrice != null and firstPrice.hasPromotion}" class="d-flex align-items-center gap-2 mb-1">
                         <del class="text-muted fs-5" id="displayOriginalPrice" th:text="${@money.format(firstPrice.originalPrice)} + ' ₫'">0 ₫</del>
+                        <span class="badge bg-danger" id="displayDiscount" th:text="'GIẢM -' + ${firstPrice.discountPercentage} + '%'">-0%</span>
                     </div>
-                    <div class="d-flex align-items-center gap-2">
+                    <div>
                         <h3 class="text-danger fw-bold mb-0" id="displayFinalPrice" th:text="${@money.format(firstPrice != null ? firstPrice.finalPrice : variants[0].price)} + ' ₫'">0 ₫</h3>
-                        <span class="badge bg-danger" id="displayDiscount" th:if="${firstPrice != null and firstPrice.hasPromotion}" th:text="'GIẢM -' + ${firstPrice.discountPercentage} + '%'">-0%</span>
                     </div>
                 </div>
 

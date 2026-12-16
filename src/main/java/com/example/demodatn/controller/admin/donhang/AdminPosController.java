@@ -771,7 +771,10 @@ public class AdminPosController {
                     }
                 } else {
                     if ("CASH".equals(request.getPaymentMethod())) {
-                        if (request.getCashReceived() == null || request.getCashReceived().compareTo(finalAmount) < 0) {
+                        if (request.getCashReceived() == null) {
+                            request.setCashReceived(finalAmount);
+                        }
+                        if (request.getCashReceived().compareTo(finalAmount) < 0) {
                             throw new IllegalArgumentException("Tiền khách đưa phải đủ thanh toán tổng đơn hàng.");
                         }
                     } else if ("TRANSFER".equals(request.getPaymentMethod())) {
