@@ -6,7 +6,7 @@
   <!-- Dashboard: mục đơn, không nhóm (chỉ admin) -->
   <a th:if="${canDashboard}" th:href="@{/admin/dashboard}" class="admin-nav-item" th:classappend="${adminActive=='dashboard' ? ' is-active' : ''}" th:attr="aria-current=${adminActive=='dashboard' ? 'page' : null}">
     <span class="nav-dot" aria-hidden="true"></span>
-    <span>Dashboard</span>
+    <span>Quản trị</span>
   </a>
 
   <!-- Nhóm 1: BÁN HÀNG -->

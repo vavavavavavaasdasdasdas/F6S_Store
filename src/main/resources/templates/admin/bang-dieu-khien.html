@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/bo-cuc/bo-cuc-quan-tri :: layout(~{::section})}">
 <body><section class="dashboard-single-column">
-<div class="admin-heading"><div><span class="eyebrow">TỔNG QUAN KINH DOANH</span><h1>Dashboard</h1><p class="admin-description">Theo dõi hoạt động cửa hàng, thống kê doanh thu và những việc cần xử lý.</p></div><span class="date-chip" th:text="'Ngày ' + ${dashboard.today}"></span></div>
+<div class="admin-heading"><div><h1>Quản trị</h1><p class="admin-description">Theo dõi hoạt động cửa hàng, thống kê doanh thu và những việc cần xử lý.</p></div><span class="date-chip" th:text="'Ngày ' + ${dashboard.today}"></span></div>
 
 <div class="admin-panel dashboard-sticky-filter mb-4">
 <form class="sales-filters filter-bar" method="get" th:action="@{/admin/dashboard}" novalidate data-admin-form role="search">

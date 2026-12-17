@@ -408,17 +408,8 @@
                         </div>
                     </div>
 
-                    <!-- KHỐI 1: TIỀN MẶT -->
-                    <div id="panel-cash" class="mb-3" th:hidden="${posCheckoutRequest.paymentMethod != null and posCheckoutRequest.paymentMethod != 'CASH'}">
-                        <label for="cashReceived" class="form-label small fw-semibold">Khách thanh toán (đ)</label>
-                        <input type="text" class="form-control" id="cashReceived" name="cashReceived"
-                               inputmode="numeric" placeholder="Nhập số tiền khách đưa..."
-                               th:value="${posCheckoutRequest.cashReceived != null ? @money.format(posCheckoutRequest.cashReceived) : ''}">
-                        <div id="cash-diff-box" class="d-none justify-content-between align-items-center mt-2 p-2 bg-light rounded border">
-                            <span class="small fw-semibold text-muted" id="cash-diff-label">Trả lại:</span>
-                            <strong class="fs-6 text-success" id="cash-change">0 đ</strong>
-                        </div>
-                    </div>
+                    <!-- KHỐI 1: TIỀN MẶT (ẩn ô nhập, tự động lấy đúng tổng thanh toán) -->
+                    <input type="hidden" id="cashReceived" name="cashReceived" value="">
 
                     <!-- KHỐI 3: KẾT HỢP -->
                     <div id="panel-combined" class="mb-3" th:hidden="${posCheckoutRequest.paymentMethod != 'COMBINED'}">
