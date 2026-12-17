@@ -59,10 +59,13 @@
                     </dd>
                 </th:block>
 
-                <dt class="col-sm-5 text-muted">Thanh toán:</dt>
+                <dt class="col-sm-5 text-muted">Trạng thái thanh toán:</dt>
                 <dd class="col-sm-7">
                     <span class="badge" th:classappend="${o.paymentStatus == 'PAID' ? 'bg-success' : 'bg-warning text-dark'}" th:text="${o.paymentStatus == 'PAID' ? 'Đã thanh toán' : 'Chưa thanh toán'}"></span>
                 </dd>
+
+                <dt class="col-sm-5 text-muted">Ghi chú:</dt>
+                <dd class="col-sm-7" th:text="${(o.paymentNote != null and !#strings.isEmpty(o.paymentNote)) ? o.paymentNote : ((o.salesNote != null and !#strings.isEmpty(o.salesNote)) ? o.salesNote : '—')}"></dd>
             </dl>
         </div>
 
