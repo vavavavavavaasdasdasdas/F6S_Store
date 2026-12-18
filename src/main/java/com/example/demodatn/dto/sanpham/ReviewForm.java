@@ -2,6 +2,7 @@ package com.example.demodatn.dto.sanpham;
 import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
+// DTO truyền dữ liệu giữa các tầng cho ReviewForm
 @Getter @Setter
 public class ReviewForm {
  private Integer id;

@@ -3,6 +3,7 @@ package com.example.demodatn.dto.nhanvien;
 import jakarta.validation.constraints.*;
 import lombok.Data;
 
+// DTO truyền dữ liệu giữa các tầng cho AccountProfileForm
 @Data
 public class AccountProfileForm {
     @NotBlank(message="Nhập họ tên.") @Size(max=100, message="Họ tên tối đa 100 ký tự.")

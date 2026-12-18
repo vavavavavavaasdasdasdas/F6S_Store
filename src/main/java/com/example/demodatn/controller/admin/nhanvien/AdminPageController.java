@@ -13,12 +13,14 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+// Controller xử lý yêu cầu web cho AdminPageController
 @Controller
 @RequiredArgsConstructor
 public class AdminPageController {
     private final AdminAccountService accounts;
     private final AccountMailService mailService;
 
+    // Xử lý chức năng populate
     private void populate(Principal principal, Model model) {
         var account = accounts.user(principal.getName());
         var profile = accounts.profile(account);
@@ -36,12 +38,14 @@ public class AdminPageController {
         if (!model.containsAttribute("passwordForm")) model.addAttribute("passwordForm", new AccountPasswordForm());
     }
 
+    // Xử lý chức năng account (URL: /admin/account)
     @GetMapping("/admin/account")
     public String account(Principal principal, Model model) {
         populate(principal, model);
         return "admin/tai-khoan/tai-khoan";
     }
 
+    // Xử lý chức năng profile (URL: /admin/account/profile)
     @PostMapping("/admin/account/profile")
     public String profile(@Valid @ModelAttribute("profileForm") AccountProfileForm form, BindingResult errors,
                           Principal principal, Model model, RedirectAttributes flash) {
@@ -54,6 +58,7 @@ public class AdminPageController {
         return "redirect:/admin/account";
     }
 
+    // Xử lý chức năng password (URL: /admin/account/password)
     @PostMapping("/admin/account/password")
     public String password(@Valid @ModelAttribute("passwordForm") AccountPasswordForm form, BindingResult errors,
                            Principal principal, Model model, RedirectAttributes flash) {
@@ -66,6 +71,7 @@ public class AdminPageController {
         return "redirect:/admin/account";
     }
 
+    // Xử lý chức năng email (URL: /admin/account/test-email)
     @PostMapping("/admin/account/test-email")
     public String testEmail(@RequestParam(value = "recipientEmail", required = false) String recipientEmail,
                             Principal principal, RedirectAttributes flash) {

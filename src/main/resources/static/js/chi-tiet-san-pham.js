@@ -1,3 +1,4 @@
+// File JavaScript xử lý tương tác giao diện: chi-tiet-san-pham.js
 document.addEventListener("DOMContentLoaded", function() {
     document.body.classList.add("has-mobile-actions");
     const selectColor = document.getElementById('select-color');
@@ -20,6 +21,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
     let currentMaxQty = 0;
 
+    // Định dạng hiển thị currency
     function formatCurrency(value) {
         return new Intl.NumberFormat('vi-VN').format(value) + ' ₫';
     }
@@ -67,6 +69,7 @@ document.addEventListener("DOMContentLoaded", function() {
         }
     }
 
+    // Xử lý chức năng size change
     function onSizeChange() {
         if (sizeError) sizeError.classList.add('d-none');
         restoreOptionTexts();
@@ -139,6 +142,7 @@ document.addEventListener("DOMContentLoaded", function() {
         }
     }
 
+    // Xử lý chức năng sizes by color
     function filterSizesByColor() {
         if (!selectSize) return;
         const selectedColorId = selectColor ? selectColor.value : '';
@@ -231,6 +235,7 @@ document.addEventListener("DOMContentLoaded", function() {
         });
     }
 
+    // Xử lý chức năng form
     function submitForm(isBuyNow) {
         if (!selectedVariantId || !selectedVariantId.value) {
             if (sizeError) sizeError.classList.remove('d-none');
@@ -258,6 +263,7 @@ document.addEventListener("DOMContentLoaded", function() {
     document.getElementById('btn-buy-now')?.addEventListener('click', () => submitForm(true));
     document.getElementById('btn-mobile-buy')?.addEventListener('click', () => submitForm(false));
 
+    // Áp dụng live variant stocks
     function applyLiveVariantStocks(variantMap) {
         if (!selectSize || !variantMap) return;
         let changed = false;
@@ -299,6 +305,7 @@ document.addEventListener("DOMContentLoaded", function() {
         selectSize.dispatchEvent(new Event('combo:sync'));
     }
 
+    // Áp dụng live variant prices
     function applyLiveVariantPrices(priceMap) {
         if (!selectSize || !priceMap) return;
         let selectedPriceChanged = false;

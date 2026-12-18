@@ -3,6 +3,7 @@ import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
 import java.math.BigDecimal;
+// DTO truyền dữ liệu giữa các tầng cho ShippingSettingsForm
 @Getter @Setter
 public class ShippingSettingsForm {
     @NotBlank(message="Nhập địa chỉ kho.") @Size(max=255,message="Địa chỉ kho tối đa 255 ký tự.") private String originAddress;

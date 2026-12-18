@@ -19,6 +19,7 @@ public class ProductUploadExceptionAdvice {
     private final CategoryRepository categories;
     @Value("${shop.upload-max-bytes:5242880}") private long maxBytes;
 
+    // Xử lý chức năng large
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     @ResponseStatus(HttpStatus.PAYLOAD_TOO_LARGE)
     public String tooLarge(Model model) {

@@ -6,6 +6,7 @@ import lombok.Setter;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+// Entity ánh xạ bảng dữ liệu Invoice (bảng: invoices)
 @Entity
 @Table(name = "invoices")
 @Getter

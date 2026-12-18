@@ -4,6 +4,7 @@ import com.example.demodatn.util.PasswordPolicy;
 import jakarta.validation.constraints.*;
 import lombok.Data;
 
+// DTO truyền dữ liệu giữa các tầng cho AccountPasswordForm
 @Data
 public class AccountPasswordForm {
     @NotBlank(message="Nhập mật khẩu hiện tại.") @Size(max=72)

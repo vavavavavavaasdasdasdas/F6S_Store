@@ -1,9 +1,19 @@
+<!-- Fragment/Layout dùng chung: fragments/duong-dan (được gắn vào 1 trang) -->
 <div th:fragment="breadcrumb(title, active)" class="mb-4">
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a th:href="@{/}">Trang chủ</a></li>
-            <li class="breadcrumb-item" th:if="${title}"><span th:text="${title}"></span></li>
-            <li class="breadcrumb-item active" aria-current="page" th:text="${active}"></li>
-        </ol>
-    </nav>
+  <!-- Thanh điều hướng -->
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item">
+        <a th:href="@{/}">
+          Trang chủ
+        </a>
+      </li>
+      <li class="breadcrumb-item" th:if="${title}">
+        <span th:text="${title}">
+        </span>
+      </li>
+      <li class="breadcrumb-item active" aria-current="page" th:text="${active}">
+      </li>
+    </ol>
+  </nav>
 </div>

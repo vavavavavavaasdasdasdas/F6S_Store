@@ -2,6 +2,7 @@ package com.example.demodatn.entity.nhanvien;
 import jakarta.persistence.*;
 import lombok.*;
 
+// Entity ánh xạ bảng dữ liệu Employee (bảng: employees)
 @Entity
 @Table(name = "employees")
 @Data
@@ -33,6 +34,7 @@ public class Employee {
     private User user;
 
     private Boolean status = true;
+    // Lấy dữ liệu masked so cccd
     @Column(name="citizen_id",length=12) @ToString.Exclude private String soCccd;
     @Column(name="date_of_birth") private java.time.LocalDate ngaySinh;
     @org.hibernate.annotations.Nationalized @Column(name="gender",length=10) private String gioiTinh;

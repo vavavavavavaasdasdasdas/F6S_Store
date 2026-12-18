@@ -11,16 +11,19 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.BindingResult;
 
+// Service xử lý logic nghiệp vụ cho AdminAccountService
 @Service @RequiredArgsConstructor
 public class AdminAccountService {
     private final UserRepository users;
     private final EmployeeRepository employees;
     private final PasswordEncoder encoder;
 
+    // Xử lý chức năng user
     public User user(String username) {
         return users.findByUsername(username).orElseThrow(() -> new IllegalArgumentException("Tài khoản không tồn tại."));
     }
 
+    // Xử lý chức năng profile
     public AccountProfileForm profile(User user) {
         var employee=employees.findByUser_Id(user.getId()).orElse(null);
         var form=new AccountProfileForm();
@@ -30,6 +33,7 @@ public class AdminAccountService {
         return form;
     }
 
+    // Cập nhật update
     @Transactional
     public void update(String username, AccountProfileForm form, BindingResult errors) {
         var user=users.lockByUsername(username).orElseThrow();
@@ -48,6 +52,7 @@ public class AdminAccountService {
         users.save(user);
     }
 
+    // Xử lý chức năng password
     @Transactional
     public void password(String username, AccountPasswordForm form, BindingResult errors) {
         var user=users.lockByUsername(username).orElseThrow();

@@ -8,6 +8,7 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 
+// Entity ánh xạ bảng dữ liệu AdminChatMessage (bảng: admin_chat_messages)
 @Entity
 @Table(name = "admin_chat_messages")
 @Getter

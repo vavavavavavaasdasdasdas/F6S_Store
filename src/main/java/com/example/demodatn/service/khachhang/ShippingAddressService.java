@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+// Service xử lý logic nghiệp vụ cho ShippingAddressService
 @Service @RequiredArgsConstructor
 public class ShippingAddressService {
     public static final int MAX_ADDRESSES = 5;
@@ -30,19 +31,23 @@ public class ShippingAddressService {
     private final Clock clock;
     private final com.example.demodatn.service.donhang.ShippingFeeService shipping;
 
+    // Xử lý chức năng owner
     private Customer owner(String username,boolean lock) {
         return (lock ? customers.findForUpdateByUsername(username) : customers.findByUser_Username(username))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Không tìm thấy hồ sơ khách hàng."));
     }
+    // Hiển thị danh sách list
     @Transactional(readOnly=true)
     public List<ShippingAddress> list(String username) {
         return addresses.findByCustomer_IdOrderBySlotAsc(owner(username,false).getId());
     }
+    // Xử lý chức năng owned
     @Transactional(readOnly=true)
     public ShippingAddress owned(String username,Integer id) {
         return addresses.findByIdAndCustomer_Id(id,owner(username,false).getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Không tìm thấy địa chỉ."));
     }
+    // Lưu thông tin save
     @Transactional
     public ShippingAddress save(String username,ShippingAddressForm form) {
         var violations=validator.validate(form);
@@ -52,6 +57,7 @@ public class ShippingAddressService {
         }
         return persist(owner(username,true),form);
     }
+    // Lưu thông tin for customer
     @Transactional
     public ShippingAddress saveForCustomer(Integer customerId,ShippingAddressForm form) {
         var customer=customers.findForUpdate(customerId).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));
@@ -59,6 +65,7 @@ public class ShippingAddressService {
         if(!errors.isEmpty()){var e=errors.iterator().next();throw new PeopleValidationException(e.getPropertyPath().toString(),e.getMessage());}
         return persist(customer,form);
     }
+    // Đồng bộ dữ liệu customer addresses
     @Transactional
     public void syncCustomerAddresses(Integer customerId, List<CustomerDto.AddressBlock> blocks, Integer defaultIndex, boolean replaceAll) {
         var customer = customers.findForUpdate(customerId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
@@ -122,6 +129,7 @@ public class ShippingAddressService {
             chooseDefault(customer, defaultSaved, updatedRows);
         }
     }
+    // Chuyển đổi sang định dạng đích form
     private ShippingAddressForm toForm(Customer customer, CustomerDto.AddressBlock b, boolean makeDefault) {
         var sf = new ShippingAddressForm();
         sf.setId(b.getId());
@@ -137,6 +145,7 @@ public class ShippingAddressService {
         sf.setMakeDefault(makeDefault);
         return sf;
     }
+    // Xử lý chức năng persist
     private ShippingAddress persist(Customer customer,ShippingAddressForm form) {
         final com.example.demodatn.entity.donhang.Province province;
         final com.example.demodatn.entity.donhang.Ward ward;
@@ -164,6 +173,7 @@ public class ShippingAddressService {
         if(chooseDefault)chooseDefault(customer,address,rows);
         return address;
     }
+    // Xử lý chức năng slot
     private boolean containsSlot(List<ShippingAddress> rows,int slot) { return rows.stream().anyMatch(a -> a.getSlot()==slot); }
     // Flush the old flag before setting the new one, respecting SQL Server's filtered unique index.
     private void chooseDefault(Customer customer,ShippingAddress selected,List<ShippingAddress> rows) {
@@ -171,28 +181,35 @@ public class ShippingAddressService {
         selected.setDefaultAddress(true);addresses.saveAndFlush(selected);
         customer.setAddress(selected.getAddress());customers.saveAndFlush(customer);
     }
+    // Xử lý chức năng for customer
     @Transactional(readOnly=true)
     public ShippingAddress ownedForCustomer(Integer customerId,Integer id) {
         return addresses.findByIdAndCustomer_Id(id,customerId).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Không tìm thấy địa chỉ."));
     }
+    // Xử lý chức năng default for customer
     @Transactional
     public void makeDefaultForCustomer(Integer customerId,Integer id) {
         makeDefault(customers.findForUpdate(customerId).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND)),id);
     }
+    // Xóa for customer
     @Transactional
     public void deleteForCustomer(Integer customerId,Integer id) {
         remove(customers.findForUpdate(customerId).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND)),id);
     }
+    // Xử lý chức năng default
     @Transactional
     public void makeDefault(String username,Integer id) {makeDefault(owner(username,true),id);}
+    // Xử lý chức năng default
     private void makeDefault(Customer customer,Integer id) {
         var rows=addresses.findByCustomer_IdOrderBySlotAsc(customer.getId());
         var selected=rows.stream().filter(a -> a.getId().equals(id)).findFirst()
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Không tìm thấy địa chỉ."));
         chooseDefault(customer,selected,rows);
     }
+    // Xóa delete
     @Transactional
     public void delete(String username,Integer id) {remove(owner(username,true),id);}
+    // Xóa bỏ remove
     private void remove(Customer customer,Integer id) {
         var rows=addresses.findByCustomer_IdOrderBySlotAsc(customer.getId());
         var selected=rows.stream().filter(a -> a.getId().equals(id)).findFirst()

@@ -7,9 +7,11 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 
+// Lớp xử lý chức năng: AccountStatusFilter
 public class AccountStatusFilter extends OncePerRequestFilter {
     private final UserDetailsServiceImpl users;
     public AccountStatusFilter(UserDetailsServiceImpl users) { this.users=users; }
+    // Xử lý chức năng not filter
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String path = request.getRequestURI().substring(request.getContextPath().length());
@@ -23,6 +25,7 @@ public class AccountStatusFilter extends OncePerRequestFilter {
                 || path.equals("/favicon.ico");
     }
 
+    // Xử lý chức năng filter internal
     @Override
     protected void doFilterInternal(HttpServletRequest request,HttpServletResponse response,FilterChain chain)
             throws ServletException,IOException {

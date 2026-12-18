@@ -4,6 +4,7 @@ import org.springframework.data.jpa.repository.*;
 import org.springframework.data.domain.*;
 import org.springframework.data.jpa.domain.Specification;
 import java.util.*;
+// Repository truy vấn cơ sở dữ liệu cho ProductReviewRepository
 public interface ProductReviewRepository extends JpaRepository<ProductReview,Integer>,JpaSpecificationExecutor<ProductReview> {
  Optional<ProductReview> findByCustomer_IdAndProduct_Id(Integer customerId,Integer productId);
  @EntityGraph(attributePaths={"customer","product"}) Page<ProductReview> findByProduct_IdAndVisibleTrue(Integer productId,Pageable page);

@@ -17,6 +17,7 @@ import java.math.BigDecimal;
 import java.time.Duration;
 import java.util.*;
 
+// Service xử lý logic nghiệp vụ cho LlmChatbotEngine
 @Slf4j
 @Service("llmChatbotEngine")
 public class LlmChatbotEngine implements ChatbotEngine {
@@ -35,26 +36,32 @@ public class LlmChatbotEngine implements ChatbotEngine {
     @Value("${shop.chatbot.model:${CHATBOT_MODEL:gpt-4o-mini}}")
     private String model;
 
+    // Xử lý chức năng api url
     public void setApiUrl(String apiUrl) {
         this.apiUrl = apiUrl;
     }
 
+    // Xử lý chức năng api key
     public void setApiKey(String apiKey) {
         this.apiKey = apiKey;
     }
 
+    // Xử lý chức năng model
     public void setModel(String model) {
         this.model = model;
     }
 
+    // Lấy dữ liệu api url
     public String getApiUrl() {
         return apiUrl;
     }
 
+    // Lấy dữ liệu api key
     public String getApiKey() {
         return apiKey;
     }
 
+    // Lấy dữ liệu model
     public String getModel() {
         return model;
     }
@@ -72,10 +79,12 @@ public class LlmChatbotEngine implements ChatbotEngine {
         this.restTemplate = new RestTemplate(factory);
     }
 
+    // Kiểm tra trạng thái configured
     public boolean isConfigured() {
         return apiUrl != null && !apiUrl.isBlank() && apiKey != null && !apiKey.isBlank();
     }
 
+    // Xử lý nghiệp vụ process
     @Override
     public ChatbotMessageResponse process(String message, String sessionId, Authentication authentication) {
         if (!isConfigured()) {
@@ -91,6 +100,7 @@ public class LlmChatbotEngine implements ChatbotEngine {
         }
     }
 
+    // Xử lý chức năng llm
     private ChatbotMessageResponse callLlm(String userMessage, String sessionId, Authentication authentication) throws Exception {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
@@ -201,6 +211,7 @@ public class LlmChatbotEngine implements ChatbotEngine {
                 .build();
     }
 
+    // Lấy dữ liệu tools definition
     private List<Map<String, Object>> getToolsDefinition() {
         return List.of(
                 Map.of("type", "function", "function", Map.of(

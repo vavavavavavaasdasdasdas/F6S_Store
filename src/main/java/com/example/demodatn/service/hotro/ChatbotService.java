@@ -27,6 +27,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+// Service xử lý logic nghiệp vụ cho ChatbotService
 @Slf4j
 @Service
 public class ChatbotService {
@@ -67,14 +68,17 @@ public class ChatbotService {
         this.objectMapper = objectMapper;
     }
 
+    // Xử lý chức năng configured provider
     public void setConfiguredProvider(String provider) {
         this.configuredProvider = provider;
     }
 
+    // Lấy dữ liệu configured provider
     public String getConfiguredProvider() {
         return configuredProvider;
     }
 
+    // Xử lý sự kiện / yêu cầu message
     @Transactional
     public ChatbotMessageResponse handleMessage(ChatbotMessageRequest request, String ipAddress, Authentication authentication) {
         String msg = request.getMessage() != null ? request.getMessage().trim() : "";
@@ -161,12 +165,14 @@ public class ChatbotService {
         return response;
     }
 
+    // Xóa sạch dữ liệu session
     @Transactional
     public void clearSession(String sessionId) {
         if (sessionId == null || sessionId.isBlank()) return;
         conversationRepository.findBySessionId(sessionId).ifPresent(conversationRepository::delete);
     }
 
+    // Tạo mới support ticket
     @Transactional
     public SupportTicket createSupportTicket(SupportTicketForm form, Authentication authentication) {
         Customer customer = null;
@@ -203,6 +209,7 @@ public class ChatbotService {
         return ticketRepository.save(ticket);
     }
 
+    // Kiểm tra điều kiện rate limit
     private boolean checkRateLimit(String sessionId, String ipAddress) {
         int currentMinute = (int) (System.currentTimeMillis() / 60000);
         int today = LocalDate.now().getDayOfYear();
@@ -225,6 +232,7 @@ public class ChatbotService {
         return ipData[1] <= 300;
     }
 
+    // Xử lý chức năng sensitive info
     public static String maskSensitiveInfo(String text) {
         if (text == null) return "";
         // Che số thẻ

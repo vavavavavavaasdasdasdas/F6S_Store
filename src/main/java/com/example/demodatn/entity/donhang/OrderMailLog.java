@@ -9,6 +9,7 @@ import java.time.LocalDateTime;
 @Table(name = "order_mail_log",
        uniqueConstraints = @UniqueConstraint(name = "uq_order_mail_log_order_status", columnNames = {"order_id", "status"}),
        indexes = @Index(name = "ix_order_mail_log_order_id", columnList = "order_id"))
+// Entity ánh xạ bảng dữ liệu OrderMailLog (bảng: order_mail_log)
 @Getter
 @Setter
 public class OrderMailLog {

@@ -1,3 +1,4 @@
+// File JavaScript xử lý tương tác giao diện: chon-bien-the.js
 document.addEventListener('DOMContentLoaded', () => {
     let index = 0;
     document.querySelectorAll('[data-material-picker]').forEach(root => {
@@ -11,6 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if(key==='color'){const swatch=document.createElement('span');swatch.className='color-swatch';swatch.hidden=true;label.prepend(swatch);select.swatch=swatch;}
             return {key,name,select};
         });
+        // Cập nhật update
         function update() {
             fields.forEach(({key,name,select},idx)=>{
                 const previous=select.value;

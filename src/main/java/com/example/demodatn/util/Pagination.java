@@ -7,6 +7,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import java.util.*;
 import java.util.function.Function;
 
+// Lớp tiện ích hỗ trợ: Pagination
 @Component
 public class Pagination {
     private final int size;
@@ -14,19 +15,24 @@ public class Pagination {
         if (size < 1) throw new IllegalArgumentException("shop.page-kích cỡ phải lớn hơn 0");
         this.size = size;
     }
+    // Lấy dữ liệu size
     public int getSize() { return size; }
+    // Hiển thị trang chính index
     public int index(Object value) {
         try { return (int)Math.min(Math.max(0,Long.parseLong(String.valueOf(value))),Integer.MAX_VALUE / size); }
         catch (NumberFormatException ex) { return 0; }
     }
+    // Xử lý chức năng request
     public PageRequest request(Object value, long total, Sort sort) {
         return PageRequest.of((int)Math.min(index(value), Math.max(0,(total-1)/size)),size,sort);
     }
+    // Tải dữ liệu load
     public <T> Page<T> load(Object value, Sort sort, Function<Pageable,Page<T>> query) {
         Page<T> result=query.apply(PageRequest.of(index(value),size,sort));
         int last=Math.max(0,result.getTotalPages()-1);
         return result.getNumber()>last ? query.apply(PageRequest.of(last,size,sort)) : result;
     }
+    // Xử lý chức năng sql
     public Page<Map<String,Object>> sql(JdbcTemplate jdbc,String select,String count,List<Object> args,Object value) {
         long total=jdbc.queryForObject(count,Long.class,args.toArray());
         var request=request(value,total,Sort.unsorted());

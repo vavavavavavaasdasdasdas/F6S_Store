@@ -1,14 +1,18 @@
+// File JavaScript xử lý tương tác giao diện: sua-bien-the-san-pham.js
 document.addEventListener('DOMContentLoaded', () => {
     const panel=document.querySelector('[data-product-variants]');
     if(!panel)return;
     const productId=panel.dataset.productId,base=`/admin/products-crud/${productId}/variants`;
     const message=panel.querySelector('[data-variant-message]'),dialog=panel.querySelector('#batch-variants');
     const batch=dialog.querySelector('form');let opener;
+    // Xử lý chức năng say
     const say=(text,error=false)=>{message.textContent=text;message.className=error?'text-danger':'text-success';};
+    // Xử lý chức năng errors
     function errors(root,fields={}) {
         root.querySelectorAll('[data-field-error]').forEach(slot=>slot.textContent=fields[slot.dataset.fieldError]||'');
         root.querySelectorAll('[name]').forEach(input=>input.setAttribute('aria-invalid',fields[input.name]?'true':'false'));
     }
+    // Xử lý chức năng busy
     function busy(root,value) {
         root.setAttribute('aria-busy',String(value));
         root.querySelectorAll('input,select,button').forEach(input=>{
@@ -16,12 +20,14 @@ document.addEventListener('DOMContentLoaded', () => {
             else if(input.dataset.previouslyDisabled!==undefined){input.disabled=input.dataset.previouslyDisabled==='true';delete input.dataset.previouslyDisabled;}
         });
     }
+    // Xử lý chức năng post
     async function post(url,data) {
         const response=await fetch(url,{method:'POST',body:data,headers:{'X-Requested-With':'XMLHttpRequest'}});
         const json=response.headers.get('content-type')?.includes('application/json')?await response.json():{message:'Không lưu được. Kiểm tra phiên đăng nhập rồi thử lại.'};
         if(!response.ok){const error=new Error(json.message);error.fields=json.errors||{};throw error;}
         return json;
     }
+    // Đồng bộ dữ liệu summary from page
     async function syncSummaryFromPage(doc) {
         if(!doc) {
             const r=await fetch(location.href);
@@ -35,6 +41,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if(curCount&&nextCount)curCount.textContent=nextCount.textContent;
         if(curStock&&nextStock)curStock.textContent=nextStock.textContent;
     }
+    // Làm mới dữ liệu row
     async function refreshRow(row,id) {
         const number=row.querySelector('.row-number').textContent;
         const response=await fetch(`${base}/row/${id}?rowNumber=${encodeURIComponent(number)}`);
@@ -45,6 +52,7 @@ document.addEventListener('DOMContentLoaded', () => {
         row.replaceWith(replacement);
         await syncSummaryFromPage(null);
     }
+    // Làm mới dữ liệu results
     async function refreshResults() {
         const response=await fetch(location.href);
         if(!response.ok)throw Error('Thao tác đã lưu nhưng chưa cập nhật được bảng. Tải lại trang.');
@@ -53,6 +61,7 @@ document.addEventListener('DOMContentLoaded', () => {
         panel.querySelector('[data-variant-results]').replaceWith(results);
         await syncSummaryFromPage(doc);
     }
+    // Xử lý chức năng editing
     function editing(row,active) {
         row.dataset.editing=String(active);
         row.querySelectorAll('[data-read]').forEach(el=>el.hidden=active);

@@ -28,6 +28,7 @@ import java.math.BigDecimal;
 import java.security.Principal;
 import java.util.*;
 
+// Controller xử lý yêu cầu web cho AdminPosController
 @Controller
 @RequiredArgsConstructor
 public class AdminPosController {
@@ -54,11 +55,13 @@ public class AdminPosController {
     private final com.example.demodatn.service.donhang.VnPayService vnPayService;
     private final com.example.demodatn.service.donhang.PosStockReservationService stockReservations;
 
+    // Xử lý chức năng online redirect (URL: /admin/ban-online)
     @GetMapping("/admin/ban-online")
     public String banOnlineRedirect() {
         return "redirect:/admin/pos";
     }
 
+    // Xóa sạch dữ liệu cart
     private void clearCart(HttpSession session) {
         Set<Integer> affected = new LinkedHashSet<>();
         Object rawCart = session.getAttribute("posCart");
@@ -78,6 +81,7 @@ public class AdminPosController {
         }
     }
 
+    // Đồng bộ dữ liệu loaded hold
     private void syncLoadedHold(HttpSession session, Principal principal) {
         Long loadedId = (Long) session.getAttribute("posLoadedHold");
         if (loadedId != null && principal != null) {
@@ -94,6 +98,7 @@ public class AdminPosController {
         stockReservations.syncSession(session);
     }
 
+    // Xử lý chức năng prices
     @SuppressWarnings("unchecked")
     private Map<Integer, BigDecimal> prices(HttpSession session) {
         var snapshots = (Map<Long, Map<Integer, BigDecimal>>) session.getAttribute("posHoldPrices");
@@ -104,6 +109,7 @@ public class AdminPosController {
         return snapshots.computeIfAbsent((Long) session.getAttribute("posLoadedHold"), id -> new HashMap<>());
     }
 
+    // Xử lý chức năng cart
     @SuppressWarnings("unchecked")
     private List<CartItemDto> cart(HttpSession session) {
         var cart = (List<CartItemDto>) session.getAttribute("posCart");
@@ -114,6 +120,7 @@ public class AdminPosController {
         return cart;
     }
 
+    // Xử lý chức năng promo names
     private String activePromoNames(List<CartItemDto> cart) {
         if (cart == null || cart.isEmpty()) return "";
         return cart.stream()
@@ -124,6 +131,7 @@ public class AdminPosController {
                 .collect(java.util.stream.Collectors.joining(", "));
     }
 
+    // Xử lý chức năng vouchers
     private List<VoucherService.CheckoutVoucher> posVouchers(List<CartItemDto> cart, Integer customerId) {
         if (cart == null || cart.isEmpty()) return List.of();
         BigDecimal subtotal = cart.stream().map(CartItemDto::getTotalPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -131,6 +139,7 @@ public class AdminPosController {
         return vouchers.checkoutOptions(customer, subtotal);
     }
 
+    // Hiển thị danh sách pos vouchers (URL: /admin/pos/vouchers)
     @GetMapping("/admin/pos/vouchers")
     @ResponseBody
     public ResponseEntity<?> listPosVouchers(@RequestParam(required = false) Integer customerId, HttpSession session) {
@@ -143,6 +152,7 @@ public class AdminPosController {
         }
     }
 
+    // Xử lý chức năng page (URL: /admin/pos)
     @GetMapping("/admin/pos")
     public String page(HttpSession session, Principal principal, Model model) {
         synchronized (session) {
@@ -254,26 +264,45 @@ public class AdminPosController {
             String promotionName,
             String discountLabel
     ) {
+        // Lấy dữ liệu id
         public Integer getId() { return id; }
+        // Lấy dữ liệu product name
         public String getProductName() { return productName; }
+        // Lấy dữ liệu product code
         public String getProductCode() { return productCode; }
+        // Lấy dữ liệu variant code
         public String getVariantCode() { return variantCode; }
+        // Lấy dữ liệu image url
         public String getImageUrl() { return imageUrl; }
+        // Lấy dữ liệu physical quantity
         public int getPhysicalQuantity() { return physicalQuantity; }
+        // Lấy dữ liệu available quantity
         public int getAvailableQuantity() { return availableQuantity; }
+        // Lấy dữ liệu size value
         public String getSizeValue() { return sizeValue; }
+        // Lấy dữ liệu color name
         public String getColorName() { return colorName; }
+        // Lấy dữ liệu color hex
         public String getColorHex() { return colorHex; }
+        // Lấy dữ liệu material name
         public String getMaterialName() { return materialName; }
+        // Lấy dữ liệu sole name
         public String getSoleName() { return soleName; }
+        // Kiểm tra trạng thái has promotion
         public boolean isHasPromotion() { return hasPromotion; }
+        // Lấy dữ liệu discount percentage
         public int getDiscountPercentage() { return discountPercentage; }
+        // Lấy dữ liệu original price formatted
         public String getOriginalPriceFormatted() { return originalPriceFormatted; }
+        // Lấy dữ liệu final price formatted
         public String getFinalPriceFormatted() { return finalPriceFormatted; }
+        // Lấy dữ liệu promotion name
         public String getPromotionName() { return promotionName; }
+        // Lấy dữ liệu discount label
         public String getDiscountLabel() { return discountLabel; }
     }
 
+    // Xử lý chức năng modal (URL: /admin/pos/products-modal)
     @GetMapping("/admin/pos/products-modal")
     public String productsModal(
             @RequestParam(defaultValue = "") String keyword,
@@ -332,6 +361,7 @@ public class AdminPosController {
         return "admin/ban-tai-quay/modal-san-pham :: modalTableAndPagination";
     }
 
+    // Xử lý chức năng barcode (URL: /admin/pos/scan)
     @PostMapping("/admin/pos/scan")
     @ResponseBody
     public ResponseEntity<?> scanBarcode(@RequestParam String barcode, HttpSession session, Principal principal) {
@@ -426,6 +456,7 @@ public class AdminPosController {
         }
     }
 
+    // Thêm mới add (URL: /admin/pos/add)
     @PostMapping("/admin/pos/add")
     public Object add(@RequestParam Integer variantId, @RequestParam(defaultValue = "1") Integer quantity,
                       @RequestParam(required = false) Integer customerId,
@@ -533,6 +564,7 @@ public class AdminPosController {
         return "redirect:/admin/pos";
     }
 
+    // Xử lý chức năng quantity (URL: /admin/pos/quantity)
     @PostMapping("/admin/pos/quantity")
     public Object quantity(@RequestParam Integer variantId, @RequestParam Integer quantity,
                            @RequestParam(required = false) Integer customerId,
@@ -581,6 +613,7 @@ public class AdminPosController {
         return "redirect:/admin/pos";
     }
 
+    // Xóa bỏ remove (URL: /admin/pos/remove)
     @PostMapping("/admin/pos/remove")
     public Object remove(@RequestParam Integer variantId,
                          @RequestParam(required = false) Integer customerId,
@@ -614,6 +647,7 @@ public class AdminPosController {
         return "redirect:/admin/pos";
     }
 
+    // Xóa sạch dữ liệu current cart (URL: /admin/pos/clear)
     @PostMapping("/admin/pos/clear")
     public String clearCurrentCart(HttpSession session, Principal principal, RedirectAttributes flash) {
         synchronized (session) {
@@ -630,6 +664,7 @@ public class AdminPosController {
         return "redirect:/admin/pos";
     }
 
+    // Xử lý chức năng voucher (URL: /admin/pos/validate-voucher)
     @PostMapping("/admin/pos/validate-voucher")
     @ResponseBody
     public ResponseEntity<?> voucher(@RequestParam String code, @RequestParam(required = false) Integer customerId, HttpSession session) {
@@ -657,6 +692,7 @@ public class AdminPosController {
         }
     }
 
+    // Xử lý thanh toán qr (URL: /admin/pos/payment-qr)
     @PostMapping("/admin/pos/payment-qr")
     @ResponseBody
     public VietQrService.PaymentQr paymentQr(@ModelAttribute PosCheckoutRequest request, HttpSession session) {
@@ -681,6 +717,7 @@ public class AdminPosController {
         }
     }
 
+    // Xử lý chức năng total
     private BigDecimal transferTotal(PosCheckoutRequest request, HttpSession session) {
         var cart = cart(session);
         if (cart.isEmpty()) throw new IllegalArgumentException("Giỏ hàng trống.");
@@ -709,6 +746,7 @@ public class AdminPosController {
         return subtotal;
     }
 
+    // Xử lý thanh toán checkout (URL: /admin/pos/checkout)
     @PostMapping("/admin/pos/checkout")
     public String checkout(@Valid @ModelAttribute("posCheckoutRequest") PosCheckoutRequest request, BindingResult errors,
                            HttpSession session, Principal principal, RedirectAttributes flash,
@@ -851,6 +889,7 @@ public class AdminPosController {
         }
     }
 
+    // Khởi tạo hold tab (URL: /admin/pos/holds/new-tab)
     @PostMapping("/admin/pos/holds/new-tab")
     public String newHoldTab(@ModelAttribute PosCheckoutRequest request, HttpSession session, Principal principal, RedirectAttributes flash) {
         synchronized (session) {
@@ -889,6 +928,7 @@ public class AdminPosController {
         return "redirect:/admin/pos";
     }
 
+    // Xử lý chức năng hold to current (URL: /admin/pos/holds/close)
     @PostMapping("/admin/pos/holds/close")
     public String closeHoldToCurrent(@ModelAttribute PosCheckoutRequest request, HttpSession session, Principal principal) {
         synchronized (session) {
@@ -903,11 +943,13 @@ public class AdminPosController {
         return "redirect:/admin/pos";
     }
 
+    // Xử lý chức năng hold (URL: /admin/pos/holds)
     @PostMapping("/admin/pos/holds")
     public String hold(@ModelAttribute PosCheckoutRequest request, HttpSession session, Principal principal, RedirectAttributes flash) {
         return newHoldTab(request, session, principal, flash);
     }
 
+    // Xử lý chức năng hold (URL: /admin/pos/holds/{id}/open)
     @PostMapping("/admin/pos/holds/{id}/open")
     public String openHold(@PathVariable Long id, @RequestParam(defaultValue = "SAVE") String action,
                            @ModelAttribute PosCheckoutRequest request, HttpSession session, Principal principal, RedirectAttributes flash) {
@@ -945,6 +987,7 @@ public class AdminPosController {
         return "redirect:/admin/pos";
     }
 
+    // Xóa hold (URL: /admin/pos/holds/{id}/delete)
     @PostMapping("/admin/pos/holds/{id}/delete")
     public String deleteHold(@PathVariable Long id, HttpSession session, Principal principal, RedirectAttributes flash) {
         synchronized (session) {
@@ -982,6 +1025,7 @@ public class AdminPosController {
         return "redirect:/admin/pos";
     }
 
+    // Xử lý chức năng review (URL: /admin/pos/holds/review)
     @PostMapping("/admin/pos/holds/review")
     public String review(HttpSession session, Principal principal, RedirectAttributes flash) {
         synchronized (session) {
@@ -1002,6 +1046,7 @@ public class AdminPosController {
         return "redirect:/admin/pos";
     }
 
+    // Khởi tạo order (URL: /admin/pos/new)
     @PostMapping("/admin/pos/new")
     public String newOrder(HttpSession session) {
         synchronized (session) {
@@ -1010,6 +1055,7 @@ public class AdminPosController {
         return "redirect:/admin/pos";
     }
 
+    // Tìm kiếm customers legacy (URL: /admin/pos/customers)
     @GetMapping("/admin/pos/customers")
     public String searchCustomersLegacy(
             @RequestParam(defaultValue = "") String customerQuery,
@@ -1023,6 +1069,7 @@ public class AdminPosController {
         return view;
     }
 
+    // Tìm kiếm customers json (URL: /admin/pos/customers-json)
     @GetMapping("/admin/pos/customers-json")
     @ResponseBody
     public List<Map<String, Object>> searchCustomersJson(@RequestParam(defaultValue = "") String q) {
@@ -1031,6 +1078,7 @@ public class AdminPosController {
         return page.getContent();
     }
 
+    // Xử lý chức năng create customer (URL: /admin/pos/customers/quick-create)
     @PostMapping("/admin/pos/customers/quick-create")
     @ResponseBody
     public ResponseEntity<?> quickCreateCustomer(
@@ -1085,6 +1133,7 @@ public class AdminPosController {
         }
     }
 
+    // Lấy dữ liệu customer addresses (URL: /admin/pos/customers/{id}/addresses)
     @GetMapping("/admin/pos/customers/{id}/addresses")
     @ResponseBody
     public List<Map<String, Object>> getCustomerAddresses(@PathVariable Integer id) {
@@ -1128,6 +1177,7 @@ public class AdminPosController {
         return res;
     }
 
+    // Xử lý chức năng success (URL: /admin/pos/success/{id})
     @GetMapping("/admin/pos/success/{id}")
     public String success(@PathVariable Integer id) {
         var invoice = invoices.findByOrder_Id(id).orElse(null);

@@ -14,6 +14,7 @@ public final class StrongPasswordPolicy {
 
     private StrongPasswordPolicy() { }
 
+    // Xử lý chức năng violations
     public static List<String> violations(String password) {
         List<String> errors = new ArrayList<>();
         if (password == null || password.isEmpty()) {
@@ -30,10 +31,12 @@ public final class StrongPasswordPolicy {
         return errors;
     }
 
+    // Kiểm tra trạng thái valid
     public static boolean isValid(String password) {
         return violations(password).isEmpty();
     }
 
+    // Kiểm tra trạng thái special
     private static boolean isSpecial(int c) {
         return !Character.isLetterOrDigit(c) && !Character.isWhitespace(c);
     }

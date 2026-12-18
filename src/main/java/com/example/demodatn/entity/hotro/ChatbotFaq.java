@@ -7,6 +7,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+// Entity ánh xạ bảng dữ liệu ChatbotFaq (bảng: chatbot_faq)
 @Entity
 @Table(name = "chatbot_faq")
 @Getter

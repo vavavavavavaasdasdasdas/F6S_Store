@@ -19,6 +19,7 @@ import org.springframework.web.util.HtmlUtils;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 
+// Service xử lý logic nghiệp vụ cho SupportTicketService
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -28,19 +29,23 @@ public class SupportTicketService {
     private final AccountMailService accountMailService;
     private final ObjectProvider<JavaMailSender> senderProvider;
 
+    // Đếm số lượng new tickets
     public long countNewTickets() {
         return ticketRepository.countByTrangThai("Mới");
     }
 
+    // Tìm kiếm tickets
     public Page<SupportTicket> searchTickets(String keyword, String trangThai, LocalDateTime fromDate, LocalDateTime toDate, Pageable pageable) {
         return ticketRepository.searchTickets(keyword, trangThai, fromDate, toDate, pageable);
     }
 
+    // Lấy dữ liệu ticket
     public SupportTicket getTicket(Integer id) {
         return ticketRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy phiếu hỗ trợ ID " + id));
     }
 
+    // Xử lý chức năng ticket
     @Transactional
     public void replyTicket(Integer id, String traLoi, String trangThai, Employee employee) {
         SupportTicket ticket = getTicket(id);
@@ -72,6 +77,7 @@ public class SupportTicketService {
         }
     }
 
+    // Cập nhật status
     @Transactional
     public void updateStatus(Integer id, String trangThai, Employee employee) {
         SupportTicket ticket = getTicket(id);
@@ -80,6 +86,7 @@ public class SupportTicketService {
         ticketRepository.save(ticket);
     }
 
+    // Xử lý chức năng email
     private String extractEmail(String contact) {
         if (contact == null) return null;
         contact = contact.trim();
@@ -89,6 +96,7 @@ public class SupportTicketService {
         return null;
     }
 
+    // Gửi thông báo / dữ liệu reply email
     private void sendReplyEmail(String toEmail, String customerName, String ticketCode, String question, String replyContent) {
         if (!accountMailService.isConfigured()) {
             log.warn("Chưa cấu hình mail, bỏ qua gửi email phản hồi phiếu hỗ trợ {}.", ticketCode);

@@ -6,6 +6,7 @@ import java.util.List;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
+// DTO truyền dữ liệu giữa các tầng cho ProductDto
 @Data
 public class ProductDto {
     private Integer id;
@@ -35,6 +36,7 @@ public class ProductDto {
     private long totalSold;
     
     private List<VariantDto> variants;
+    // Lấy dữ liệu material names
     public String getMaterialNames() {
         return variants == null ? "" : variants.stream().map(VariantDto::getMaterialName)
                 .filter(java.util.Objects::nonNull).distinct().sorted().collect(java.util.stream.Collectors.joining(", "));

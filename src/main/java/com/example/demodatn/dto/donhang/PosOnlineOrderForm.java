@@ -2,6 +2,7 @@ package com.example.demodatn.dto.donhang;
 import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
+// DTO truyền dữ liệu giữa các tầng cho PosOnlineOrderForm
 @Getter @Setter
 public class PosOnlineOrderForm extends DeliveryAddressForm {
     @NotBlank(message="Nhập họ tên người nhận.") @Size(max=100,message="Họ tên tối đa 100 ký tự.") private String receiverName;

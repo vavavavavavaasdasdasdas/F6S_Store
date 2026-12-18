@@ -7,6 +7,7 @@ import java.net.URI;
 @RestController
 @RequestMapping("/api/chatbot")
 public class ChatbotApiController {
+    // Xử lý chức năng legacy
     @PostMapping({"/message","/clear","/ticket"})
     public ResponseEntity<Void> legacy(){
         return ResponseEntity.status(HttpStatus.FOUND).location(URI.create("/api/support/session")).build();

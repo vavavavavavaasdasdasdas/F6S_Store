@@ -12,6 +12,7 @@ import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.List;
 
+// Service xử lý logic nghiệp vụ cho PricingService
 @Service
 @RequiredArgsConstructor
 public class PricingService {
@@ -20,10 +21,12 @@ public class PricingService {
     private final com.example.demodatn.repository.sanpham.ProductVariantRepository variants;
     private final com.example.demodatn.service.khuyenmai.DiscountEffectivity effectivity;
 
+    // Xử lý chức năng for variant
     public PriceInfo priceForVariant(Integer id) {
         return calculatePrice(variants.findById(id).orElseThrow(()->new IllegalArgumentException("Sản phẩm không tồn tại.")));
     }
 
+    // Làm mới dữ liệu cart
     public BigDecimal refreshCart(List<com.example.demodatn.dto.donhang.CartItemDto> cart) {
         BigDecimal total=BigDecimal.ZERO;
         for(var item:cart) {
@@ -43,6 +46,7 @@ public class PricingService {
         return total;
     }
 
+    // Tính toán price
     public PriceInfo calculatePrice(ProductVariant variant) {
         if (variant == null) return null;
         var promoDetails = promotionDetailRepository.findByProductVariant_Id(variant.getId());
@@ -52,6 +56,7 @@ public class PricingService {
         return calculatePrice(variant, promoDetails);
     }
 
+    // Tính toán prices
     public java.util.Map<Integer,PriceInfo> calculatePrices(List<ProductVariant> items) {
         if(items.isEmpty()) return java.util.Map.of();
         var variantIds = items.stream().map(ProductVariant::getId).distinct().toList();
@@ -73,6 +78,7 @@ public class PricingService {
         }));
     }
 
+    // Tính toán price
     private PriceInfo calculatePrice(ProductVariant variant,List<PromotionDetail> details) {
         BigDecimal originalPrice = variant.getPrice();
         if (originalPrice == null) originalPrice = BigDecimal.ZERO;

@@ -35,26 +35,31 @@ public class ProductFilterService {
     private final OrderDetailRepository orderDetailRepository;
     private final com.example.demodatn.service.donhang.PosStockReservationService stockReservations;
 
+    // Xử lý chức năng products
     public Page<ProductDto> filterProducts(String keyword, Integer categoryId, Integer sizeId,
                                            BigDecimal minPrice, BigDecimal maxPrice,
                                            String sort, int page, int size) {
         return filterProducts(keyword, categoryId, sizeId, minPrice, maxPrice, null, sort, page, size);
     }
 
+    // Xử lý chức năng products
     public Page<ProductDto> filterProducts(String keyword, Integer categoryId, Integer sizeId,
                                            BigDecimal minPrice, BigDecimal maxPrice, Boolean promotion,
                                            String sort, int page, int size) {
         return filterProducts(keyword,categoryId,sizeId,minPrice,maxPrice,promotion,sort,page,size,null);
     }
 
+    // Xử lý chức năng products
     public Page<ProductDto> filterProducts(String keyword, Integer categoryId, Integer sizeId,
             BigDecimal minPrice, BigDecimal maxPrice, Boolean promotion, String sort, int page, int size, Integer materialId) {
         return filterProducts(keyword,categoryId,sizeId,minPrice,maxPrice,promotion,sort,page,size,materialId,null);
     }
+    // Xử lý chức năng products
     public Page<ProductDto> filterProducts(String keyword,Integer categoryId,Integer sizeId,
             BigDecimal minPrice,BigDecimal maxPrice,Boolean promotion,String sort,int page,int size,Integer materialId,Integer soleId) {
         return filterProducts(keyword,categoryId,sizeId,minPrice,maxPrice,promotion,sort,page,size,materialId,soleId,null);
     }
+    // Xử lý chức năng products
     public Page<ProductDto> filterProducts(String keyword,Integer categoryId,Integer sizeId,
             BigDecimal minPrice,BigDecimal maxPrice,Boolean promotion,String sort,int page,int size,Integer materialId,Integer soleId,Integer colorId) {
         if (size <= 0) size = pagination.getSize();

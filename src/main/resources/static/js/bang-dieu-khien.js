@@ -1,3 +1,4 @@
+// File JavaScript xử lý tương tác giao diện: bang-dieu-khien.js
 (() => {
     const data = window.adminDashboard || {};
     const form = document.querySelector('form.sales-filters');
@@ -6,6 +7,7 @@
     const toInput = document.getElementById('to');
     const formMessage = form ? form.querySelector('.form-message') : null;
 
+    // Định dạng hiển thị date
     function formatDate(d) {
         const yyyy = d.getFullYear();
         const mm = String(d.getMonth() + 1).padStart(2, '0');
@@ -13,6 +15,7 @@
         return `${yyyy}-${mm}-${dd}`;
     }
 
+    // Lấy dữ liệu today
     function getToday() {
         if (data && data.today) {
             const parts = data.today.split('-');
@@ -24,6 +27,7 @@
         return new Date(now.getFullYear(), now.getMonth(), now.getDate());
     }
 
+    // Áp dụng quick range
     function applyQuickRange(val) {
         if (!val || val === 'custom') return;
         const today = getToday();
@@ -53,6 +57,7 @@
         }
     }
 
+    // Xóa sạch dữ liệu error
     function clearError() {
         if (formMessage) {
             formMessage.textContent = '';
@@ -62,6 +67,7 @@
         if (toInput) toInput.setCustomValidity('');
     }
 
+    // Kiểm tra hợp lệ dữ liệu dates
     function validateDates() {
         if (fromInput && toInput && fromInput.value && toInput.value) {
             if (fromInput.value > toInput.value) {
@@ -83,6 +89,7 @@
             applyQuickRange(daysSelect.value);
         });
 
+        // Xử lý chức năng date manual change
         const onDateManualChange = () => {
             clearError();
             if (daysSelect.value !== 'custom') {

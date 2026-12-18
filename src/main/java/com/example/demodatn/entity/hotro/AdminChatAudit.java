@@ -9,6 +9,7 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 
+// Entity ánh xạ bảng dữ liệu AdminChatAudit (bảng: admin_chat_audit)
 @Entity
 @Table(name = "admin_chat_audit")
 @Getter

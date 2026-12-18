@@ -11,14 +11,17 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.*;
+// Service xử lý logic nghiệp vụ cho PosOnlineOrderService
 @Service @RequiredArgsConstructor
 public class PosOnlineOrderService {
     private final OrderStatusService status;
     private final CustomerRepository customers;private final EmployeeRepository employees;private final JdbcTemplate jdbc;private final Validator validator;private final OrderService orders;
+    // Xử lý chức năng phone
     public List<Customer> byPhone(String raw){
         if(raw==null || !raw.matches("(?:0[0-9]{9}|[+]84[0-9]{9})"))return List.of();String phone=PeopleService.phone(raw);
         return customers.findByPhoneInOrderByIdAsc(List.of(phone,"+84"+phone.substring(1)));
     }
+    // Tạo mới create
     @Transactional(rollbackFor=Exception.class)
     public Order create(String username,PosOnlineOrderForm form,List<CartItemDto> cart){
         var errors=validator.validate(form);if(!errors.isEmpty())throw new IllegalArgumentException(errors.iterator().next().getMessage());

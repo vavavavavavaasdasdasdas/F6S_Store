@@ -1,10 +1,16 @@
 <!DOCTYPE html>
+<!-- Giao diện template: Vnpaymethodselection -->
 <html lang="vi">
-<head>
+  <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chọn phương thức thanh toán - VNPay</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <title>
+      Chọn phương thức thanh toán - VNPay
+    </title>
+    <!-- Mã JavaScript xử lý tương tác -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js">
+    </script>
+    <!-- Định dạng CSS cho trang -->
     <style>
         :root {
             --page: #f6f5fa;
@@ -504,112 +510,309 @@
             .qr-code{width:270px;height:270px}
             .qr-code canvas,.qr-code img{width:226px!important;height:226px!important}
         }
+    
     </style>
-</head>
-<body>
-<div class="page">
-    <nav class="utility-bar" aria-label="Điều hướng thanh toán">
+  </head>
+  <body>
+    <div class="page">
+      <!-- Thanh điều hướng -->
+      <nav class="utility-bar" aria-label="Điều hướng thanh toán">
         <button class="back-button" id="backButton" type="button">
-            <span class="back-icon" aria-hidden="true">‹</span>
-            <span id="backLabel">Quay lại</span>
+          <span class="back-icon" aria-hidden="true">
+            ‹
+          </span>
+          <span id="backLabel">
+            Quay lại
+          </span>
         </button>
         <button class="language-button" id="languageButton" type="button" aria-label="Đổi ngôn ngữ">
-            <span class="flag" aria-hidden="true"></span>
-            <span id="languageLabel">Vi</span>
+          <span class="flag" aria-hidden="true">
+          </span>
+          <span id="languageLabel">
+            Vi
+          </span>
         </button>
-    </nav>
-
-    <main class="gateway-shell">
+      </nav>
+      <!-- Nội dung chính của trang -->
+      <main class="gateway-shell">
+        <!-- Phần đầu trang -->
         <header class="brand-header">
-            <svg class="brand-logo" viewBox="0 0 220 62" role="img" aria-label="VNPay QR">
-                <g transform="translate(9 15) rotate(45 16 16)">
-                    <rect width="29" height="29" rx="3" fill="#0875ad"></rect>
-                    <rect x="17" y="8" width="21" height="21" rx="3" fill="#d71939" opacity=".92"></rect>
-                </g>
-                <text x="63" y="20" fill="#16719c" font-family="Arial,sans-serif" font-size="8" font-weight="700">CỔNG THANH TOÁN</text>
-                <text x="62" y="44" fill="#d71939" font-family="Arial,sans-serif" font-size="25" font-weight="900">VN</text>
-                <text x="99" y="44" fill="#0875ad" font-family="Arial,sans-serif" font-size="25" font-weight="900">PAY</text>
-                <text x="153" y="31" fill="#d71939" font-family="Arial,sans-serif" font-size="9" font-weight="900">QR</text>
-            </svg>
+          <svg class="brand-logo" viewBox="0 0 220 62" role="img" aria-label="VNPay QR">
+            <g transform="translate(9 15) rotate(45 16 16)">
+              <rect width="29" height="29" rx="3" fill="#0875ad">
+              </rect>
+              <rect x="17" y="8" width="21" height="21" rx="3" fill="#d71939" opacity=".92">
+              </rect>
+            </g>
+            <text
+              x="63"
+              y="20"
+              fill="#16719c"
+              font-family="Arial,sans-serif"
+              font-size="8"
+              font-weight="700">
+              CỔNG THANH TOÁN
+            </text>
+            <text
+              x="62"
+              y="44"
+              fill="#d71939"
+              font-family="Arial,sans-serif"
+              font-size="25"
+              font-weight="900">
+              VN
+            </text>
+            <text
+              x="99"
+              y="44"
+              fill="#0875ad"
+              font-family="Arial,sans-serif"
+              font-size="25"
+              font-weight="900">
+              PAY
+            </text>
+            <text
+              x="153"
+              y="31"
+              fill="#d71939"
+              font-family="Arial,sans-serif"
+              font-size="9"
+              font-weight="900">
+              QR
+            </text>
+          </svg>
         </header>
-
         <section class="method-panel" aria-labelledby="pageHeading">
-            <h1 id="pageHeading">Chọn phương thức thanh toán</h1>
-
-            <div class="method-list">
-                <button class="payment-method" type="button" data-method="qr">
-                    <span class="method-copy">App Ngân hàng và Ví điện tử (<strong>VNPAY<sup>QR</sup></strong>)</span>
-                    <span class="method-art" aria-hidden="true">
-                        <span class="qr-mini">
-                            <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-                            <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-                            <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-                            <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-                            <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-                            <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-                            <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-                        </span>
-                    </span>
-                </button>
-
-                <button class="payment-method" type="button" data-method="domestic">
-                    <span class="method-copy">Thẻ nội địa và tài khoản ngân hàng</span>
-                    <span class="method-art" aria-hidden="true">
-                        <svg class="bank-icon" viewBox="0 0 72 62">
-                            <path d="M36 3 5 17v6h62v-6L36 3Z" fill="#d8e4e8" stroke="currentColor" stroke-width="2"></path>
-                            <path d="M10 25h52M9 54h54M5 59h62" fill="none" stroke="#a9bac2" stroke-width="4"></path>
-                            <path d="M15 25v29M29 25v29M43 25v29M57 25v29" stroke="currentColor" stroke-width="7"></path>
-                        </svg>
-                    </span>
-                </button>
-
-                <button class="payment-method" type="button" data-method="international">
-                    <span class="method-copy">
-                        Thẻ thanh toán quốc tế
-                        <span class="method-subline" aria-label="VISA Mastercard JCB UnionPay American Express">
-                            <span class="brand-chip">VISA</span>
-                            <span class="brand-chip mc">MC</span>
-                            <span class="brand-chip">JCB</span>
-                            <span class="brand-chip">UP</span>
-                            <span class="brand-chip">AMEX</span>
-                        </span>
-                    </span>
-                    <span class="method-art" aria-hidden="true"><span class="card-stack"></span></span>
-                </button>
-            </div>
+          <h1 id="pageHeading">
+            Chọn phương thức thanh toán
+          </h1>
+          <div class="method-list">
+            <button class="payment-method" type="button" data-method="qr">
+              <span class="method-copy">
+                App Ngân hàng và Ví điện tử (
+                <strong>
+                  VNPAY
+                  <sup>
+                    QR
+                  </sup>
+                </strong>
+                )
+              </span>
+              <span class="method-art" aria-hidden="true">
+                <span class="qr-mini">
+                  <i>
+                  </i>
+                  <i>
+                  </i>
+                  <i>
+                  </i>
+                  <i>
+                  </i>
+                  <i>
+                  </i>
+                  <i>
+                  </i>
+                  <i>
+                  </i>
+                  <i>
+                  </i>
+                  <i>
+                  </i>
+                  <i>
+                  </i>
+                  <i>
+                  </i>
+                  <i>
+                  </i>
+                  <i>
+                  </i>
+                  <i>
+                  </i>
+                  <i>
+                  </i>
+                  <i>
+                  </i>
+                  <i>
+                  </i>
+                  <i>
+                  </i>
+                  <i>
+                  </i>
+                  <i>
+                  </i>
+                  <i>
+                  </i>
+                  <i>
+                  </i>
+                  <i>
+                  </i>
+                  <i>
+                  </i>
+                  <i>
+                  </i>
+                  <i>
+                  </i>
+                  <i>
+                  </i>
+                  <i>
+                  </i>
+                  <i>
+                  </i>
+                  <i>
+                  </i>
+                  <i>
+                  </i>
+                  <i>
+                  </i>
+                  <i>
+                  </i>
+                  <i>
+                  </i>
+                  <i>
+                  </i>
+                  <i>
+                  </i>
+                  <i>
+                  </i>
+                  <i>
+                  </i>
+                  <i>
+                  </i>
+                  <i>
+                  </i>
+                  <i>
+                  </i>
+                  <i>
+                  </i>
+                  <i>
+                  </i>
+                  <i>
+                  </i>
+                  <i>
+                  </i>
+                  <i>
+                  </i>
+                  <i>
+                  </i>
+                  <i>
+                  </i>
+                  <i>
+                  </i>
+                </span>
+              </span>
+            </button>
+            <button class="payment-method" type="button" data-method="domestic">
+              <span class="method-copy">
+                Thẻ nội địa và tài khoản ngân hàng
+              </span>
+              <span class="method-art" aria-hidden="true">
+                <svg class="bank-icon" viewBox="0 0 72 62">
+                  <path
+                    d="M36 3 5 17v6h62v-6L36 3Z"
+                    fill="#d8e4e8"
+                    stroke="currentColor"
+                    stroke-width="2">
+                  </path>
+                  <path d="M10 25h52M9 54h54M5 59h62" fill="none" stroke="#a9bac2" stroke-width="4">
+                  </path>
+                  <path
+                    d="M15 25v29M29 25v29M43 25v29M57 25v29"
+                    stroke="currentColor"
+                    stroke-width="7">
+                  </path>
+                </svg>
+              </span>
+            </button>
+            <button class="payment-method" type="button" data-method="international">
+              <span class="method-copy">
+                Thẻ thanh toán quốc tế
+                <span
+                  class="method-subline"
+                  aria-label="VISA Mastercard JCB UnionPay American Express">
+                  <span class="brand-chip">
+                    VISA
+                  </span>
+                  <span class="brand-chip mc">
+                    MC
+                  </span>
+                  <span class="brand-chip">
+                    JCB
+                  </span>
+                  <span class="brand-chip">
+                    UP
+                  </span>
+                  <span class="brand-chip">
+                    AMEX
+                  </span>
+                </span>
+              </span>
+              <span class="method-art" aria-hidden="true">
+                <span class="card-stack">
+                </span>
+              </span>
+            </button>
+          </div>
         </section>
-
+        <!-- Phần chân trang -->
         <footer class="support-footer">
-            <a class="support-link" href="mailto:hotrovnpay@vnpay.vn">
-                <span class="mail-icon" aria-hidden="true">✉</span>
-                <span>hotrovnpay@vnpay.vn</span>
-            </a>
-            <div class="trust-badges" aria-label="Chứng nhận bảo mật">
-                <span class="secure-badge">secure<br>GlobalSign</span>
-                <span class="pci-badge">PCI DSS<br>COMPLIANT</span>
-            </div>
+          <a class="support-link" href="mailto:hotrovnpay@vnpay.vn">
+            <span class="mail-icon" aria-hidden="true">
+              ✉
+            </span>
+            <span>
+              hotrovnpay@vnpay.vn
+            </span>
+          </a>
+          <div class="trust-badges" aria-label="Chứng nhận bảo mật">
+            <span class="secure-badge">
+              secure
+              <br>
+              GlobalSign
+            </span>
+            <span class="pci-badge">
+              PCI DSS
+              <br>
+              COMPLIANT
+            </span>
+          </div>
         </footer>
-    </main>
-
-    <p class="copyright">Phát triển bởi VNPAY © 2026</p>
-</div>
-
-<div class="modal" id="qrModal" role="dialog" aria-modal="true" aria-labelledby="qrHeading">
-    <div class="qr-dialog">
-        <h2 id="qrHeading">Quét mã VNPay QR</h2>
-        <p id="qrDescription">Mở ứng dụng ngân hàng hoặc Ví VNPAY, sau đó quét mã để thanh toán.</p>
-        <div class="qr-code" id="qrCode" aria-label="Mã VNPay QR"></div>
-        <div class="qr-amount" id="qrAmount">10.000 VND</div>
-        <div class="scan-status" id="scanStatus" role="status">Quét mã và bấm xác nhận sau khi đã thanh toán</div>
-        <p class="scan-network-note" id="scanNetworkNote"></p>
-        <div class="modal-actions">
-            <button class="modal-button secondary" id="closeQrButton" type="button">Quay lại</button>
-            <button class="modal-button primary" id="confirmPaymentBtn" type="button">✅ Xác nhận đã thanh toán</button>
-        </div>
+      </main>
+      <p class="copyright">
+        Phát triển bởi VNPAY © 2026
+      </p>
     </div>
-</div>
-
-<script>
+    <!-- Cửa sổ popup (Modal) -->
+    <div class="modal" id="qrModal" role="dialog" aria-modal="true" aria-labelledby="qrHeading">
+      <div class="qr-dialog">
+        <h2 id="qrHeading">
+          Quét mã VNPay QR
+        </h2>
+        <p id="qrDescription">
+          Mở ứng dụng ngân hàng hoặc Ví VNPAY, sau đó quét mã để thanh toán.
+        </p>
+        <div class="qr-code" id="qrCode" aria-label="Mã VNPay QR">
+        </div>
+        <div class="qr-amount" id="qrAmount">
+          10.000 VND
+        </div>
+        <div class="scan-status" id="scanStatus" role="status">
+          Quét mã và bấm xác nhận sau khi đã thanh toán
+        </div>
+        <p class="scan-network-note" id="scanNetworkNote">
+        </p>
+        <!-- Cửa sổ popup (Modal) -->
+        <div class="modal-actions">
+          <button class="modal-button secondary" id="closeQrButton" type="button">
+            Quay lại
+          </button>
+          <button class="modal-button primary" id="confirmPaymentBtn" type="button">
+            ✅ Xác nhận đã thanh toán
+          </button>
+        </div>
+      </div>
+    </div>
+    <!-- Mã JavaScript xử lý tương tác -->
+    <script>
     (() => {
         const params = new URLSearchParams(window.location.search);
         const amountParam = Number(params.get('vnp_Amount'));
@@ -784,7 +987,7 @@
                 : 'Chọn phương thức thanh toán';
         });
     })();
-</script>
-</body>
+    </script>
+  </body>
 </html>
 c

@@ -5,6 +5,7 @@ import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.*;
 import java.util.Map;
+// Service xử lý logic nghiệp vụ cho SupportChatEvents
 @Component @RequiredArgsConstructor
 public class SupportChatEvents {
     private final SimpMessagingTemplate messaging;
@@ -14,6 +15,7 @@ public class SupportChatEvents {
     public record Presence(boolean online) {}
     @EventListener public void presence(Presence event){messaging.convertAndSend("/topic/support-presence",(Object)Map.of("type","PRESENCE","online",event.online()));}
     public record Typing(Long conversationId,String senderType) {}
+    // Xử lý chức năng committed
     @TransactionalEventListener(phase=TransactionPhase.AFTER_COMMIT)
     public void committed(Changed event) {
         var targets=jdbc.queryForList("SELECT DISTINCT h.id FROM chat_conversations source JOIN chat_conversations h ON h.id=source.id OR COALESCE(source.customer_id,source.legacy_customer_id)=COALESCE(h.customer_id,h.legacy_customer_id) WHERE source.id=?",Long.class,event.conversationId());

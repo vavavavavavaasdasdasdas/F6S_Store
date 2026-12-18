@@ -1,3 +1,4 @@
+// File JavaScript xử lý tương tác giao diện: can-cuoc.js
 (() => {
   'use strict';
   const dialog = document.getElementById('id-scanner');
@@ -15,6 +16,7 @@
     if (y < 1900 || parsed.getFullYear() !== y || parsed.getMonth() !== m - 1 || parsed.getDate() !== d || parsed > new Date()) throw new Error(invalid);
     return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
   };
+  // Phân tích dữ liệu parse
   function parse(text) {
     let parts = text.trim().split('|').map(s => s.trim());
     if (parts.length !== 6 && parts.length !== 7) throw new Error(invalid);
@@ -26,11 +28,13 @@
     if (issued) { date(issued); if (date(issued) < born) throw new Error(invalid); }
     return { soCccd: id, fullName: name, ngaySinh: born, gioiTinh: gender, address };
   }
+  // Xử lý chức năng stop
   function stop() {
     generation++; clearTimeout(timer); stream?.getTracks().forEach(t => t.stop());
     stream = null; video.srcObject = null; video.hidden = true;
     canvas.width = canvas.height = 0;
   }
+  // Xử lý chức năng decoded
   function decoded(text) {
     const fields = parse(text); // Validate every field before modifying anything.
     for (const [key, value] of Object.entries(fields)) {
@@ -39,6 +43,7 @@
     }
     stop(); file.value = ''; status.textContent = 'Đã đọc căn cước. Kiểm tra thông tin rồi nhập số điện thoại và thư điện tử.';
   }
+  // Xử lý chức năng decode
   function decode(source, width, height) {
     const scale = Math.min(1, 1800 / Math.max(width, height));
     canvas.width = Math.max(1, Math.round(width * scale)); canvas.height = Math.max(1, Math.round(height * scale));
@@ -73,6 +78,7 @@
       if (!dialog.open || current !== generation) { opened.getTracks().forEach(t => t.stop()); return; }
       stream = opened; video.srcObject = stream; video.hidden = false; await video.play();
       status.textContent = 'Đưa mã QR vào trước camera.';
+      // Xử lý chức năng frame
       const frame = () => {
         if (!stream || !dialog.open || current !== generation) return;
         try { if (video.readyState >= 2) { const qr = decode(video, video.videoWidth, video.videoHeight); if (qr) { decoded(qr.data); return; } } }

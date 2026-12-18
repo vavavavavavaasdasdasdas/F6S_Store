@@ -13,6 +13,7 @@ import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.Set;
 
+// Controller xử lý yêu cầu web cho AdminController
 @Controller
 @RequestMapping("/admin")
 @RequiredArgsConstructor
@@ -22,6 +23,7 @@ public class AdminController {
     private final CategoryRepository categories;
     @Value("${shop.time-zone:Asia/Ho_Chi_Minh}") private String timeZone;
 
+    // Xử lý chức năng dashboard
     @GetMapping(value = {"", "/", "/dashboard"})
     public String dashboard(@RequestParam(required = false) Integer days,
                             @RequestParam(defaultValue = "") String period,
@@ -111,36 +113,43 @@ public class AdminController {
         return "admin/bang-dieu-khien";
     }
 
+    // Xử lý chức năng products (URL: /products)
     @GetMapping("/products")
     public String products(Model model, jakarta.servlet.http.HttpServletRequest request) {
         return "redirect:/admin/products-crud" + (request.getQueryString() == null ? "" : "?" + request.getQueryString());
     }
 
+    // Xử lý chức năng pham
     @GetMapping(value = {"/san-pham", "/san-pham/**"})
     public String sanPham(jakarta.servlet.http.HttpServletRequest request) {
         return "redirect:/admin/products-crud" + (request.getQueryString() == null ? "" : "?" + request.getQueryString());
     }
 
+    // Xử lý chức năng variant
     @GetMapping(value = {"/variant", "/variant/**"})
     public String variant(jakarta.servlet.http.HttpServletRequest request) {
         return "redirect:/admin/variants" + (request.getQueryString() == null ? "" : "?" + request.getQueryString());
     }
 
+    // Xử lý chức năng muc
     @GetMapping(value = {"/danh-muc", "/danh-muc/**"})
     public String danhMuc(jakarta.servlet.http.HttpServletRequest request) {
         return "redirect:/admin/categories" + (request.getQueryString() == null ? "" : "?" + request.getQueryString());
     }
 
+    // Xử lý chức năng size
     @GetMapping(value = {"/size", "/size/**"})
     public String size(jakarta.servlet.http.HttpServletRequest request) {
         return "redirect:/admin/sizes" + (request.getQueryString() == null ? "" : "?" + request.getQueryString());
     }
 
+    // Xử lý chức năng lieu
     @GetMapping(value = {"/chat-lieu", "/chat-lieu/**"})
     public String chatLieu(jakarta.servlet.http.HttpServletRequest request) {
         return "redirect:/admin/materials" + (request.getQueryString() == null ? "" : "?" + request.getQueryString());
     }
 
+    // Xử lý chức năng kho
     @GetMapping(value = {"/ton-kho", "/ton-kho/**"})
     public String tonKho(jakarta.servlet.http.HttpServletRequest request) {
         return "redirect:/admin/variants" + (request.getQueryString() == null ? "" : "?" + request.getQueryString());

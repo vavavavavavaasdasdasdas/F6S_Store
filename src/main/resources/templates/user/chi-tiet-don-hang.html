@@ -1,64 +1,243 @@
-<!DOCTYPE html><html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/bo-cuc/bo-cuc-nguoi-dung :: html}"><body><div th:fragment="content" class="container mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
-        <h2>Chi tiết Đơn Hàng <span class="text-primary" th:text="${order.orderCode}"></span></h2>
-        <a href="/orders" class="btn btn-outline-secondary">Quay lại danh sách</a>
-    </div>
-
-<th:block th:replace="~{fragments/han-chuyen-khoan :: deadline(${order},false)}"></th:block>
-    <th:block th:replace="~{fragments/giao-hang :: tracking(${order})}"></th:block><th:block th:replace="~{fragments/giao-hang :: provinceInfo(${order},false)}"></th:block><th:block th:replace="~{fragments/phi-giao-hang :: summary(${order})}"></th:block><a class="btn btn-primary mb-3" th:if="${invoice!=null}" th:href="@{/orders/{id}/hoa-don(id=${order.id})}">Xem hóa đơn</a>
-    <div class="row">
+<!DOCTYPE html>
+<!-- Liên kết trang: /orders/{id} | Controller: OrderController -->
+<html
+  lang="vi"
+  xmlns:th="http://www.thymeleaf.org"
+  th:replace="~{fragments/bo-cuc/bo-cuc-nguoi-dung :: html}">
+  <body>
+    <div th:fragment="content" class="container mt-4">
+      <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+        <h2>
+          Chi tiết Đơn Hàng
+          <span class="text-primary" th:text="${order.orderCode}">
+          </span>
+        </h2>
+        <a href="/orders" class="btn btn-outline-secondary">
+          Quay lại danh sách
+        </a>
+      </div>
+      <th:block th:replace="~{fragments/han-chuyen-khoan :: deadline(${order},false)}">
+      </th:block>
+      <th:block th:replace="~{fragments/giao-hang :: tracking(${order})}">
+      </th:block>
+      <th:block th:replace="~{fragments/giao-hang :: provinceInfo(${order},false)}">
+      </th:block>
+      <th:block th:replace="~{fragments/phi-giao-hang :: summary(${order})}">
+      </th:block>
+      <a
+        class="btn btn-primary mb-3"
+        th:if="${invoice!=null}"
+        th:href="@{/orders/{id}/hoa-don(id=${order.id})}">
+        Xem hóa đơn
+      </a>
+      <div class="row">
         <div class="col-md-4">
-            <div class="p-3 border rounded bg-light shadow-sm">
-                <h5>Thông tin nhận hàng</h5>
-                <p class="mb-1"><strong>Người nhận:</strong> <span th:text="${order.receiverName}"></span></p>
-                <p class="mb-1"><strong>SĐT:</strong> <span th:text="${order.phoneNumber}"></span></p>
-                <p class="mb-1"><strong>Địa chỉ:</strong> <span th:text="${order.shippingAddress}"></span></p>
-                <hr>
-                <p class="mb-1"><strong>Ngày đặt:</strong> <span th:text="${#temporals.format(order.createdAt, 'dd/MM/yyyy HH:mm')}"></span></p>
-                <p class="mb-1"><strong>Trạng thái:</strong> <span class="badge bg-primary" th:text="${statusLabels[order.status] ?: order.status}"></span></p>
-                <p class="mb-1"><strong>Phương thức:</strong> <span th:text="${order.paymentMethod=='COD' ? 'Khi nhận hàng (COD)' : (order.paymentMethod=='VNPAY' ? 'Cổng thanh toán VNPay' : 'Chuyển khoản ngân hàng')}"></span></p>
-                <p class="mb-1"><strong>Thanh toán:</strong>
-                    <span th:if="${order.paymentStatus=='PAID'}" class="badge bg-success">Đã thanh toán</span>
-                    <span th:unless="${order.paymentStatus=='PAID'}" class="badge bg-warning text-dark">Chưa thanh toán</span>
-                </p>
-                <div class="mt-3" th:if="${order.paymentMethod == 'VNPAY' and order.paymentStatus != 'PAID'}">
-                    <a th:href="@{/payment/vnpay/create/{id}(id=${order.id})}" class="btn btn-danger btn-sm w-100 fw-bold rounded-pill shadow-sm">
-                        <i class="bi bi-credit-card-2-front me-1"></i> Thanh toán ngay qua VNPay
-                    </a>
-                </div>
+          <div class="p-3 border rounded bg-light shadow-sm">
+            <h5>
+              Thông tin nhận hàng
+            </h5>
+            <p class="mb-1">
+              <strong>
+                Người nhận:
+              </strong>
+              <span th:text="${order.receiverName}">
+              </span>
+            </p>
+            <p class="mb-1">
+              <strong>
+                SĐT:
+              </strong>
+              <span th:text="${order.phoneNumber}">
+              </span>
+            </p>
+            <p class="mb-1">
+              <strong>
+                Địa chỉ:
+              </strong>
+              <span th:text="${order.shippingAddress}">
+              </span>
+            </p>
+            <hr>
+            <p class="mb-1">
+              <strong>
+                Ngày đặt:
+              </strong>
+              <span th:text="${#temporals.format(order.createdAt, 'dd/MM/yyyy HH:mm')}">
+              </span>
+            </p>
+            <p class="mb-1">
+              <strong>
+                Trạng thái:
+              </strong>
+              <span
+                class="badge bg-primary"
+                th:text="${statusLabels[order.status] ?: order.status}">
+              </span>
+            </p>
+            <p class="mb-1">
+              <strong>
+                Phương thức:
+              </strong>
+              <span
+                th:text="${order.paymentMethod=='COD' ? 'Khi nhận hàng (COD)' : (order.paymentMethod=='VNPAY' ? 'Cổng thanh toán VNPay' : 'Chuyển khoản ngân hàng')}">
+              </span>
+            </p>
+            <p class="mb-1">
+              <strong>
+                Thanh toán:
+              </strong>
+              <span th:if="${order.paymentStatus=='PAID'}" class="badge bg-success">
+                Đã thanh toán
+              </span>
+              <span th:unless="${order.paymentStatus=='PAID'}" class="badge bg-warning text-dark">
+                Chưa thanh toán
+              </span>
+            </p>
+            <div
+              class="mt-3"
+              th:if="${order.paymentMethod == 'VNPAY' and order.paymentStatus != 'PAID'}">
+              <a
+                th:href="@{/payment/vnpay/create/{id}(id=${order.id})}"
+                class="btn btn-danger btn-sm w-100 fw-bold rounded-pill shadow-sm">
+                <i class="bi bi-credit-card-2-front me-1">
+                </i>
+                Thanh toán ngay qua VNPay
+              </a>
             </div>
+          </div>
         </div>
-
         <div class="col-md-8">
-            <div class="p-3 border rounded shadow-sm bg-white">
-                <h5>Sản phẩm đã mua</h5>
-                <form th:if="${canCancel}" th:action="@{/orders/{id}/cancel(id=${order.id})}" method="post" class="mb-3" data-cancel-order><button type="submit" class="btn btn-outline-danger" data-confirm data-confirm-title="Hủy đơn hàng" data-confirm-message="Bạn muốn hủy đơn hàng này? Hàng đã trừ sẽ được hoàn kho.">Hủy đơn hàng</button></form>
-                <div class="table-responsive" role="region" aria-label="Bảng dữ liệu, cuộn ngang để xem đủ cột" tabindex="0"><table data-table-key="user-chi-tiet-don-hang-1" class="table mt-3 data-table">
-                    <thead>
-                        <tr><th scope="col" class="row-number">STT</th><th>Mã</th><th>Ảnh</th><th>Tên sản phẩm</th>
-                            <th>Kích cỡ</th><th>Chất liệu</th><th>Màu sắc</th><th>Đế giày</th>
-                            <th>Số lượng</th>
-                            <th>Đơn giá</th>
-                            <th class="text-end">Thành tiền</th><th th:if="${order.status=='DELIVERED'}">Hành động</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr th:each="detail, rowIndex : ${orderDetails}"><td class="row-number" th:text="${rowIndex.count}"></td><td th:text="${detail.productVariant.product.code}"></td><td><img class="product-thumbnail" th:with="resolvedImage=${@productImageUrl.source(detail.productVariant.product.displayImageUrl)}" th:src="${resolvedImage}" th:alt="${detail.productName}+' — ảnh chính'" width="56" height="56"></td><td><span th:text="${detail.productName != null ? detail.productName : detail.productVariant.product.name}"></span></td>
-                            <td th:text="${detail.sizeName != null ? detail.sizeName : detail.productVariant.size.sizeValue}"></td>
-                            <td th:text="${detail.displayMaterialName}"></td><td th:text="${detail.displayColorName}"></td><td th:text="${detail.displaySoleName}"></td><td th:text="${detail.quantity}"></td>
-                            <td th:text="${@money.format(detail.price)} + ' đ'"></td>
-                            <td class="text-end fw-bold" th:text="${@money.format(detail.totalPrice)} + ' đ'"></td><td th:if="${order.status=='DELIVERED'}" class="table-actions"><a class="btn btn-outline-primary" th:href="@{/reviews/products/{id}(id=${detail.productVariant.product.id},orderId=${order.id})}">Đánh giá</a></td>
-                        </tr>
-                    </tbody>
-                    <tfoot>
-                        <tr>
-                            <td th:colspan="${order.status=='DELIVERED'?11:10}" class="text-end fw-bold">Tổng cộng:</td>
-                            <td class="text-end fw-bold text-danger fs-5" th:text="${@money.format(order.finalAmount)} + ' đ'"></td>
-                        </tr>
-                    </tfoot>
-                </table></div>
+          <div class="p-3 border rounded shadow-sm bg-white">
+            <h5>
+              Sản phẩm đã mua
+            </h5>
+            <!-- Biểu mẫu nhập và gửi dữ liệu -->
+            <form
+              th:if="${canCancel}"
+              th:action="@{/orders/{id}/cancel(id=${order.id})}"
+              method="post"
+              class="mb-3"
+              data-cancel-order>
+              <button
+                type="submit"
+                class="btn btn-outline-danger"
+                data-confirm
+                data-confirm-title="Hủy đơn hàng"
+                data-confirm-message="Bạn muốn hủy đơn hàng này? Hàng đã trừ sẽ được hoàn kho.">
+                Hủy đơn hàng
+              </button>
+            </form>
+            <div
+              class="table-responsive"
+              role="region"
+              aria-label="Bảng dữ liệu, cuộn ngang để xem đủ cột"
+              tabindex="0">
+              <!-- Bảng hiển thị dữ liệu -->
+              <table data-table-key="user-chi-tiet-don-hang-1" class="table mt-3 data-table">
+                <!-- Tiêu đề các cột của bảng -->
+                <thead>
+                  <tr>
+                    <th scope="col" class="row-number">
+                      STT
+                    </th>
+                    <th>
+                      Mã
+                    </th>
+                    <th>
+                      Ảnh
+                    </th>
+                    <th>
+                      Tên sản phẩm
+                    </th>
+                    <th>
+                      Kích cỡ
+                    </th>
+                    <th>
+                      Chất liệu
+                    </th>
+                    <th>
+                      Màu sắc
+                    </th>
+                    <th>
+                      Đế giày
+                    </th>
+                    <th>
+                      Số lượng
+                    </th>
+                    <th>
+                      Đơn giá
+                    </th>
+                    <th class="text-end">
+                      Thành tiền
+                    </th>
+                    <th th:if="${order.status=='DELIVERED'}">
+                      Hành động
+                    </th>
+                  </tr>
+                </thead>
+                <!-- Danh sách các dòng dữ liệu -->
+                <tbody>
+                  <tr th:each="detail, rowIndex : ${orderDetails}">
+                    <td class="row-number" th:text="${rowIndex.count}">
+                    </td>
+                    <td th:text="${detail.productVariant.product.code}">
+                    </td>
+                    <td>
+                      <img
+                        class="product-thumbnail"
+                        th:with="resolvedImage=${@productImageUrl.source(detail.productVariant.product.displayImageUrl)}"
+                        th:src="${resolvedImage}"
+                        th:alt="${detail.productName}+' — ảnh chính'"
+                        width="56"
+                        height="56">
+                    </td>
+                    <td>
+                      <span
+                        th:text="${detail.productName != null ? detail.productName : detail.productVariant.product.name}">
+                      </span>
+                    </td>
+                    <td
+                      th:text="${detail.sizeName != null ? detail.sizeName : detail.productVariant.size.sizeValue}">
+                    </td>
+                    <td th:text="${detail.displayMaterialName}">
+                    </td>
+                    <td th:text="${detail.displayColorName}">
+                    </td>
+                    <td th:text="${detail.displaySoleName}">
+                    </td>
+                    <td th:text="${detail.quantity}">
+                    </td>
+                    <td th:text="${@money.format(detail.price)} + ' đ'">
+                    </td>
+                    <td
+                      class="text-end fw-bold"
+                      th:text="${@money.format(detail.totalPrice)} + ' đ'">
+                    </td>
+                    <td th:if="${order.status=='DELIVERED'}" class="table-actions">
+                      <a
+                        class="btn btn-outline-primary"
+                        th:href="@{/reviews/products/{id}(id=${detail.productVariant.product.id},orderId=${order.id})}">
+                        Đánh giá
+                      </a>
+                    </td>
+                  </tr>
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td th:colspan="${order.status=='DELIVERED'?11:10}" class="text-end fw-bold">
+                      Tổng cộng:
+                    </td>
+                    <td
+                      class="text-end fw-bold text-danger fs-5"
+                      th:text="${@money.format(order.finalAmount)} + ' đ'">
+                    </td>
+                  </tr>
+                </tfoot>
+              </table>
             </div>
+          </div>
         </div>
+      </div>
     </div>
-</div>
-</body></html>
+  </body>
+</html>

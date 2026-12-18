@@ -15,6 +15,7 @@ import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 
+// Service xử lý logic nghiệp vụ cho DashboardService
 @Service
 @RequiredArgsConstructor
 public class DashboardService {
@@ -29,16 +30,19 @@ public class DashboardService {
     private static final String FILTER = " o.created_at>=? AND o.created_at<? AND (?='ALL' OR o.order_type=?)" + CAT_EXISTS;
     private static final String ELIGIBLE = " " + RevenueCondition.SQL + " AND" + FILTER;
 
+    // Tải dữ liệu load
     @Transactional(readOnly = true)
     public Map<String, Object> load(int days) {
         return load(days, null, null);
     }
 
+    // Tải dữ liệu load
     @Transactional(readOnly = true)
     public Map<String, Object> load(int days, LocalDate customFrom, LocalDate customTo) {
         return load(days, "", customFrom, customTo, "ALL", null, "0", "0", "0", "0", "0", "0", "0", "0");
     }
 
+    // Tải dữ liệu load
     @Transactional(readOnly = true)
     public Map<String, Object> load(Integer days, String period, LocalDate customFrom, LocalDate customTo,
                                     String channel, Integer categoryId,

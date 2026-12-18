@@ -17,16 +17,19 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
+// Controller xử lý yêu cầu web cho RequiredPasswordController
 @Controller @RequiredArgsConstructor
 public class RequiredPasswordController {
     private final AdminAccountService accounts;
     private final UserDetailsServiceImpl users;
     private final com.example.demodatn.security.AdminAccess access;
+    // Xử lý chức năng page (URL: /account/change-required)
     @GetMapping("/account/change-required")
     public String page(Authentication auth,Model model) {
         if(!Boolean.TRUE.equals(accounts.user(auth.getName()).getMustChangePassword()))return "redirect:/";
         model.addAttribute("passwordForm",new AccountPasswordForm());return "auth/doi-mat-khau-bat-buoc";
     }
+    // Lưu thông tin save (URL: /account/change-required)
     @PostMapping("/account/change-required")
     public String save(@Valid @ModelAttribute("passwordForm") AccountPasswordForm form,BindingResult errors,
                        Authentication auth,HttpServletRequest request,HttpServletResponse response) {

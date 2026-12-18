@@ -1,59 +1,113 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head>
+<!-- Fragment/Layout dùng chung: fragments/bo-cuc/bo-cuc-nguoi-dung (được gắn vào 17 trang) -->
+<html
+  lang="vi"
+  xmlns:th="http://www.thymeleaf.org"
+  xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+  <head>
     <link rel="icon" type="image/png" href="/images/favicon-32.png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>F6S Store</title>
+    <title>
+      F6S Store
+    </title>
     <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet">
     <!-- Bootstrap Icons -->
     <link href="/js/vendor/bootstrap-icons-1.10.5/bootstrap-icons.css" rel="stylesheet">
     <!-- Google Fonts: Inter (Body) & Manrope (Headings/Brand) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap"
+      rel="stylesheet">
     <!-- Design System CSS -->
     <link href="/css/he-thong-thiet-ke.css" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/css/chatbot.css}">
-
     <!-- CSRF Meta Tags for AJAX -->
     <meta name="_csrf" th:content="${_csrf.token}"/>
     <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
-<link rel="apple-touch-icon" href="/images/favicon-180.png">
-</head>
-<body>
-<a class="store-skip" href="#store-content">Đến nội dung chính</a>
-<dialog id="store-confirm" class="user-dialog" aria-labelledby="store-confirm-title"><h2 id="store-confirm-title">Xóa khỏi giỏ hàng?</h2><p id="store-confirm-description"></p><div class="user-dialog-actions"><button type="button" class="btn btn-outline-secondary" data-store-cancel autofocus>Hủy</button><button type="button" class="btn btn-danger" data-store-accept>Xóa</button></div></dialog>
-
+    <link rel="apple-touch-icon" href="/images/favicon-180.png">
+  </head>
+  <body>
+    <a class="store-skip" href="#store-content">
+      Đến nội dung chính
+    </a>
+    <!-- Hộp thoại xác nhận / thông báo -->
+    <dialog id="store-confirm" class="user-dialog" aria-labelledby="store-confirm-title">
+      <h2 id="store-confirm-title">
+        Xóa khỏi giỏ hàng?
+      </h2>
+      <p id="store-confirm-description">
+      </p>
+      <div class="user-dialog-actions">
+        <button type="button" class="btn btn-outline-secondary" data-store-cancel autofocus>
+          Hủy
+        </button>
+        <button type="button" class="btn btn-danger" data-store-accept>
+          Xóa
+        </button>
+      </div>
+    </dialog>
     <!-- Header -->
-    <div th:replace="~{fragments/dau-trang :: header}"></div>
-
+    <div th:replace="~{fragments/dau-trang :: header}">
+    </div>
     <!-- Main Content -->
     <main id="store-content" tabindex="-1" class="store-main container my-4">
-        <!-- Flash Messages -->
-        <div th:if="${message}" class="alert alert-success alert-dismissible fade show" role="alert">
-            <span th:text="${message}"></span>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng thông báo"></button>
-        </div>
-        <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
-            <span th:text="${error}"></span>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng thông báo"></button>
-        </div>
-
-        <p id="store-message" class="user-message" role="status" aria-live="polite"></p><div th:replace="~{::content}"></div>
+      <!-- Flash Messages -->
+      <div th:if="${message}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <span th:text="${message}">
+        </span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng thông báo">
+        </button>
+      </div>
+      <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <span th:text="${error}">
+        </span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng thông báo">
+        </button>
+      </div>
+      <p id="store-message" class="user-message" role="status" aria-live="polite">
+      </p>
+      <div th:replace="~{::content}">
+      </div>
     </main>
-
     <!-- Footer -->
-    <div th:replace="~{fragments/chan-trang :: footer}"></div>
-
+    <div th:replace="~{fragments/chan-trang :: footer}">
+    </div>
     <!-- Chatbot Widget -->
-    <div th:replace="~{fragments/chatbot :: widget}"></div>
-
+    <div th:replace="~{fragments/chatbot :: widget}">
+    </div>
     <!-- Bootstrap JS Bundle -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="/js/combo-box.js"></script><script src="/js/chon-bien-the.js"></script><script src="/js/giao-dien-cua-hang.js"></script><script th:src="@{/js/them-nhanh.js}"></script>
-<th:block th:replace="~{fragments/nut-hanh-dong :: library}"></th:block><script src="/js/nut-hanh-dong.js" defer></script><script src="/js/yeu-thich.js" defer></script><script src="/js/o-nhap-so.js" defer></script>
-<script th:src="@{/js/chatbot.js}" defer></script>
-</body>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js">
+    </script>
+    <!-- Mã JavaScript xử lý tương tác -->
+    <script src="/js/combo-box.js">
+    </script>
+    <!-- Mã JavaScript xử lý tương tác -->
+    <script src="/js/chon-bien-the.js">
+    </script>
+    <!-- Mã JavaScript xử lý tương tác -->
+    <script src="/js/giao-dien-cua-hang.js">
+    </script>
+    <!-- Mã JavaScript xử lý tương tác -->
+    <script th:src="@{/js/them-nhanh.js}">
+    </script>
+    <th:block th:replace="~{fragments/nut-hanh-dong :: library}">
+    </th:block>
+    <!-- Mã JavaScript xử lý tương tác -->
+    <script src="/js/nut-hanh-dong.js" defer>
+    </script>
+    <!-- Mã JavaScript xử lý tương tác -->
+    <script src="/js/yeu-thich.js" defer>
+    </script>
+    <!-- Mã JavaScript xử lý tương tác -->
+    <script src="/js/o-nhap-so.js" defer>
+    </script>
+    <!-- Mã JavaScript xử lý tương tác -->
+    <script th:src="@{/js/chatbot.js}" defer>
+    </script>
+  </body>
 </html>

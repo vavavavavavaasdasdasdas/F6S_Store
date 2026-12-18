@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.*;
 import java.util.*;
 
+// Controller xử lý yêu cầu web cho PaginationAdvice
 @ControllerAdvice
 public class PaginationAdvice implements org.springframework.web.servlet.config.annotation.WebMvcConfigurer {
     @Override public void addInterceptors(org.springframework.web.servlet.config.annotation.InterceptorRegistry registry) {
@@ -18,18 +19,22 @@ public class PaginationAdvice implements org.springframework.web.servlet.config.
             }
         });
     }
+    // Xử lý chức năng links
     @ModelAttribute("pagingLinks")
     public Links links(HttpServletRequest request) { return new Links(request); }
     public static class Links {
         private final String path;
         private final Map<String,String[]> parameters;
         Links(HttpServletRequest request) {path=request.getRequestURI();parameters=new LinkedHashMap<>(request.getParameterMap());}
+        // Xử lý chức năng url
         public String url(String parameter,int page) {
             var pairs=new ArrayList<String>();
             parameters.forEach((key,values)->{if(!key.equals(parameter))for(String value:values)pairs.add(encode(key)+"="+encode(value));});
             pairs.add(encode(parameter)+"="+page);return path+"?"+String.join("&",pairs);
         }
+        // Xử lý chức năng encode
         private String encode(String value){return java.net.URLEncoder.encode(value,java.nio.charset.StandardCharsets.UTF_8);}
+        // Xử lý chức năng numbers
         public List<Integer> numbers(int current,int total) {
             var result=new ArrayList<Integer>();int previous=-1;
             var candidates=new TreeSet<Integer>();candidates.add(0);candidates.add(total-1);

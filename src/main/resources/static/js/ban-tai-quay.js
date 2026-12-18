@@ -1,3 +1,4 @@
+// File JavaScript xử lý tương tác giao diện: ban-tai-quay.js
 (() => {
     'use strict';
 
@@ -7,6 +8,7 @@
     const csrfToken = document.querySelector('meta[name="_csrf"]')?.content || '';
     const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content || 'X-CSRF-TOKEN';
 
+    // Xử lý chức năng toast
     function showToast(message) {
         const toast = document.querySelector('#pos-toast');
         const text = document.querySelector('#pos-toast-message');
@@ -20,10 +22,12 @@
         }, 2500);
     }
 
+    // Định dạng hiển thị vnd
     function formatVND(num) {
         return new Intl.NumberFormat('vi-VN').format(Math.max(0, Math.round(Number(num) || 0))) + ' đ';
     }
 
+    // Phân tích dữ liệu vnd
     function parseVND(str) {
         if (!str) return 0;
         let s = String(str).trim();
@@ -182,10 +186,12 @@
         }
     }
 
+    // Kiểm tra có tồn tại active invoice tab
     function hasActiveInvoiceTab() {
         return Boolean(document.querySelector('.pos-tab-item[data-held-id].is-active'));
     }
 
+    // Cập nhật cart table
     function updateCartTable(cartItems) {
         const tbody = document.querySelector('.pos-cart-table tbody');
         if (!tbody) return;
@@ -243,6 +249,7 @@
         attachCartRowEvents();
     }
 
+    // Cập nhật modal row
     function updateModalRow(variantId, availableQty) {
         if (!productsModal) return;
         const row = modalProductsContainer?.querySelector(`.pos-modal-row[data-variant-id="${variantId}"]`);
@@ -285,9 +292,11 @@
         }
     }
 
+    // Xử lý chức năng cart row events
     function attachCartRowEvents() {
         // Gõ tay số lượng
         document.querySelectorAll('.pos-qty-input').forEach(input => {
+            // Cập nhật qty
             const updateQty = async () => {
                 const variantId = input.dataset.variantId;
                 let qty = parseInt(input.value) || 1;
@@ -484,6 +493,7 @@
     const btnModalCloseFooter = document.querySelector('#btn-modal-close-footer');
     const modalProductsContainer = document.querySelector('#pos-modal-products-container');
 
+    // Tải dữ liệu products modal
     async function loadProductsModal(page = 0) {
         if (!modalProductsContainer) return;
         const kw = document.querySelector('#modal-search')?.value.trim() || '';
@@ -517,6 +527,7 @@
         }
     }
 
+    // Xử lý chức năng add button
     function bindAddButton(btn) {
         btn.addEventListener('click', async () => {
             const variantId = btn.dataset.variantId;
@@ -597,6 +608,7 @@
         });
     }
 
+    // Xử lý chức năng modal actions
     function attachModalActions() {
         modalProductsContainer.querySelectorAll('.pos-modal-page-btn').forEach(btn => {
             btn.addEventListener('click', () => {
@@ -622,6 +634,7 @@
             loadProductsModal(0);
         });
 
+        // Xử lý chức năng modal
         const closeModal = () => {
             productsModal.close();
         };
@@ -662,6 +675,7 @@
     let scanThrottle = false;
     let scannerItemsAdded = false;
 
+    // Xử lý sự kiện / yêu cầu barcode
     async function handleBarcode(code) {
         if (!code || !code.trim()) return;
         scannerFeedback.className = 'alert alert-info small py-2';
@@ -704,6 +718,7 @@
         });
     }
 
+    // Xử lý chức năng camera
     async function startCamera() {
         try {
             videoStream = await navigator.mediaDevices.getUserMedia({
@@ -721,6 +736,7 @@
         }
     }
 
+    // Xử lý chức năng camera
     function stopCamera() {
         if (videoStream) {
             videoStream.getTracks().forEach(t => t.stop());
@@ -731,6 +747,7 @@
         if (cameraPlaceholder) cameraPlaceholder.hidden = false;
     }
 
+    // Xử lý chức năng video frame
     function scanVideoFrame() {
         if (!cameraActive || !scannerVideo || scannerVideo.readyState !== scannerVideo.HAVE_ENOUGH_DATA) {
             if (cameraActive) requestAnimationFrame(scanVideoFrame);
@@ -773,6 +790,7 @@
             setTimeout(() => scannerManualInput?.focus(), 100);
         });
 
+        // Xử lý chức năng scanner
         const closeScanner = () => {
             stopCamera();
             scannerModal.close();
@@ -842,6 +860,7 @@
         });
     }
 
+    // Xử lý chức năng customer
     function selectCustomer(id, name, phone, code) {
         if (customerIdInput) customerIdInput.value = id;
         document.querySelector('#display-customer-name').textContent = name;
@@ -890,6 +909,7 @@
             if (quickCustomerAlert) quickCustomerAlert.hidden = true;
             quickCustomerModal.showModal();
         });
+        // Xử lý chức năng quick modal
         const closeQuickModal = () => quickCustomerModal.close();
         btnCloseQuickCustomer?.addEventListener('click', closeQuickModal);
         btnCancelQuickCustomer?.addEventListener('click', closeQuickModal);
@@ -979,6 +999,7 @@
     let voucherManuallyCleared = false;
     let cachedPosVouchers = [];
 
+    // Xử lý chức năng typed pos voucher code
     function resolveTypedPosVoucherCode(raw) {
         if (!raw) return '';
         const trimmed = String(raw).trim();
@@ -991,6 +1012,7 @@
         return byCodeOrName ? byCodeOrName.code : trimmed;
     }
 
+    // Định dạng hiển thị voucher box value
     function formatVoucherBoxValue(code, name) {
         if (!code) return '';
         if (name && name.trim() && name.trim().toUpperCase() !== code.trim().toUpperCase()) {
@@ -999,6 +1021,7 @@
         return code.trim();
     }
 
+    // Xử lý chức năng discount row visible
     function setDiscountRowVisible(visible) {
         if (!discountRow) return;
         if (visible) {
@@ -1010,6 +1033,7 @@
         }
     }
 
+    // Áp dụng pos voucher display
     function applyPosVoucherDisplay(code, name, amount, msg) {
         appliedVoucherCode = code || '';
         appliedVoucherName = name || code || '';
@@ -1032,6 +1056,7 @@
         }
     }
 
+    // Hiển thị giao diện pos vouchers
     function renderPosVouchers(vouchersList, { autoSelectBest = true } = {}) {
         cachedPosVouchers = Array.isArray(vouchersList) ? vouchersList : [];
         if (getSubtotal() <= 0) {
@@ -1124,6 +1149,7 @@
             } else if (v.eligible) {
                 actionBtn.className = 'btn btn-sm btn-primary py-0 px-2 text-nowrap';
                 actionBtn.textContent = 'Chọn';
+                // Xử lý chức năng pick
                 const pick = () => {
                     voucherManuallyCleared = false;
                     applyPosVoucherDisplay(v.code, v.name, v.discountAmount);
@@ -1143,6 +1169,7 @@
         });
     }
 
+    // Làm mới dữ liệu pos vouchers
     async function refreshPosVouchers() {
         if (getSubtotal() <= 0) {
             renderPosVouchers([]);
@@ -1159,16 +1186,19 @@
         } catch (_) {}
     }
 
+    // Lấy dữ liệu subtotal
     function getSubtotal() {
         return parseVND(subtotalEl?.dataset.subtotal || '0');
     }
 
+    // Lấy dữ liệu final total
     function getFinalTotal() {
         const goodsAfterDiscount = Math.max(0, getSubtotal() - currentDiscount);
         const ship = (document.querySelector('#deliverySwitch')?.checked && getSubtotal() > 0) ? currentShippingFee : 0;
         return goodsAfterDiscount + ship;
     }
 
+    // Làm mới dữ liệu pos shipping fee
     async function refreshPosShippingFee() {
         const feeRows = document.querySelector('#pos-delivery-fee-rows');
         const goodsEl = document.querySelector('#pos-goods-subtotal');
@@ -1264,6 +1294,7 @@
         setTimeout(refreshPosShippingFee, 300);
     }
 
+    // Xử lý chức năng totals
     function recalculateTotals() {
         const finalAmount = getFinalTotal();
         if (finalTotalEl) {
@@ -1298,6 +1329,7 @@
 
     // Voucher handling
     if (btnApplyVoucher && voucherInput) {
+        // Xử lý chức năng manual voucher
         const submitManualVoucher = async () => {
             const rawInput = voucherInput.value.trim();
             const code = resolveTypedPosVoucherCode(rawInput);
@@ -1528,6 +1560,7 @@
     const posAddressSelect = document.querySelector('#pos-address-select');
     const posCustomerAddressBox = document.querySelector('#pos-customer-address-box');
 
+    // Bật/tắt trạng thái delivery mode
     function toggleDeliveryMode(isDelivery) {
         if (!deliverySection) return;
         if (isDelivery) {
@@ -1580,6 +1613,7 @@
         });
     }
 
+    // Tải dữ liệu customer addresses
     async function loadCustomerAddresses(customerId) {
         if (!posAddressSelect || !posCustomerAddressBox) return;
         if (!customerId) {
@@ -1619,6 +1653,7 @@
         }
     }
 
+    // Xử lý chức năng address data
     function fillAddressData(a) {
         const nameInput = document.querySelector('#receiverName');
         const phoneInput = document.querySelector('#receiverPhone');

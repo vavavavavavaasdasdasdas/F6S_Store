@@ -10,6 +10,7 @@ import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.*;
 
+// Service xử lý logic nghiệp vụ cho StatisticsService
 @Service
 @RequiredArgsConstructor
 public class StatisticsService {
@@ -20,16 +21,19 @@ public class StatisticsService {
     private static final String ELIGIBLE = " " + RevenueCondition.SQL + " AND" + FILTER;
     private static final String PRODUCT_ELIGIBLE = " " + RevenueCondition.SQL + " AND o.created_at>=? AND o.created_at<? AND (?='ALL' OR o.order_type=?) AND (? IS NULL OR p.category_id=?)";
 
+    // Tải dữ liệu load
     @Transactional(readOnly = true)
     public Map<String, Object> load(LocalDate from, LocalDate to, String channel) {
         return load(from, to, channel, null, "0", "0", "0");
     }
 
+    // Tải dữ liệu load
     @Transactional(readOnly = true)
     public Map<String, Object> load(LocalDate from, LocalDate to, String channel, Object page, Object quantityPage, Object revenuePage) {
         return load(from, to, channel, null, quantityPage == null ? page : quantityPage, revenuePage == null ? page : revenuePage, "0");
     }
 
+    // Tải dữ liệu load
     @Transactional(readOnly = true)
     public Map<String, Object> load(LocalDate from, LocalDate to, String channel, Integer categoryId, Object quantityPage, Object revenuePage, Object customerPage) {
         Object[] args = {from, to.plusDays(1), channel, channel, categoryId, categoryId};

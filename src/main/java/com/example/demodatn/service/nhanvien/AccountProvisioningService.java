@@ -22,6 +22,7 @@ import java.text.Normalizer;
 import java.time.LocalDateTime;
 import java.util.Locale;
 
+// Service xử lý logic nghiệp vụ cho AccountProvisioningService
 @Service @RequiredArgsConstructor
 public class AccountProvisioningService {
     private final PeopleService people;
@@ -39,6 +40,7 @@ public class AccountProvisioningService {
     private static final SecureRandom RANDOM=new SecureRandom();
 
     public record Outcome(int personId,boolean issued,boolean sent) {
+        // Xử lý chức năng message
         public String message(){return !issued?"Đã lưu thông tin.":sent?"Đã lưu tài khoản và gửi email.":"Đã lưu tài khoản. Chưa gửi được email. Hãy dùng nút Gửi lại tài khoản.";}
     }
     // Deliberately not a record/@Data: a credential must never acquire a generated toString().
@@ -53,6 +55,7 @@ public class AccountProvisioningService {
             this.isEmployee=isEmployee;this.position=position;this.isResend=isResend;
         }
     }
+    // Xử lý chức năng password
     public static String temporaryPassword() {
         String upper="ABCDEFGHJKLMNPQRSTUVWXYZ",lower="abcdefghijkmnopqrstuvwxyz",digits="23456789",pool=upper+lower+digits;
         char[] value=new char[8];
@@ -60,6 +63,7 @@ public class AccountProvisioningService {
         for(int i=value.length-1;i>0;i--){int j=RANDOM.nextInt(i+1);char c=value[i];value[i]=value[j];value[j]=c;}
         return new String(value);
     }
+    // Xử lý chức năng username
     public String suggestUsername(String email) {
         String local=email==null?"":email.split("@",2)[0];
         String base=Normalizer.normalize(local,Normalizer.Form.NFD).replaceAll("\\p{M}","").replace('đ','d').replace('Đ','D').toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_.-]","");
@@ -69,16 +73,19 @@ public class AccountProvisioningService {
         while(users.existsByUsernameIgnoreCaseAndIdNot(candidate,-1))candidate=base+suffix++;
         return candidate;
     }
+    // Xử lý chức năng username
     private String username(String requested,String email,int userId) {
         String name=requested==null||requested.isBlank()?suggestUsername(email):requested.trim().toLowerCase(Locale.ROOT);
         if(!name.matches("[A-Za-z0-9_.-]{3,50}"))throw new PeopleValidationException("username","Tên đăng nhập gồm 3–50 chữ, số, dấu chấm, gạch dưới hoặc gạch ngang.");
         if(users.existsByUsernameIgnoreCaseAndIdNot(name,userId))throw new PeopleValidationException("username","Tên đăng nhập đã tồn tại.");
         return name;
     }
+    // Xử lý chức năng available
     private void emailAvailable(String email,int customerId,int employeeId,int userId) {
         if(email==null || !email.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+"))throw new PeopleValidationException("email","Thư điện tử không hợp lệ.");
         if(issues.emailUsed(email,customerId,employeeId,userId))throw new PeopleValidationException("email","Thư điện tử đã được một hồ sơ hoặc tài khoản khác sử dụng.");
     }
+    // Xử lý chức năng issue
     private void beginIssue(User user,String password) {
         LocalDateTime now=LocalDateTime.now();
         if(user.getCredentialMailPendingUntil()!=null && user.getCredentialMailPendingUntil().isAfter(now))
@@ -86,11 +93,13 @@ public class AccountProvisioningService {
         user.setPassword(encoder.encode(password));user.setMustChangePassword(true);user.setCredentialMailFailed(true);
         user.setCredentialMailPendingUntil(now.plusMinutes(1));
     }
+    // Xử lý chức năng user
     private User customerUser(String requested,String email) {
         User user=new User();user.setUsername(username(requested,email,-1));user.setRole(roles.findByName("ROLE_USER"));
         if(user.getRole()==null)throw new IllegalStateException("Thiếu quyền khách hàng.");
         return user;
     }
+    // Xử lý chức năng deliver
     private Outcome deliver(Issued issued) {
         if(issued.password==null)return new Outcome(issued.personId,false,false);
         boolean sent=mail.sendAccountMail(issued.email,issued.name,issued.username,issued.password,issued.isEmployee,issued.position,issued.isResend);
@@ -98,6 +107,7 @@ public class AccountProvisioningService {
         return new Outcome(issued.personId,true,sent);
     }
 
+    // Lưu thông tin customer
     @Transactional(propagation=Propagation.NOT_SUPPORTED)
     public Outcome saveCustomer(CustomerDto form) {
         Issued issued=new TransactionTemplate(transactions).execute(s->{
@@ -120,6 +130,7 @@ public class AccountProvisioningService {
         return deliver(issued);
     }
 
+    // Lưu thông tin employee
     @Transactional(propagation=Propagation.NOT_SUPPORTED)
     public Outcome saveEmployee(EmployeeDto form) {
         Issued issued=new TransactionTemplate(transactions).execute(s->{
@@ -136,6 +147,7 @@ public class AccountProvisioningService {
         return deliver(issued);
     }
 
+    // Xử lý chức năng resend
     @Transactional(propagation=Propagation.NOT_SUPPORTED)
     public Outcome resend(String kind,int id,boolean confirmed) {
         Issued issued=new TransactionTemplate(transactions).execute(s->{

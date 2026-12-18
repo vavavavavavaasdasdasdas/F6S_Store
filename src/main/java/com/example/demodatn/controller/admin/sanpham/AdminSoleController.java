@@ -21,6 +21,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.util.ArrayList;
 import java.util.List;
 
+// Controller xử lý yêu cầu web cho AdminSoleController
 @Controller @RequestMapping("/admin/soles") @RequiredArgsConstructor
 public class AdminSoleController {
     private final SoleRepository soles;

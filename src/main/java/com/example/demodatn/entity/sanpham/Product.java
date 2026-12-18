@@ -3,6 +3,7 @@ import com.example.demodatn.util.ProductMedia;
 import jakarta.persistence.*;
 import lombok.*;
 
+// Entity ánh xạ bảng dữ liệu Product (bảng: products)
 @Entity
 @Table(name = "products")
 @Data
@@ -33,5 +34,6 @@ public class Product {
     @org.hibernate.annotations.Nationalized private String imageUrl;
 
     private Boolean status = true;
+    // Lấy dữ liệu display image url
     public String getDisplayImageUrl() { return ProductMedia.source(imageUrl); }
 }

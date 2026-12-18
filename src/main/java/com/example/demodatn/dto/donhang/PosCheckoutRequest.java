@@ -4,6 +4,7 @@ import jakarta.validation.constraints.*;
 import lombok.Data;
 import java.math.BigDecimal;
 
+// DTO truyền dữ liệu giữa các tầng cho PosCheckoutRequest
 @Data
 public class PosCheckoutRequest {
     private Integer customerId;

@@ -15,6 +15,7 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.*;
 
+// Service xử lý logic nghiệp vụ cho OrderStatusService
 @Service @RequiredArgsConstructor
 public class OrderStatusService {
     public static final Map<String,String> LABELS=Map.of(
@@ -30,15 +31,18 @@ public class OrderStatusService {
     private final com.example.demodatn.repository.donhang.OrderStatusHistoryRepository history;
     private final ApplicationEventPublisher eventPublisher;
 
+    // Xử lý chức năng actor
     private static String actor() {
         var auth=org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
         String value=auth==null || !auth.isAuthenticated()?"Hệ thống":auth.getName();
         return value.substring(0,Math.min(100,value.length()));
     }
+    // Xử lý chức năng text
     private static String text(String value,int max) {
         if(value==null || value.isBlank())return null;
         value=value.trim();if(value.length()>max)throw new IllegalArgumentException("Thông tin vận chuyển/lý do vượt độ dài cho phép.");return value;
     }
+    // Xử lý chức năng record
     private void record(Order order,String note,String carrier,String trackingCode) {
         var row=new com.example.demodatn.entity.donhang.OrderStatusHistory();row.setOrder(order);row.setStatus(order.getStatus());
         row.setChangedAt(LocalDateTime.ofInstant(clock.instant(),DeliveryService.SHOP_ZONE));row.setActor(actor());
@@ -46,6 +50,7 @@ public class OrderStatusService {
     }
     @Value("${shop.order.bank-transfer-timeout-hours:24}") private long timeoutHours;
 
+    // Xử lý chức năng statuses
     public List<String> allowedStatuses(Order order) {
         return switch(order.getStatus()) {
             case "PENDING" -> List.of("CONFIRMED","CANCELLED");
@@ -56,6 +61,7 @@ public class OrderStatusService {
         };
     }
 
+    // Xử lý chức năng linear status
     public String nextLinearStatus(Order order) {
         boolean isDelivery = "ONLINE".equals(order.getOrderType()) || order.getProvince() != null;
         if (!isDelivery) return null;
@@ -68,6 +74,7 @@ public class OrderStatusService {
         };
     }
 
+    // Xử lý chức năng linear status label
     public String nextLinearStatusLabel(String nextStatus) {
         if (nextStatus == null) return null;
         return switch (nextStatus) {
@@ -78,15 +85,18 @@ public class OrderStatusService {
             default -> LABELS.getOrDefault(nextStatus, nextStatus);
         };
     }
+    // Xử lý chức năng transfer
     public static boolean bankTransfer(Order order) {
         return "TRANSFER".equals(order.getPaymentMethod()) || "BANK_TRANSFER".equals(order.getPaymentMethod());
     }
+    // Xử lý chức năng locked
     private Order locked(Integer id) {
         Order order=orders.findForUpdate(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));
         entityManager.refresh(order);
         return order;
     }
 
+    // Xử lý chức năng place
     @Transactional
     public void place(Order order) {
         if(order.getId()!=null)throw new IllegalArgumentException("Đơn hàng đã được tạo.");
@@ -104,9 +114,11 @@ public class OrderStatusService {
         }
     }
 
+    // Cập nhật status
     @Transactional
     public void updateStatus(Integer id,String status) { change(locked(id),status); }
 
+    // Xử lý chức năng transition
     @Transactional
     public void transition(Integer id,String status,String reason,String carrier,String trackingCode) {
         Order order=locked(id);
@@ -114,7 +126,9 @@ public class OrderStatusService {
             throw new IllegalArgumentException("Vui lòng nhập lý do hủy đơn hoặc giao hàng thất bại.");
         change(order,status,reason,carrier,trackingCode);
     }
+    // Xử lý chức năng change
     private void change(Order order,String status) { change(order,status,null,null,null); }
+    // Xử lý chức năng change
     private void change(Order order,String status,String reason,String carrier,String trackingCode) {
         if(!LABELS.containsKey(status))throw new IllegalArgumentException("Trạng thái đơn hàng không hợp lệ.");
         if(status.equals(order.getStatus()))return;
@@ -133,10 +147,12 @@ public class OrderStatusService {
         eventPublisher.publishEvent(new OrderStatusChangedEvent(order.getId(), status, reason, carrier, trackingCode));
     }
 
+    // Kiểm tra quyền/điều kiện customer cancel
     public boolean canCustomerCancel(Order order) {
         return order != null && "ONLINE".equals(order.getOrderType()) && "PENDING".equals(order.getStatus());
     }
 
+    // Hủy by customer
     @Transactional
     public void cancelByCustomer(Integer id,String username) {
         Order order=locked(id);
@@ -148,6 +164,7 @@ public class OrderStatusService {
         change(order,"CANCELLED","Khách hàng yêu cầu hủy đơn.",null,null);
     }
 
+    // Cập nhật province
     @Transactional
     public void updateProvince(Integer id,Integer provinceId) {
         Order order=locked(id);
@@ -161,6 +178,7 @@ public class OrderStatusService {
         order.setUpdatedAt(LocalDateTime.ofInstant(clock.instant(),DeliveryService.SHOP_ZONE));record(order,note,null,null);
     }
 
+    // Xác nhận payment
     @Transactional
     public void confirmPayment(Integer id) {
         Order order=locked(id);
@@ -173,6 +191,7 @@ public class OrderStatusService {
         eventPublisher.publishEvent(new OrderStatusChangedEvent(order.getId(), "PAYMENT_CONFIRMED", "Đã nhận thanh toán chuyển khoản.", null, null));
     }
 
+    // Hủy expired transfer
     @Transactional
     public boolean cancelExpiredTransfer(Integer id) {
         Order order=locked(id);

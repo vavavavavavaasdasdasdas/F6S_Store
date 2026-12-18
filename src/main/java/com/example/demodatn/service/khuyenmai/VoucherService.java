@@ -13,6 +13,7 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Locale;
 
+// Service xử lý logic nghiệp vụ cho VoucherService
 @Service @RequiredArgsConstructor
 public class VoucherService {
     private final VoucherRepository voucherRepository;
@@ -24,12 +25,14 @@ public class VoucherService {
         public Voucher voucher;
         public BigDecimal discountAmount=BigDecimal.ZERO;
     }
+    // Xử lý chức năng normalize
     public static String normalize(String code) { return code==null ? "" : code.trim().toUpperCase(Locale.ROOT); }
 
     public record CheckoutVoucher(String code, String name, String discountType, BigDecimal discountValue,
                                   BigDecimal maxDiscount, BigDecimal minOrderValue, BigDecimal discountAmount,
                                   BigDecimal missingAmount, boolean eligible, boolean best, String message) {}
 
+    // Xử lý thanh toán options
     @Transactional(readOnly=true)
     public java.util.List<CheckoutVoucher> checkoutOptions(Customer customer, BigDecimal subtotal) {
         var active = voucherRepository.findAll().stream()
@@ -49,6 +52,7 @@ public class VoucherService {
                 .thenComparing(CheckoutVoucher::code)).toList();
     }
 
+    // Kiểm tra hợp lệ dữ liệu and calculate
     @Transactional(readOnly=true)
     public VoucherResult validateAndCalculate(String code, Customer customer, BigDecimal subtotal) {
         return calculate(voucherRepository.findByCodeIgnoreCase(normalize(code)).orElse(null),customer,subtotal);
@@ -63,9 +67,11 @@ public class VoucherService {
         voucherRepository.save(voucher);
         return result;
     }
+    // Xử lý chức năng failure
     private VoucherResult failure(String message) {
         VoucherResult r=new VoucherResult();r.message=message;return r;
     }
+    // Tính toán calculate
     private VoucherResult calculate(Voucher voucher, Customer customer, BigDecimal subtotal) {
         if(subtotal==null || subtotal.signum()<0) return failure("Giá trị đơn hàng không hợp lệ.");
         if(voucher==null) return failure("Phiếu giảm giá không tồn tại hoặc đã bị khóa.");

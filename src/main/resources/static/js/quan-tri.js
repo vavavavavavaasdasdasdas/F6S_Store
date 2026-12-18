@@ -1,8 +1,10 @@
+// File JavaScript xử lý tương tác giao diện: quan-tri.js
 (() => {
     const toggles = document.querySelectorAll('#admin-menu-toggle, [data-admin-menu-toggle], [data-admin-sidebar-toggle], .admin-sidebar-toggle');
     const sidebar = document.getElementById('admin-sidebar');
     const backdrop = document.querySelector('.admin-backdrop');
     if (!sidebar) return;
+    // Xử lý chức năng close
     const close = () => {
         document.body.classList.remove('menu-open');
         toggles.forEach(t => {
@@ -62,6 +64,7 @@
     const level1Accordions = document.querySelectorAll('.admin-nav-accordion[data-nav-level="1"]');
     level1Accordions.forEach(acc => {
         const summary = acc.querySelector(':scope > summary');
+        // Đồng bộ dữ liệu level1
         const syncLevel1 = () => {
             if (summary) summary.setAttribute('aria-expanded', String(acc.open));
             // Sync group chat badge
@@ -109,6 +112,7 @@
     const level2Accordions = document.querySelectorAll('.admin-nav-sub-accordion[data-nav-level="2"]');
     level2Accordions.forEach(sub => {
         const summary = sub.querySelector(':scope > summary');
+        // Đồng bộ dữ liệu level2
         const syncLevel2 = () => {
             if (summary) summary.setAttribute('aria-expanded', String(sub.open));
         };

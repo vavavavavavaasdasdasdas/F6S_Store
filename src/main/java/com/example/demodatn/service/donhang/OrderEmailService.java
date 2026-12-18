@@ -33,6 +33,7 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
+// Service xử lý logic nghiệp vụ cho OrderEmailService
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -72,6 +73,7 @@ public class OrderEmailService {
             String totalFormatted
     ) {}
 
+    // Xử lý chức năng order placed
     @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     public void onOrderPlaced(OrderPlacedEvent event) {
@@ -79,6 +81,7 @@ public class OrderEmailService {
         sendOrderPlacedConfirmation(event.orderId(), false);
     }
 
+    // Xử lý chức năng order status changed
     @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     public void onOrderStatusChanged(OrderStatusChangedEvent event) {
@@ -86,6 +89,7 @@ public class OrderEmailService {
         sendNotification(event.orderId(), event.status(), event.note(), event.carrier(), event.trackingCode(), false);
     }
 
+    // Xử lý chức năng resend
     public void resend(Integer orderId, String status) {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new IllegalArgumentException("Đơn hàng không tồn tại."));
@@ -96,6 +100,7 @@ public class OrderEmailService {
         }
     }
 
+    // Gửi thông báo / dữ liệu order placed confirmation
     @Transactional(readOnly = true)
     public void sendOrderPlacedConfirmation(Integer orderId, boolean isResend) {
         Order order = orderRepository.findWithDetailsById(orderId).orElse(null);
@@ -334,6 +339,7 @@ public class OrderEmailService {
         }
     }
 
+    // Gửi thông báo / dữ liệu notification
     @Transactional(readOnly = true)
     public void sendNotification(Integer orderId, String status, String note, String carrier, String trackingCode, boolean isResend) {
         if (!STATUS_TITLES.containsKey(status)) {
@@ -488,6 +494,7 @@ public class OrderEmailService {
         }
     }
 
+    // Xử lý chức năng progress step
     private int resolveProgressStep(String status) {
         return switch (status) {
             case "PENDING" -> 1;
@@ -499,6 +506,7 @@ public class OrderEmailService {
         };
     }
 
+    // Xử lý chức năng status message
     private String resolveStatusMessage(String status) {
         return switch (status) {
             case "CONFIRMED" -> "Cửa hàng đã xác nhận đơn của bạn và đang tiến hành chuẩn bị đóng gói.";
@@ -512,6 +520,7 @@ public class OrderEmailService {
         };
     }
 
+    // Xây dựng dữ liệu item views
     private List<EmailItemView> buildItemViews(Order order, DecimalFormat currencyFmt) {
         List<EmailItemView> items = new ArrayList<>();
         if (order.getOrderDetails() != null) {
@@ -534,6 +543,7 @@ public class OrderEmailService {
         return items;
     }
 
+    // Xử lý chức năng payment method name
     private String resolvePaymentMethodName(String method) {
         if (method == null) return "Không xác định";
         return switch (method.toUpperCase(Locale.ROOT)) {
@@ -545,6 +555,7 @@ public class OrderEmailService {
         };
     }
 
+    // Xử lý chức năng recipient email
     private String resolveRecipientEmail(Order order) {
         if (order.getEmail() != null && !order.getEmail().isBlank()) {
             return order.getEmail().trim();
@@ -560,6 +571,7 @@ public class OrderEmailService {
         return null;
     }
 
+    // Lưu thông tin log
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void saveLog(Order order, String status, String email, LocalDateTime sentAt, boolean success, String error) {
         try {

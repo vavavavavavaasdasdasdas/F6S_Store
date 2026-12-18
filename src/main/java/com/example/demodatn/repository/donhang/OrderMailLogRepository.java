@@ -7,6 +7,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.Optional;
 
+// Repository truy vấn cơ sở dữ liệu cho OrderMailLogRepository
 @Repository
 public interface OrderMailLogRepository extends JpaRepository<OrderMailLog, Long> {
     Optional<OrderMailLog> findByOrder_IdAndStatus(Integer orderId, String status);

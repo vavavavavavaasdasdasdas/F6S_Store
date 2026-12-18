@@ -1,20 +1,35 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/bo-cuc/bo-cuc-nguoi-dung :: html}">
-<head>
-    <title>Chính sách - F6S Store</title>
-</head>
-<body>
+<!-- Liên kết trang: /policy | Controller: PolicyController -->
+<html
+  xmlns:th="http://www.thymeleaf.org"
+  th:replace="~{fragments/bo-cuc/bo-cuc-nguoi-dung :: html}">
+  <head>
+    <title>
+      Chính sách - F6S Store
+    </title>
+  </head>
+  <body>
     <div th:fragment="content">
-        <div th:replace="~{fragments/duong-dan :: breadcrumb(null, 'Chính sách')}"></div>
-        <div class="card p-4 border-0">
-            <h3>Chính sách cửa hàng</h3>
-            <hr>
-            <h5>1. Chính sách bảo mật</h5>
-            <p>Chúng tôi cam kết bảo mật thông tin cá nhân của bạn.</p>
-
-            <h5>2. Giao hàng & Thanh toán</h5>
-            <p>Giao hàng toàn quốc. Hỗ trợ thanh toán COD, chuyển khoản hoặc quét mã VNPay.</p>
-        </div>
+      <div th:replace="~{fragments/duong-dan :: breadcrumb(null, 'Chính sách')}">
+      </div>
+      <div class="card p-4 border-0">
+        <h3>
+          Chính sách cửa hàng
+        </h3>
+        <hr>
+        <h5>
+          1. Chính sách bảo mật
+        </h5>
+        <p>
+          Chúng tôi cam kết bảo mật thông tin cá nhân của bạn.
+        </p>
+        <h5>
+          2. Giao hàng & Thanh toán
+        </h5>
+        <p>
+          Giao hàng toàn quốc. Hỗ trợ thanh toán COD, chuyển khoản hoặc quét mã VNPay.
+        </p>
+      </div>
     </div>
-</body>
+  </body>
 </html>

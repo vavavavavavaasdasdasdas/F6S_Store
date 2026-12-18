@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+// Controller xử lý yêu cầu web cho CartController
 @Controller
 @RequestMapping("/cart")
 @RequiredArgsConstructor
@@ -31,6 +32,7 @@ public class CartController {
     private final com.example.demodatn.service.donhang.ShippingFeeService shipping;
     private final com.example.demodatn.service.donhang.PosStockReservationService stockReservations;
 
+    // Xem chi tiết cart
     @GetMapping
     public String viewCart(HttpSession session, Model model) {
         List<CartItemDto> sessionCart = getCart(session);
@@ -106,6 +108,7 @@ public class CartController {
         return "user/gio-hang";
     }
 
+    // Thêm mới to cart ajax (URL: /add-ajax)
     @PostMapping("/add-ajax")
     @ResponseBody
     public ResponseEntity<Map<String, Object>> addToCartAjax(
@@ -119,6 +122,7 @@ public class CartController {
         return ResponseEntity.ok(Map.of("totalQuantity", totalQuantity(getCart(session)), "message", "Đã thêm vào giỏ"));
     }
 
+    // Cập nhật cart ajax (URL: /update-ajax)
     @PostMapping("/update-ajax")
     @ResponseBody
     public ResponseEntity<Map<String, Object>> updateCartAjax(
@@ -148,6 +152,7 @@ public class CartController {
         return ResponseEntity.ok(Map.of("message", "Cập nhật thành công", "totalQuantity", totalQuantity(cart)));
     }
 
+    // Xóa bỏ cart ajax (URL: /remove-ajax)
     @PostMapping("/remove-ajax")
     @ResponseBody
     public ResponseEntity<Map<String, Object>> removeCartAjax(
@@ -159,6 +164,7 @@ public class CartController {
         return ResponseEntity.ok(Map.of("message", "Đã xóa sản phẩm khỏi giỏ", "totalQuantity", totalQuantity(cart)));
     }
 
+    // Thêm mới to cart (URL: /add)
     @PostMapping("/add")
     public String addToCart(@RequestParam(required = false) Integer variantId,
                             @RequestParam(required = false) Integer quantity,
@@ -182,6 +188,7 @@ public class CartController {
         return "redirect:" + back;
     }
 
+    // Thêm mới item
     private String addItem(HttpSession session, Integer variantId, Integer quantity) {
         if (variantId == null || quantity == null || quantity <= 0) {
             return "Vui lòng chọn kích cỡ và số lượng hợp lệ!";
@@ -222,12 +229,14 @@ public class CartController {
         return null;
     }
 
+    // Lấy dữ liệu cart
     @SuppressWarnings("unchecked")
     private List<CartItemDto> getCart(HttpSession session) {
         Object c = session.getAttribute("cart");
         return c instanceof List ? (List<CartItemDto>) c : new ArrayList<>();
     }
 
+    // Xử lý chức năng quantity
     private int totalQuantity(List<CartItemDto> cart) {
         return cart.stream().mapToInt(i -> i.getQuantity() == null ? 0 : i.getQuantity()).sum();
     }
@@ -251,6 +260,7 @@ public class CartController {
         private String warningMessage;
         private boolean priceChanged;
 
+        // Lấy dữ liệu total
         public BigDecimal getTotal() {
             if (price != null && quantity != null) {
                 return price.multiply(new BigDecimal(quantity));

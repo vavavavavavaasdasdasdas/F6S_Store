@@ -26,6 +26,7 @@ import java.time.*;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
+// Service xử lý logic nghiệp vụ cho SupportChatService
 @Service @RequiredArgsConstructor
 public class SupportChatService {
     private final ChatConversationRepository conversations;
@@ -54,15 +55,20 @@ public class SupportChatService {
                               String attachmentUrl,LocalDateTime createdAt,LocalDateTime seenAt) {}
     public record History(Opened conversation,List<MessageView> messages,boolean hasMore,boolean staffTyping,boolean customerTyping) {}
     public record AutoRequest(Long conversationId,Long messageId,String content,org.springframework.security.core.Authentication authentication) {}
+    // Xử lý chức năng now
     private LocalDateTime now(){return LocalDateTime.now(clock.withZone(ZoneId.of("Asia/Ho_Chi_Minh")));}
+    // Khởi tạo token
     public static String newToken(){byte[] bytes=new byte[32];RANDOM.nextBytes(bytes);return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);}
+    // Xử lý chức năng token
     public static String hashToken(String token){
         if(token==null)return null;
         if(!token.matches("[A-Za-z0-9_-]{43}"))throw denied();
         try{return "support:"+HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.US_ASCII)));}
         catch(NoSuchAlgorithmException ex){throw new IllegalStateException(ex);}
     }
+    // Xử lý chức năng denied
     private static ResponseStatusException denied(){return new ResponseStatusException(HttpStatus.FORBIDDEN,"Bạn không có quyền truy cập cuộc trò chuyện này.");}
+    // Xử lý chức năng identity
     public Identity identity(Actor actor){
         if(actor==null)throw denied();
         if(actor.username()==null)return new Identity(null,null,null,false);
@@ -72,6 +78,7 @@ public class SupportChatService {
         Integer customer=(Integer)row.get("customer_id");if(!staff&&customer==null)throw denied();
         return new Identity(customer,(Integer)row.get("employee_id"),(Integer)row.get("user_id"),staff);
     }
+    // Kiểm tra điều kiện check
     private void check(ChatConversation c,Actor actor){
         var who=identity(actor);if(who.staff())return;
         if(who.customerId()!=null && who.customerId().equals(ownerId(c)))return;
@@ -81,6 +88,7 @@ public class SupportChatService {
     @Transactional(readOnly=true) public ChatConversation access(Long id,Actor actor){
         var c=conversations.findById(id).orElseThrow(SupportChatService::denied);check(c,actor);return c;
     }
+    // Xử lý chức năng locked
     private ChatConversation locked(Long id,Actor actor){
         var c=conversations.lock(id).orElseThrow(SupportChatService::denied);entityManager.refresh(c);check(c,actor);return c;
     }
@@ -132,15 +140,21 @@ public class SupportChatService {
         c.setIpAddress(ip);c.setUpdatedAt(now());if(c.getLastMessageAt()==null)c.setLastMessageAt(now());
         conversations.saveAndFlush(c);return opened(c,who);
     }
+    // Xử lý chức năng opened
     private Opened opened(ChatConversation c,Identity who){Integer owner=ownerId(c);int unread=who.staff()?c.getStaffUnread():owner==null?c.getCustomerUnread():jdbc.queryForObject("SELECT COALESCE(SUM(customer_unread),0) FROM chat_conversations WHERE customer_id=? OR legacy_customer_id=?",Integer.class,owner,owner);return new Opened(c.getId(),c.getCode(),c.getStatus(),unread,online(),c.getSessionId());}
+    // Xử lý chức năng online
     public boolean online(){presence.entrySet().removeIf(e->e.getValue().isBefore(clock.instant().minusSeconds(65)));return !presence.isEmpty()||!socketPresence.isEmpty();}
+    // Xử lý chức năng presence
     public void staffPresence(Actor actor){if(!identity(actor).staff())throw denied();presence.put(actor.username(),clock.instant());events.publishEvent(new SupportChatEvents.Presence(true));}
+    // Xử lý chức năng connected
     public void socketConnected(String sessionId,Actor actor){if(!identity(actor).staff()){customerSockets.put(sessionId,actor);customerPresent(actor);}if(identity(actor).staff()){socketPresence.put(sessionId,actor.username());events.publishEvent(new SupportChatEvents.Presence(true));}}
+    // Xử lý chức năng disconnected
     public void socketDisconnected(String sessionId){var customer=customerSockets.remove(sessionId);if(customer!=null)customerPresent(customer);String username=socketPresence.remove(sessionId);if(username!=null){if(!socketPresence.containsValue(username))presence.remove(username);events.publishEvent(new SupportChatEvents.Presence(online()));}}
     @Transactional(readOnly=true) public History history(Long id,Long before,Actor actor){
         var c=access(id,actor);var who=identity(actor);Integer owner=ownerId(c);var rows=new ArrayList<>(owner==null||who.staff()?messages.history(id,before,PageRequest.of(0,31)):messages.historyForCustomer(id,owner,before,PageRequest.of(0,31)));boolean more=rows.size()>30;if(more)rows.remove(30);Collections.reverse(rows);
         return new History(opened(c,identity(actor)),rows.stream().map(this::view).toList(),more,isTyping(id,"NHAN_VIEN"),isTyping(id,"KHACH"));
     }
+    // Kiểm tra trạng thái typing
     private boolean isTyping(Long id,String side){var at=typing.get(id+":"+side);return at!=null && at.isAfter(clock.instant().minusSeconds(6));}
     @Transactional(readOnly=true) public void typing(Long id,Actor actor){
         access(id,actor);boolean staff=identity(actor).staff();String side=staff?"NHAN_VIEN":"KHACH";
@@ -174,18 +188,22 @@ public class SupportChatService {
         jdbc.update("INSERT chat_action_audit(conversation_id,user_id,actor_name,action,created_at) VALUES(?,?,?,?,?)",id,who.userId(),actor.username(),action,now());
         events.publishEvent(new SupportChatEvents.Changed(id,"STATE"));staffPresence(actor);
     }
+    // Xử lý chức năng id
     public Integer ownerId(ChatConversation c){return c.getCustomer()!=null?c.getCustomer().getId():c.getLegacyCustomerId();}
+    // Xử lý chức năng present
     public void customerPresent(Actor actor){
         if(identity(actor).staff())return;
         if(actor.username()!=null)jdbc.update("UPDATE c SET last_customer_seen_at=? FROM chat_conversations c JOIN customers k ON k.id=c.customer_id OR k.id=c.legacy_customer_id JOIN users u ON u.id=k.user_id WHERE u.username=?",now(),actor.username());
         else if(actor.guestHash()!=null)jdbc.update("UPDATE chat_conversations SET last_customer_seen_at=? WHERE session_token_hash=?",now(),actor.guestHash());
     }
+    // Xử lý chức năng online
     public boolean customerOnline(ChatConversation c){
         for(var actor:customerSockets.values()){
             try{var who=identity(actor);if(who.customerId()!=null&&who.customerId().equals(ownerId(c))||actor.guestHash()!=null&&actor.guestHash().equals(c.getTokenHash()))return true;}catch(RuntimeException ignored){}
         }
         var last=c.getLastCustomerSeenAt()!=null?c.getLastCustomerSeenAt():c.getCreatedAt();return last.isAfter(now().minusMinutes(2));
     }
+    // Xử lý chức năng rate
     private void rate(Long id,String ip){
         jdbc.execute("DECLARE @r INT; EXEC @r=sys.sp_getapplock @Resource=N'chat.ip."+Integer.toUnsignedString(ip.hashCode())+"',@LockMode='Exclusive',@LockOwner='Transaction',@LockTimeout=5000; IF @r<0 THROW 51000,N'Chưa gửi được tin, vui lòng thử lại.',1;");
         int minute=jdbc.queryForObject("SELECT COUNT(*) FROM chat_messages WHERE conversation_id=? AND sender_type IN(N'KHACH',N'NHAN_VIEN') AND created_at>=?",Integer.class,id,now().minusMinutes(1));
@@ -214,6 +232,7 @@ public class SupportChatService {
         if(who.staff())events.publishEvent(new SupportChatEvents.StaffReply(id,m.getId()));
         return view(m);
     }
+    // Xử lý chức năng append
     private void append(ChatConversation c,ChatMessage m){
         messages.save(m);if("KHACH".equals(m.getSenderType()))c.setStaffUnread(c.getStaffUnread()+1);else c.setCustomerUnread(c.getCustomerUnread()+1);
         c.setUpdatedAt(now());c.setLastMessageAt(now());events.publishEvent(new SupportChatEvents.Changed(c.getId(),"MESSAGE"));
@@ -221,6 +240,7 @@ public class SupportChatService {
     @Transactional public void human(Long id,Actor actor){
         var c=locked(id,actor);if(!c.isHuman()&&!c.isWaiting())queue(c);else events.publishEvent(new SupportChatEvents.Changed(id,"STATE"));
     }
+    // Xử lý chức năng queue
     private void queue(ChatConversation c){
         c.setWaiting(true);var m=new ChatMessage();m.setConversation(c);m.setSender("SYSTEM");m.setSenderType("HE_THONG");m.setNoiDung("Mình đã chuyển tin nhắn cho nhân viên, bạn sẽ được phản hồi sớm");m.setCreatedAt(now());append(c,m);
     }
@@ -233,6 +253,7 @@ public class SupportChatService {
         var m=new ChatMessage();m.setConversation(c);m.setSender("BOT");m.setSenderType("TRO_LY");m.setClientId(client);String answer=ChatbotService.maskSensitiveInfo(Objects.toString(response.getText(),""));int length=Math.min(2000,answer.length());if(length>0&&Character.isHighSurrogate(answer.charAt(length-1)))length--;m.setNoiDung(answer.substring(0,length));m.setCreatedAt(now());
         if(response.getProducts()!=null&&!response.getProducts().isEmpty())m.setPayloadJson(json.writeValueAsString(response.getProducts()));append(c,m);
     }
+    // Xử lý chức năng card
     private Object productCard(Integer id){
         if(id==null)throw new IllegalArgumentException("Vui lòng chọn sản phẩm.");
         var p=products.findById(id).orElseThrow(()->new IllegalArgumentException("Không tìm thấy sản phẩm."));
@@ -241,6 +262,7 @@ public class SupportChatService {
         var price=prices.calculatePrices(items).values().stream().map(v->v.getFinalPrice()).min(java.math.BigDecimal::compareTo).orElse(java.math.BigDecimal.ZERO);
         return Map.of("kind","product","id",id,"name",p.getName(),"price",price,"image",productImages.source(p.getDisplayImageUrl()),"url","/products/"+id);
     }
+    // Xử lý chức năng card
     private Object orderCard(Integer id,ChatConversation c,Identity who){
         if(ownerId(c)==null||(!who.staff()&&who.customerId()==null))throw denied();
         var order=orders.findById(id==null?-1:id).orElseThrow(SupportChatService::denied);
@@ -255,6 +277,7 @@ public class SupportChatService {
         if(!identity(actor).staff())throw denied();var owner=ownerId(access(id,actor));if(owner==null)return org.springframework.data.domain.Page.empty();
         return orders.findByCustomer_IdOrderByCreatedAtDescIdDesc(owner,PageRequest.of(Math.max(0,Math.min(page,10000)),12)).map(o->Map.of("id",o.getId(),"code",o.getOrderCode(),"total",o.getFinalAmount()));
     }
+    // Xử lý chức năng payload
     private Object publicPayload(Object value){
         if(value instanceof List<?> list)return list.stream().map(this::publicPayload).filter(Objects::nonNull).toList();
         if(!(value instanceof Map<?,?> source))return null;
@@ -265,6 +288,7 @@ public class SupportChatService {
         for(String key:List.of("image","imageUrl"))if(source.get(key) instanceof String image)result.put(key,productImages.source(image));
         return result;
     }
+    // Xem chi tiết view
     public MessageView view(ChatMessage m){
         Object payload=null;try{if(m.getPayloadJson()!=null)payload=publicPayload(json.readValue(m.getPayloadJson(),Object.class));}catch(Exception ignored){}
         return new MessageView(m.getId(),m.getClientId(),m.getSenderType(),m.getType(),m.getNoiDung(),payload,m.getAttachment()==null?null:"/api/support/"+m.getConversation().getId()+"/images/"+m.getId(),m.getCreatedAt(),m.getSeenAt());

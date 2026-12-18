@@ -5,6 +5,7 @@ import lombok.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+// Entity ánh xạ bảng dữ liệu Voucher (bảng: vouchers)
 @Entity
 @Table(name = "vouchers")
 @Data

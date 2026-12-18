@@ -9,6 +9,7 @@ import java.nio.file.*;
 import java.io.*;
 import java.util.*;
 
+// Service xử lý logic nghiệp vụ cho ProductImageStorage
 @Service
 public class ProductImageStorage {
     private final Path root;
@@ -18,6 +19,7 @@ public class ProductImageStorage {
         this.root = Path.of(directory).toAbsolutePath().normalize();
         this.maxBytes = Math.min(maxBytes, 5L * 1024 * 1024);
     }
+    // Xử lý chức năng store
     public String store(MultipartFile file) {
         if (file == null || file.isEmpty()) return null;
         if (file.getSize() > maxBytes) throw invalid("Ảnh vượt dung lượng cho phép (" + maxBytes / 1024 / 1024 + " MB).");
@@ -55,11 +57,13 @@ public class ProductImageStorage {
             } finally { reader.dispose(); }
         } catch (IOException ex) { throw invalid("Không thể đọc/lưu ảnh. Vui lòng thử lại với ảnh JPG/PNG/WEBP hợp lệ."); }
     }
+    // Xóa bỏ new file
     public void removeNewFile(String url) {
         if (url == null || !url.matches("/uploads/products/[a-f0-9-]+\\.(png|jpg|webp)")) return;
         try { Files.deleteIfExists(root.resolve(url.substring(url.lastIndexOf('/')+1))); }
         catch (IOException ignored) { /* Orphaned file can be cleaned separately; never remove existing images. */ }
     }
+    // Xử lý chức năng invalid
     private CatalogValidationException invalid(String message) { return new CatalogValidationException("image", message); }
 }
 

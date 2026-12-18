@@ -4,6 +4,7 @@ import lombok.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+// Entity ánh xạ bảng dữ liệu Promotion (bảng: promotions)
 @Entity
 @Table(name = "promotions")
 @Data

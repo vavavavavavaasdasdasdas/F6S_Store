@@ -1,18 +1,30 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/bo-cuc/bo-cuc-quan-tri :: layout(~{::section})}">
-<body>
-<section class="pos-v2-container">
-    <div class="admin-heading mb-3 d-flex justify-content-between align-items-center">
+<!-- Liên kết trang: /admin/pos | Controller: AdminPosController -->
+<html
+  lang="vi"
+  xmlns:th="http://www.thymeleaf.org"
+  th:replace="~{fragments/bo-cuc/bo-cuc-quan-tri :: layout(~{::section})}">
+  <body>
+    <section class="pos-v2-container">
+      <!-- Tiêu đề trang và nút thao tác chính -->
+      <div class="admin-heading mb-3 d-flex justify-content-between align-items-center">
         <div>
-            <h1 class="h3 fw-bold mb-0">Bán hàng tại quầy</h1>
+          <h1 class="h3 fw-bold mb-0">
+            Bán hàng tại quầy
+          </h1>
         </div>
         <div class="d-flex gap-2">
-            <a class="btn btn-outline-secondary" href="/admin/invoices">Hóa đơn</a>
+          <a class="btn btn-outline-secondary" href="/admin/invoices">
+            Hóa đơn
+          </a>
         </div>
-    </div>
-
-    <!-- Hidden form for creating a new hold tab or switching tabs -->
-    <form id="pos-new-tab-form" th:action="@{/admin/pos/holds/new-tab}" method="post" style="display:none;">
+      </div>
+      <!-- Hidden form for creating a new hold tab or switching tabs -->
+      <form
+        id="pos-new-tab-form"
+        th:action="@{/admin/pos/holds/new-tab}"
+        method="post"
+        style="display:none;">
         <input type="hidden" name="customerId" id="new-tab-customer-id">
         <input type="hidden" name="voucherCode" id="new-tab-voucher-code">
         <input type="hidden" name="paymentMethod" id="new-tab-payment-method" value="CASH">
@@ -28,565 +40,1104 @@
         <input type="hidden" name="longitude" id="new-tab-longitude">
         <input type="hidden" name="coordinateSource" id="new-tab-coordinate-source">
         <input type="hidden" name="confirmNow" id="new-tab-confirm-now" value="false">
-    </form>
-
-    <div class="pos-v2-grid">
+      </form>
+      <div class="pos-v2-grid">
         <!-- CỘT TRÁI (KHOẢNG 2/3): HÓA ĐƠN CHỜ & GIỎ HÀNG -->
         <div class="pos-v2-main">
-            <!-- 1. KHỐI HÓA ĐƠN CHỜ -->
-            <div class="pos-card pos-card-held">
-                <div class="pos-card-header d-flex justify-content-between align-items-center">
-                    <div class="d-flex align-items-center gap-2">
-                        <h2 class="h5 fw-bold mb-0">Hóa đơn chờ</h2>
-                        <span class="badge bg-secondary-subtle text-dark border" id="pos-hold-counter"
-                              th:text="${heldOrders.size() + '/5 hóa đơn'}">0/5 hóa đơn</span>
-                    </div>
-                    <div>
-                        <button type="button" class="btn btn-sm btn-outline-primary fw-medium" id="btn-add-hold-tab"
-                                th:disabled="${heldOrders.size() >= 5}">
-                            + Thêm hóa đơn
-                        </button>
-                    </div>
-                </div>
-
-                <div class="pos-held-tabs" id="pos-held-bar" th:data-count="${heldOrders.size()}" th:data-loaded="${loadedHoldId}">
-                    <!-- Tabs cho từng hóa đơn được thêm -->
-                    <div th:each="h, iter : ${heldOrders}" class="pos-tab-item"
-                         th:classappend="${loadedHoldId == h.id ? 'is-active' : ''}"
-                         th:data-held-id="${h.id}">
-                        <div class="pos-tab-info flex-grow-1" data-open-hold th:data-hold-id="${h.id}" role="button" tabindex="0">
-                            <div class="d-flex align-items-center gap-1">
-                                <span class="badge bg-dark-subtle text-dark-emphasis rounded-pill" th:text="'#' + ${iter.count}">#1</span>
-                                <span class="fw-bold" th:text="${h.code}">HDC-001</span>
-                            </div>
-                            <div class="text-muted small pos-tab-summary"
-                                 th:text="${(loadedHoldId == h.id ? (#aggregates.sum(posCart.![quantity]) ?: 0) : h.itemCount) + ' món · ' + @money.format(loadedHoldId == h.id ? total : h.subtotal) + ' đ'}"></div>
-                            <div class="small text-danger-emphasis" data-hold-countdown th:data-expires="${h.expiresEpoch}"></div>
-                        </div>
-                        <form th:action="@{'/admin/pos/holds/' + ${h.id} + '/delete'}" method="post" class="d-inline pos-delete-hold-form" novalidate>
-                            <button type="submit" class="pos-tab-close" data-delete-hold
-                                    th:data-hold-id="${h.id}"
-                                    th:data-object="${h.code}"
-                                    title="Xóa hóa đơn" aria-label="Xóa hóa đơn">&times;</button>
-                        </form>
-                    </div>
-
-                    <div th:if="${heldOrders.empty}" class="pos-empty-tabs small text-muted py-2 w-100">
-                        Chưa có hóa đơn nào. Bấm "+ Thêm hóa đơn" để tạo đơn cần dùng.
-                    </div>
-                </div>
+          <!-- 1. KHỐI HÓA ĐƠN CHỜ -->
+          <div class="pos-card pos-card-held">
+            <div class="pos-card-header d-flex justify-content-between align-items-center">
+              <div class="d-flex align-items-center gap-2">
+                <h2 class="h5 fw-bold mb-0">
+                  Hóa đơn chờ
+                </h2>
+                <span
+                  class="badge bg-secondary-subtle text-dark border"
+                  id="pos-hold-counter"
+                  th:text="${heldOrders.size() + '/5 hóa đơn'}">
+                  0/5 hóa đơn
+                </span>
+              </div>
+              <div>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-primary fw-medium"
+                  id="btn-add-hold-tab"
+                  th:disabled="${heldOrders.size() >= 5}">
+                  + Thêm hóa đơn
+                </button>
+              </div>
             </div>
-
-            <!-- 2. KHỐI GIỎ HÀNG -->
-            <div class="pos-card pos-card-cart">
-                <div class="pos-card-header d-flex justify-content-between align-items-center">
-                    <div class="d-flex align-items-center gap-2">
-                        <h2 class="h5 fw-bold mb-0">Giỏ hàng</h2>
-                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle" id="pos-cart-badge"
-                              th:text="${posCart.size() + ' sản phẩm'}">0 sản phẩm</span>
-                    </div>
-                    <div class="d-flex gap-2">
-                        <button type="button" class="btn btn-outline-dark btn-sm d-flex align-items-center gap-1" id="btn-open-scanner">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
-                                <path d="M1.5 1a.5.5 0 0 0-.5.5v3a.5.5 0 0 1-1 0v-3A1.5 1.5 0 0 1 1.5 0h3a.5.5 0 0 1 0 1zM11 .5a.5.5 0 0 1 .5-.5h3A1.5 1.5 0 0 1 16 1.5v3a.5.5 0 0 1-1 0v-3a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 1-.5-.5M.5 11a.5.5 0 0 1 .5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 1 0 1h-3A1.5 1.5 0 0 1 0 14.5v-3a.5.5 0 0 1 .5-.5m15 0a.5.5 0 0 1 .5.5v3a1.5 1.5 0 0 1-1.5 1.5h-3a.5.5 0 0 1 0-1h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 1 .5-.5M3 4.5a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0zm2 0a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0zm3 0a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0zm3 0a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0zm2 0a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0z"/>
-                            </svg>
-                            Quét mã
-                        </button>
-                        <button type="button" class="btn btn-primary btn-sm d-flex align-items-center gap-1" id="btn-open-products-modal">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
-                                <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/>
-                            </svg>
-                            Chọn sản phẩm
-                        </button>
-                    </div>
+            <div
+              class="pos-held-tabs"
+              id="pos-held-bar"
+              th:data-count="${heldOrders.size()}"
+              th:data-loaded="${loadedHoldId}">
+              <!-- Tabs cho từng hóa đơn được thêm -->
+              <div
+                th:each="h, iter : ${heldOrders}"
+                class="pos-tab-item"
+                th:classappend="${loadedHoldId == h.id ? 'is-active' : ''}"
+                th:data-held-id="${h.id}">
+                <div
+                  class="pos-tab-info flex-grow-1"
+                  data-open-hold
+                  th:data-hold-id="${h.id}"
+                  role="button"
+                  tabindex="0">
+                  <div class="d-flex align-items-center gap-1">
+                    <span
+                      class="badge bg-dark-subtle text-dark-emphasis rounded-pill"
+                      th:text="'#' + ${iter.count}">
+                      #1
+                    </span>
+                    <span class="fw-bold" th:text="${h.code}">
+                      HDC-001
+                    </span>
+                  </div>
+                  <div
+                    class="text-muted small pos-tab-summary"
+                    th:text="${(loadedHoldId == h.id ? (#aggregates.sum(posCart.![quantity]) ?: 0) : h.itemCount) + ' món · ' + @money.format(loadedHoldId == h.id ? total : h.subtotal) + ' đ'}">
+                  </div>
+                  <div
+                    class="small text-danger-emphasis"
+                    data-hold-countdown
+                    th:data-expires="${h.expiresEpoch}">
+                  </div>
                 </div>
-
-                <div th:if="${holdNeedsReview}" class="alert alert-warning d-flex justify-content-between align-items-center my-2 p-2">
-                    <span class="small">Giá và tồn kho đã thay đổi. Vui lòng xác nhận giá mới trước khi thanh toán.</span>
-                    <form th:action="@{/admin/pos/holds/review}" method="post" class="m-0">
-                        <button type="submit" class="btn btn-sm btn-outline-warning text-dark fw-bold">Xác nhận giá</button>
-                    </form>
-                </div>
-
-                <div class="data-table-scroll pos-cart-table-wrap" tabindex="0">
-                    <table class="table admin-table data-table pos-cart-table" data-table-key="pos-cart-table">
-                        <thead>
-                            <tr>
-                                <th scope="col" class="col-pos-stt text-center">STT</th>
-                                <th scope="col" class="col-pos-code">Mã SP</th>
-                                <th scope="col" class="col-pos-name">Tên sản phẩm</th>
-                                <th scope="col" class="col-pos-color">Màu sắc</th>
-                                <th scope="col" class="col-pos-size text-center">Kích cỡ</th>
-                                <th scope="col" class="col-pos-qty text-center">Số lượng</th>
-                                <th scope="col" class="col-pos-price text-end">Đơn giá</th>
-                                <th scope="col" class="col-pos-total text-end">Thành tiền</th>
-                                <th scope="col" class="col-pos-action text-center">Thao tác</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr th:if="${posCart.empty}">
-                                <td colspan="9" class="text-center py-5 text-muted pos-empty-cart">
-                                    Giỏ hàng trống.
-                                </td>
-                            </tr>
-                            <tr th:each="i, iter : ${posCart}" class="pos-line-item" th:data-variant-id="${i.variantId}">
-                                <td class="row-number text-center" th:text="${iter.count}">1</td>
-                                <td th:text="${i.productCode ?: '—'}">SP001</td>
-                                <td class="col-pos-name">
-                                    <strong th:text="${i.productName}">Giày Sneaker</strong>
-                                    <div class="text-warning-emphasis small" th:if="${lineWarnings.containsKey(i.variantId)}"
-                                         th:text="${lineWarnings.get(i.variantId)}" role="alert"></div>
-                                </td>
-                                <td th:text="${i.colorName ?: '—'}">Trắng</td>
-                                <td class="text-center">
-                                    <span class="badge bg-light text-dark border px-2 py-1" th:text="${i.size}">40</span>
-                                </td>
-                                <td>
-                                    <input type="number" min="1"
-                                           th:max="${physicalStockMap != null and physicalStockMap.containsKey(i.variantId) ? physicalStockMap.get(i.variantId) : 99}"
-                                           class="form-control form-control-sm pos-qty-input"
-                                           th:value="${i.quantity}" th:data-variant-id="${i.variantId}"
-                                           th:data-max="${physicalStockMap != null and physicalStockMap.containsKey(i.variantId) ? physicalStockMap.get(i.variantId) : 99}"
-                                           aria-label="Số lượng sản phẩm">
-                                </td>
-                                <td class="text-end">
-                                    <div th:if="${i.hasPromotion}">
-                                        <span class="text-danger fw-bold d-block" th:text="${@money.format(i.price) + ' đ'}">400.000 đ</span>
-                                        <del class="small text-muted d-block" th:text="${@money.format(i.originalPrice) + ' đ'}">500.000 đ</del>
-                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle small d-inline-block mt-1" th:text="${i.promotionName}">Đợt giảm giá</span>
-                                    </div>
-                                    <div th:unless="${i.hasPromotion}">
-                                        <span class="fw-semibold text-dark" th:text="${@money.format(i.price) + ' đ'}">500.000 đ</span>
-                                    </div>
-                                </td>
-                                <td class="text-end fw-bold" th:text="${@money.format(i.totalPrice) + ' đ'}">500.000 đ</td>
-                                <td class="text-center">
-                                    <button type="button" class="btn btn-sm btn-outline-danger pos-btn-remove p-1"
-                                            th:data-variant-id="${i.variantId}" title="Xóa khỏi giỏ">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16">
-                                            <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/>
-                                            <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"/>
-                                        </svg>
-                                    </button>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
+                <!-- Biểu mẫu nhập và gửi dữ liệu -->
+                <form
+                  th:action="@{'/admin/pos/holds/' + ${h.id} + '/delete'}"
+                  method="post"
+                  class="d-inline pos-delete-hold-form"
+                  novalidate>
+                  <button
+                    type="submit"
+                    class="pos-tab-close"
+                    data-delete-hold
+                    th:data-hold-id="${h.id}"
+                    th:data-object="${h.code}"
+                    title="Xóa hóa đơn"
+                    aria-label="Xóa hóa đơn">
+                    &times;
+                  </button>
+                </form>
+              </div>
+              <div th:if="${heldOrders.empty}" class="pos-empty-tabs small text-muted py-2 w-100">
+                Chưa có hóa đơn nào. Bấm "+ Thêm hóa đơn" để tạo đơn cần dùng.
+              </div>
             </div>
+          </div>
+          <!-- 2. KHỐI GIỎ HÀNG -->
+          <div class="pos-card pos-card-cart">
+            <div class="pos-card-header d-flex justify-content-between align-items-center">
+              <div class="d-flex align-items-center gap-2">
+                <h2 class="h5 fw-bold mb-0">
+                  Giỏ hàng
+                </h2>
+                <span
+                  class="badge bg-primary-subtle text-primary border border-primary-subtle"
+                  id="pos-cart-badge"
+                  th:text="${posCart.size() + ' sản phẩm'}">
+                  0 sản phẩm
+                </span>
+              </div>
+              <div class="d-flex gap-2">
+                <button
+                  type="button"
+                  class="btn btn-outline-dark btn-sm d-flex align-items-center gap-1"
+                  id="btn-open-scanner">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    fill="currentColor"
+                    viewBox="0 0 16 16">
+                    <path
+                      d="M1.5 1a.5.5 0 0 0-.5.5v3a.5.5 0 0 1-1 0v-3A1.5 1.5 0 0 1 1.5 0h3a.5.5 0 0 1 0 1zM11 .5a.5.5 0 0 1 .5-.5h3A1.5 1.5 0 0 1 16 1.5v3a.5.5 0 0 1-1 0v-3a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 1-.5-.5M.5 11a.5.5 0 0 1 .5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 1 0 1h-3A1.5 1.5 0 0 1 0 14.5v-3a.5.5 0 0 1 .5-.5m15 0a.5.5 0 0 1 .5.5v3a1.5 1.5 0 0 1-1.5 1.5h-3a.5.5 0 0 1 0-1h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 1 .5-.5M3 4.5a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0zm2 0a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0zm3 0a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0zm3 0a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0zm2 0a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0z"/>
+                  </svg>
+                  Quét mã
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-primary btn-sm d-flex align-items-center gap-1"
+                  id="btn-open-products-modal">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    fill="currentColor"
+                    viewBox="0 0 16 16">
+                    <path
+                      d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/>
+                  </svg>
+                  Chọn sản phẩm
+                </button>
+              </div>
+            </div>
+            <div
+              th:if="${holdNeedsReview}"
+              class="alert alert-warning d-flex justify-content-between align-items-center my-2 p-2">
+              <span class="small">
+                Giá và tồn kho đã thay đổi. Vui lòng xác nhận giá mới trước khi thanh toán.
+              </span>
+              <!-- Biểu mẫu nhập và gửi dữ liệu -->
+              <form th:action="@{/admin/pos/holds/review}" method="post" class="m-0">
+                <button type="submit" class="btn btn-sm btn-outline-warning text-dark fw-bold">
+                  Xác nhận giá
+                </button>
+              </form>
+            </div>
+            <div class="data-table-scroll pos-cart-table-wrap" tabindex="0">
+              <!-- Bảng hiển thị dữ liệu -->
+              <table
+                class="table admin-table data-table pos-cart-table"
+                data-table-key="pos-cart-table">
+                <!-- Tiêu đề các cột của bảng -->
+                <thead>
+                  <tr>
+                    <th scope="col" class="col-pos-stt text-center">
+                      STT
+                    </th>
+                    <th scope="col" class="col-pos-code">
+                      Mã SP
+                    </th>
+                    <th scope="col" class="col-pos-name">
+                      Tên sản phẩm
+                    </th>
+                    <th scope="col" class="col-pos-color">
+                      Màu sắc
+                    </th>
+                    <th scope="col" class="col-pos-size text-center">
+                      Kích cỡ
+                    </th>
+                    <th scope="col" class="col-pos-qty text-center">
+                      Số lượng
+                    </th>
+                    <th scope="col" class="col-pos-price text-end">
+                      Đơn giá
+                    </th>
+                    <th scope="col" class="col-pos-total text-end">
+                      Thành tiền
+                    </th>
+                    <th scope="col" class="col-pos-action text-center">
+                      Thao tác
+                    </th>
+                  </tr>
+                </thead>
+                <!-- Danh sách các dòng dữ liệu -->
+                <tbody>
+                  <tr th:if="${posCart.empty}">
+                    <td colspan="9" class="text-center py-5 text-muted pos-empty-cart">
+                      Giỏ hàng trống.
+                    </td>
+                  </tr>
+                  <tr
+                    th:each="i, iter : ${posCart}"
+                    class="pos-line-item"
+                    th:data-variant-id="${i.variantId}">
+                    <td class="row-number text-center" th:text="${iter.count}">
+                      1
+                    </td>
+                    <td th:text="${i.productCode ?: '—'}">
+                      SP001
+                    </td>
+                    <td class="col-pos-name">
+                      <strong th:text="${i.productName}">
+                        Giày Sneaker
+                      </strong>
+                      <div
+                        class="text-warning-emphasis small"
+                        th:if="${lineWarnings.containsKey(i.variantId)}"
+                        th:text="${lineWarnings.get(i.variantId)}"
+                        role="alert">
+                      </div>
+                    </td>
+                    <td th:text="${i.colorName ?: '—'}">
+                      Trắng
+                    </td>
+                    <td class="text-center">
+                      <span class="badge bg-light text-dark border px-2 py-1" th:text="${i.size}">
+                        40
+                      </span>
+                    </td>
+                    <td>
+                      <input
+                        type="number"
+                        min="1"
+                        th:max="${physicalStockMap != null and physicalStockMap.containsKey(i.variantId) ? physicalStockMap.get(i.variantId) : 99}"
+                        class="form-control form-control-sm pos-qty-input"
+                        th:value="${i.quantity}"
+                        th:data-variant-id="${i.variantId}"
+                        th:data-max="${physicalStockMap != null and physicalStockMap.containsKey(i.variantId) ? physicalStockMap.get(i.variantId) : 99}"
+                        aria-label="Số lượng sản phẩm">
+                    </td>
+                    <td class="text-end">
+                      <div th:if="${i.hasPromotion}">
+                        <span
+                          class="text-danger fw-bold d-block"
+                          th:text="${@money.format(i.price) + ' đ'}">
+                          400.000 đ
+                        </span>
+                        <del
+                          class="small text-muted d-block"
+                          th:text="${@money.format(i.originalPrice) + ' đ'}">
+                          500.000 đ
+                        </del>
+                        <span
+                          class="badge bg-danger-subtle text-danger border border-danger-subtle small d-inline-block mt-1"
+                          th:text="${i.promotionName}">
+                          Đợt giảm giá
+                        </span>
+                      </div>
+                      <div th:unless="${i.hasPromotion}">
+                        <span
+                          class="fw-semibold text-dark"
+                          th:text="${@money.format(i.price) + ' đ'}">
+                          500.000 đ
+                        </span>
+                      </div>
+                    </td>
+                    <td class="text-end fw-bold" th:text="${@money.format(i.totalPrice) + ' đ'}">
+                      500.000 đ
+                    </td>
+                    <td class="text-center">
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-danger pos-btn-remove p-1"
+                        th:data-variant-id="${i.variantId}"
+                        title="Xóa khỏi giỏ">
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          width="14"
+                          height="14"
+                          fill="currentColor"
+                          viewBox="0 0 16 16">
+                          <path
+                            d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/>
+                          <path
+                            d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"/>
+                        </svg>
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
-
         <!-- CỘT PHẢI (KHOẢNG 1/3): THẺ KHÁCH HÀNG & THẺ THÔNG TIN ĐƠN HÀNG -->
         <div class="pos-v2-sidebar">
-            <!-- 3. THẺ KHÁCH HÀNG -->
-            <div class="pos-card pos-card-customer">
-                <div class="pos-card-header d-flex justify-content-between align-items-center">
-                    <h2 class="h5 fw-bold mb-0">Khách hàng</h2>
-                    <span class="small text-muted" id="customer-mode-label">Khách lẻ</span>
-                </div>
-
-                <div class="pos-customer-search-wrap mb-2">
-                    <div class="input-group">
-                        <input type="search" class="form-control" id="customerSearch"
-                               placeholder="Nhập tên hoặc số điện thoại để tìm khách hàng..." autocomplete="off">
-                        <button type="button" class="btn btn-outline-primary" id="btn-open-quick-customer" title="Thêm khách hàng nhanh">
-                            +
-                        </button>
-                    </div>
-                    <div id="pos-customer-dropdown" class="pos-customer-dropdown" hidden></div>
-                </div>
-
-                <div id="pos-selected-customer-box">
-                    <div id="pos-guest-display" class="p-2 rounded bg-light border text-muted small" th:hidden="${posCheckoutRequest.customerId != null}">
-                        <div class="d-flex align-items-center justify-content-between">
-                            <div>
-                                <strong class="text-dark">Khách lẻ</strong>
-                                <span class="d-block small text-muted">Không lưu thông tin tài khoản</span>
-                            </div>
-                            <span class="badge bg-secondary">Mặc định</span>
-                        </div>
-                    </div>
-
-                    <div id="pos-customer-display" class="p-2 rounded bg-primary-subtle border border-primary-subtle" th:hidden="${posCheckoutRequest.customerId == null}">
-                        <div class="d-flex justify-content-between align-items-start">
-                            <div>
-                                <strong class="text-primary d-block" id="display-customer-name">Khách hàng</strong>
-                                <span class="small text-dark d-block" id="display-customer-phone">0987654321</span>
-                                <span class="badge bg-primary text-white" id="display-customer-code">KH-001</span>
-                            </div>
-                            <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-clear-customer">
-                                Đổi / Bỏ chọn
-                            </button>
-                        </div>
-                    </div>
-                </div>
+          <!-- 3. THẺ KHÁCH HÀNG -->
+          <div class="pos-card pos-card-customer">
+            <div class="pos-card-header d-flex justify-content-between align-items-center">
+              <h2 class="h5 fw-bold mb-0">
+                Khách hàng
+              </h2>
+              <span class="small text-muted" id="customer-mode-label">
+                Khách lẻ
+              </span>
             </div>
-
-            <!-- 4. THẺ THÔNG TIN ĐƠN HÀNG -->
-            <div class="pos-card pos-card-payment">
-                <div class="pos-card-header d-flex justify-content-between align-items-center">
-                    <h2 class="h5 fw-bold mb-0">Thông tin đơn hàng</h2>
-                    <div class="form-check form-switch m-0">
-                        <input class="form-check-input" type="checkbox" id="deliverySwitch" name="delivery" form="pos-payment" th:checked="${posCheckoutRequest.delivery}" role="switch">
-                        <label class="form-check-label fw-semibold small" for="deliverySwitch">Giao hàng</label>
-                    </div>
-                </div>
-
-                <form id="pos-payment" th:action="@{/admin/pos/checkout}" th:object="${posCheckoutRequest}" method="post" novalidate>
-                    <input type="hidden" name="checkoutToken" th:value="${checkoutToken}">
-                    <input type="hidden" name="customerId" id="customerId" th:field="*{customerId}">
-                    <input type="hidden" name="transferAmount" id="transferAmount">
-
-                    <!-- KHỐI GIAO HÀNG (hiện khi bật Giao hàng) -->
-                    <div id="pos-delivery-section" th:classappend="${posCheckoutRequest.delivery} ? '' : 'd-none'" class="mb-3 p-3 bg-light rounded border">
-                        <h6 class="fw-bold mb-2 text-primary"><i class="bi bi-truck me-1"></i>Thông tin người nhận</h6>
-
-                        <!-- Sổ địa chỉ khách hàng -->
-                        <div id="pos-customer-address-box" class="mb-2" hidden>
-                            <label for="pos-address-select" class="form-label small fw-semibold">Sổ địa chỉ của khách</label>
-                            <select id="pos-address-select" class="form-select form-select-sm">
-                                <option value="">-- Chọn địa chỉ từ sổ địa chỉ --</option>
-                            </select>
-                        </div>
-
-                        <div class="mb-2">
-                            <label for="receiverName" class="form-label small fw-semibold">Họ và tên người nhận *</label>
-                            <input type="text" class="form-control form-control-sm" id="receiverName" name="receiverName" th:field="*{receiverName}" placeholder="Nhập họ tên người nhận">
-                        </div>
-
-                        <div class="mb-2">
-                            <label for="receiverPhone" class="form-label small fw-semibold">Số điện thoại *</label>
-                            <input type="tel" class="form-control form-control-sm" id="receiverPhone" name="receiverPhone" th:field="*{receiverPhone}" placeholder="Nhập số điện thoại">
-                        </div>
-
-                        <div class="mb-2">
-                            <label for="receiverEmail" class="form-label small fw-semibold">Email nhận thông báo (khuyến nghị)</label>
-                            <input type="email" class="form-control form-control-sm" id="receiverEmail" name="receiverEmail" th:field="*{receiverEmail}" placeholder="khachhang@example.com">
-                            <div id="receiver-email-warning" class="small text-warning mt-1" th:hidden="${posCheckoutRequest.receiverEmail != null and !posCheckoutRequest.receiverEmail.isBlank()}">
-                                <i class="bi bi-exclamation-triangle me-1"></i>Khách sẽ không nhận được email thông báo
-                            </div>
-                        </div>
-
-                        <!-- Địa chỉ chi tiết và bản đồ (dùng component dia-chi-giao-hang) -->
-                        <div class="delivery-address mt-2" data-delivery-address data-scope="admin">
-                            <div class="row g-2 mb-2">
-                                <div class="col-sm-6">
-                                    <label class="form-label small fw-semibold" for="pos-del-province">Tỉnh/Thành phố *</label>
-                                    <select class="form-select form-select-sm" id="pos-del-province" th:field="*{provinceId}" data-delivery-province>
-                                        <option value="">Chọn Tỉnh/Thành phố</option>
-                                        <option th:each="p : ${provinces}" th:value="${p.id}" th:text="${p.name}"></option>
-                                    </select>
-                                </div>
-                                <div class="col-sm-6">
-                                    <label class="form-label small fw-semibold" for="pos-del-ward">Phường/Xã *</label>
-                                    <select class="form-select form-select-sm" id="pos-del-ward" th:field="*{wardId}" data-delivery-ward>
-                                        <option value="">Chọn Phường/Xã</option>
-                                        <option th:if="${posCheckoutRequest.provinceId != null}" th:each="w : ${@addressDirectory.wards(posCheckoutRequest.provinceId)}" th:value="${w.id}" th:text="${w.name}"></option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="mb-2">
-                                <label class="form-label small fw-semibold" for="pos-street">Số nhà, tên đường *</label>
-                                <input class="form-control form-control-sm" id="pos-street" th:field="*{streetAddress}" maxlength="255" autocomplete="street-address" placeholder="Nhập số nhà, tên đường" data-delivery-street>
-                            </div>
-                            <input type="hidden" th:field="*{latitude}" id="pos-del-latitude" data-delivery-latitude>
-                            <input type="hidden" th:field="*{longitude}" id="pos-del-longitude" data-delivery-longitude>
-                            <input type="hidden" th:field="*{coordinateSource}" id="pos-del-source" data-delivery-source>
-                            <div class="d-flex flex-wrap gap-2 mb-2">
-                                <button type="button" class="btn btn-sm btn-outline-primary" data-use-location><i class="bi bi-geo-alt me-1"></i>Dùng vị trí của tôi</button>
-                                <button type="button" class="btn btn-sm btn-outline-secondary" data-clear-location>Dùng tâm phường/xã</button>
-                            </div>
-                            <p class="small text-muted mb-1 user-message" role="status" aria-live="polite" data-location-message></p>
-                            <div class="delivery-map mb-2" id="pos-del-map" data-delivery-map style="height: 180px; width: 100%; border-radius: 6px;" role="region" aria-label="Bản đồ chọn điểm giao hàng"></div>
-                            <p class="small text-muted mb-0" data-delivery-point>Chưa có vị trí ghim.</p>
-                        </div>
-
-                        <div class="form-check mt-3 pt-2 border-top">
-                            <input class="form-check-input" type="checkbox" id="confirmNow" name="confirmNow" th:field="*{confirmNow}">
-                            <label class="form-check-label small fw-semibold" for="confirmNow">
-                                Xác nhận đơn ngay (trừ kho ngay)
-                            </label>
-                        </div>
-                    </div>
-
-                    <!-- Tóm tắt số tiền -->
-                    <div class="pos-summary mb-3">
-                        <!-- 2 dòng Tiền hàng và Phí ship (hiện khi bật Giao hàng) -->
-                        <div id="pos-delivery-fee-rows" th:classappend="${posCheckoutRequest.delivery} ? '' : 'd-none'">
-                            <div class="d-flex justify-content-between align-items-center mb-1">
-                                <span class="text-muted">Tiền hàng:</span>
-                                <strong id="pos-goods-subtotal" th:text="${@money.format(originalTotal) + ' đ'}">0 đ</strong>
-                            </div>
-                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="text-muted">Phí ship:</span>
-                                <strong id="pos-shipping-fee" class="text-primary">0 đ</strong>
-                            </div>
-                        </div>
-
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="text-muted">Tổng tiền hàng:</span>
-                            <strong id="pos-subtotal-original" th:data-subtotal-original="${originalTotal != null ? originalTotal.longValue() : 0}"
-                                    th:text="${@money.format(originalTotal) + ' đ'}">0 đ</strong>
-                        </div>
-
-                        <!-- Dòng giảm khuyến mãi -->
-                        <div id="pos-promo-discount-row"
-                             th:class="${(promoDiscount == null or promoDiscount <= 0) ? 'd-none' : 'd-flex'} + ' justify-content-between text-danger mb-2'">
-                            <span id="pos-promo-discount-label"
-                                  th:text="${promoNames != null and !promoNames.isEmpty() ? 'Giảm khuyến mãi (' + promoNames + '):' : 'Giảm khuyến mãi:'}">Giảm khuyến mãi:</span>
-                            <strong id="pos-promo-discount-display" th:text="'-' + ${@money.format(promoDiscount)} + ' đ'">-0 đ</strong>
-                        </div>
-
-                        <!-- Mã giảm giá -->
-                        <div class="sales-field mb-2">
-                            <label for="posVoucher" class="small fw-semibold text-muted">Mã giảm giá</label>
-                            <input type="hidden" id="posVoucherCode" th:field="*{voucherCode}">
-                            <div class="input-group input-group-sm">
-                                <input class="form-control" id="posVoucher" th:value="${posCheckoutRequest.voucherCode}" placeholder="Nhập mã voucher..." maxlength="100" autocomplete="off">
-                                <button class="btn btn-outline-primary" type="button" id="btn-apply-voucher" th:disabled="${posCart.empty}">
-                                    Áp dụng
-                                </button>
-                            </div>
-                            <p id="pos-voucher-message" class="small mb-1 mt-1" role="status"></p>
-                            <div id="pos-available-vouchers" class="mt-1 d-flex flex-column gap-1" aria-live="polite"></div>
-                            <div hidden id="pos-seed-vouchers">
-                                <span th:if="${availableVouchers != null}" th:each="v : ${availableVouchers}"
-                                      data-pos-seed-voucher
-                                      th:data-code="${v.code}"
-                                      th:data-name="${v.name}"
-                                      th:data-discount-type="${v.discountType}"
-                                      th:data-discount-value="${v.discountValue}"
-                                      th:data-max-discount="${v.maxDiscount}"
-                                      th:data-min-order-value="${v.minOrderValue}"
-                                      th:data-discount-amount="${v.discountAmount}"
-                                      th:data-missing-amount="${v.missingAmount}"
-                                      th:data-eligible="${v.eligible}"
-                                      th:data-best="${v.best}"
-                                      th:data-message="${v.message}"></span>
-                            </div>
-                        </div>
-
-                        <!-- Dòng giảm phiếu giảm giá -->
-                        <div id="pos-discount-row" class="d-none justify-content-between text-success mb-2">
-                            <span id="pos-voucher-label">Giảm phiếu giảm giá:</span>
-                            <strong id="pos-discount-display">-0 đ</strong>
-                        </div>
-
-                        <!-- Data store subtotal sau KM -->
-                        <span data-subtotal hidden th:data-subtotal="${total != null ? total.longValue() : 0}" th:text="${total != null ? total.longValue() : 0}"></span>
-
-                        <!-- Tổng thanh toán nổi bật -->
-                        <div class="d-flex justify-content-between align-items-baseline pt-2 border-top">
-                            <span class="fw-bold">Tổng thanh toán:</span>
-                            <strong class="fs-4 text-primary" id="pos-final-total" data-total th:data-amount="${total != null ? total.longValue() : 0}"
-                                    th:text="${@money.format(total) + ' đ'}">0 đ</strong>
-                        </div>
-                    </div>
-
-                    <!-- Hình thức thanh toán: Cho Đơn tại quầy vs Đơn giao hàng -->
-                    <div class="pos-payment-methods mb-3">
-                        <label class="form-label small fw-bold text-muted d-block">Hình thức thanh toán</label>
-                        <!-- Tại quầy: Tiền mặt | Chuyển khoản | Kết hợp -->
-                        <div id="methods-counter" class="btn-group w-100" role="group" aria-label="Phương thức thanh toán tại quầy" th:hidden="${posCheckoutRequest.delivery}">
-                            <input type="radio" class="btn-check" name="paymentMethod" id="method-cash" value="CASH" th:checked="${!posCheckoutRequest.delivery and (posCheckoutRequest.paymentMethod == null or posCheckoutRequest.paymentMethod == 'CASH')}">
-                            <label class="btn btn-outline-primary py-2" for="method-cash">Tiền mặt</label>
-
-                            <input type="radio" class="btn-check" name="paymentMethod" id="method-transfer" value="VNPAY" th:checked="${!posCheckoutRequest.delivery and (posCheckoutRequest.paymentMethod == 'TRANSFER' or posCheckoutRequest.paymentMethod == 'VNPAY')}">
-                            <label class="btn btn-outline-primary py-2" for="method-transfer">Chuyển khoản</label>
-
-                            <input type="radio" class="btn-check" name="paymentMethod" id="method-combined" value="COMBINED" th:checked="${!posCheckoutRequest.delivery and posCheckoutRequest.paymentMethod == 'COMBINED'}">
-                            <label class="btn btn-outline-primary py-2" for="method-combined">Kết hợp</label>
-                        </div>
-
-                        <!-- Giao hàng: Tiền mặt | Chuyển khoản -->
-                        <div id="methods-delivery" class="btn-group w-100" role="group" aria-label="Phương thức thanh toán giao hàng" th:hidden="${!posCheckoutRequest.delivery}">
-                            <input type="radio" class="btn-check" name="paymentMethod" id="method-delivery-cod" value="COD" th:checked="${posCheckoutRequest.delivery and (posCheckoutRequest.paymentMethod == null or posCheckoutRequest.paymentMethod == 'COD' or posCheckoutRequest.paymentMethod == 'CASH')}">
-                            <label class="btn btn-outline-primary py-2" for="method-delivery-cod">Tiền mặt</label>
-
-                            <input type="radio" class="btn-check" name="paymentMethod" id="method-delivery-transfer" value="VNPAY" th:checked="${posCheckoutRequest.delivery and (posCheckoutRequest.paymentMethod == 'TRANSFER' or posCheckoutRequest.paymentMethod == 'VNPAY')}">
-                            <label class="btn btn-outline-primary py-2" for="method-delivery-transfer">Chuyển khoản</label>
-                        </div>
-                    </div>
-
-                    <!-- KHỐI 1: TIỀN MẶT (ẩn ô nhập, tự động lấy đúng tổng thanh toán) -->
-                    <input type="hidden" id="cashReceived" name="cashReceived" value="">
-
-                    <!-- KHỐI 3: KẾT HỢP -->
-                    <div id="panel-combined" class="mb-3" th:hidden="${posCheckoutRequest.paymentMethod != 'COMBINED'}">
-                        <div class="row g-2 mb-2">
-                            <div class="col-6">
-                                <label for="combinedCash" class="form-label small fw-semibold">Tiền mặt (đ)</label>
-                                <input type="text" class="form-control" id="combinedCash" inputmode="numeric" placeholder="Số tiền mặt...">
-                            </div>
-                            <div class="col-6">
-                                <label for="combinedTransfer" class="form-label small fw-semibold">Chuyển khoản (đ)</label>
-                                <input type="text" class="form-control bg-light" id="combinedTransfer" readonly placeholder="Tự tính còn lại">
-                            </div>
-                        </div>
-                        <p id="combined-warning" class="d-none" hidden></p>
-                    </div>
-                    <div class="sales-field mb-3">
-                        <label for="posNote" class="small fw-semibold text-muted">Ghi chú thanh toán</label>
-                        <textarea id="posNote" class="form-control form-control-sm" th:field="*{note}" rows="2" maxlength="500" placeholder="Ghi chú đơn hàng nếu có..."></textarea>
-                    </div>
-
-                    <!-- Hai nút chân thẻ: Hủy hóa đơn & Thanh toán -->
-                    <div class="d-flex gap-2">
-                        <button type="button" class="btn btn-outline-danger w-50" id="btn-cancel-cart">
-                            Hủy hóa đơn
-                        </button>
-                        <button type="submit" class="btn btn-primary w-50 fw-bold" id="btn-pos-checkout"
-                                th:disabled="${posCart.empty || !cartValid}">
-                            <span id="btn-pos-checkout-label" th:text="${posCheckoutRequest.delivery ? 'TẠO ĐƠN GIAO HÀNG' : 'THANH TOÁN'}">THANH TOÁN</span>
-                        </button>
-                    </div>
-                </form>
+            <div class="pos-customer-search-wrap mb-2">
+              <div class="input-group">
+                <input
+                  type="search"
+                  class="form-control"
+                  id="customerSearch"
+                  placeholder="Nhập tên hoặc số điện thoại để tìm khách hàng..."
+                  autocomplete="off">
+                <button
+                  type="button"
+                  class="btn btn-outline-primary"
+                  id="btn-open-quick-customer"
+                  title="Thêm khách hàng nhanh">
+                  +
+                </button>
+              </div>
+              <div id="pos-customer-dropdown" class="pos-customer-dropdown" hidden>
+              </div>
             </div>
+            <div id="pos-selected-customer-box">
+              <div
+                id="pos-guest-display"
+                class="p-2 rounded bg-light border text-muted small"
+                th:hidden="${posCheckoutRequest.customerId != null}">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div>
+                    <strong class="text-dark">
+                      Khách lẻ
+                    </strong>
+                    <span class="d-block small text-muted">
+                      Không lưu thông tin tài khoản
+                    </span>
+                  </div>
+                  <span class="badge bg-secondary">
+                    Mặc định
+                  </span>
+                </div>
+              </div>
+              <div
+                id="pos-customer-display"
+                class="p-2 rounded bg-primary-subtle border border-primary-subtle"
+                th:hidden="${posCheckoutRequest.customerId == null}">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>
+                    <strong class="text-primary d-block" id="display-customer-name">
+                      Khách hàng
+                    </strong>
+                    <span class="small text-dark d-block" id="display-customer-phone">
+                      0987654321
+                    </span>
+                    <span class="badge bg-primary text-white" id="display-customer-code">
+                      KH-001
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-secondary"
+                    id="btn-clear-customer">
+                    Đổi / Bỏ chọn
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- 4. THẺ THÔNG TIN ĐƠN HÀNG -->
+          <div class="pos-card pos-card-payment">
+            <div class="pos-card-header d-flex justify-content-between align-items-center">
+              <h2 class="h5 fw-bold mb-0">
+                Thông tin đơn hàng
+              </h2>
+              <div class="form-check form-switch m-0">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  id="deliverySwitch"
+                  name="delivery"
+                  form="pos-payment"
+                  th:checked="${posCheckoutRequest.delivery}"
+                  role="switch">
+                <label class="form-check-label fw-semibold small" for="deliverySwitch">
+                  Giao hàng
+                </label>
+              </div>
+            </div>
+            <!-- Biểu mẫu nhập và gửi dữ liệu -->
+            <form
+              id="pos-payment"
+              th:action="@{/admin/pos/checkout}"
+              th:object="${posCheckoutRequest}"
+              method="post"
+              novalidate>
+              <input type="hidden" name="checkoutToken" th:value="${checkoutToken}">
+              <input type="hidden" name="customerId" id="customerId" th:field="*{customerId}">
+              <input type="hidden" name="transferAmount" id="transferAmount">
+              <!-- KHỐI GIAO HÀNG (hiện khi bật Giao hàng) -->
+              <div
+                id="pos-delivery-section"
+                th:classappend="${posCheckoutRequest.delivery} ? '' : 'd-none'"
+                class="mb-3 p-3 bg-light rounded border">
+                <h6 class="fw-bold mb-2 text-primary">
+                  <i class="bi bi-truck me-1">
+                  </i>
+                  Thông tin người nhận
+                </h6>
+                <!-- Sổ địa chỉ khách hàng -->
+                <div id="pos-customer-address-box" class="mb-2" hidden>
+                  <label for="pos-address-select" class="form-label small fw-semibold">
+                    Sổ địa chỉ của khách
+                  </label>
+                  <select id="pos-address-select" class="form-select form-select-sm">
+                    <option value="">
+                      -- Chọn địa chỉ từ sổ địa chỉ --
+                    </option>
+                  </select>
+                </div>
+                <div class="mb-2">
+                  <label for="receiverName" class="form-label small fw-semibold">
+                    Họ và tên người nhận *
+                  </label>
+                  <input
+                    type="text"
+                    class="form-control form-control-sm"
+                    id="receiverName"
+                    name="receiverName"
+                    th:field="*{receiverName}"
+                    placeholder="Nhập họ tên người nhận">
+                </div>
+                <div class="mb-2">
+                  <label for="receiverPhone" class="form-label small fw-semibold">
+                    Số điện thoại *
+                  </label>
+                  <input
+                    type="tel"
+                    class="form-control form-control-sm"
+                    id="receiverPhone"
+                    name="receiverPhone"
+                    th:field="*{receiverPhone}"
+                    placeholder="Nhập số điện thoại">
+                </div>
+                <div class="mb-2">
+                  <label for="receiverEmail" class="form-label small fw-semibold">
+                    Email nhận thông báo (khuyến nghị)
+                  </label>
+                  <input
+                    type="email"
+                    class="form-control form-control-sm"
+                    id="receiverEmail"
+                    name="receiverEmail"
+                    th:field="*{receiverEmail}"
+                    placeholder="khachhang@example.com">
+                  <div
+                    id="receiver-email-warning"
+                    class="small text-warning mt-1"
+                    th:hidden="${posCheckoutRequest.receiverEmail != null and !posCheckoutRequest.receiverEmail.isBlank()}">
+                    <i class="bi bi-exclamation-triangle me-1">
+                    </i>
+                    Khách sẽ không nhận được email thông báo
+                  </div>
+                </div>
+                <!-- Địa chỉ chi tiết và bản đồ (dùng component dia-chi-giao-hang) -->
+                <div class="delivery-address mt-2" data-delivery-address data-scope="admin">
+                  <div class="row g-2 mb-2">
+                    <div class="col-sm-6">
+                      <label class="form-label small fw-semibold" for="pos-del-province">
+                        Tỉnh/Thành phố *
+                      </label>
+                      <select
+                        class="form-select form-select-sm"
+                        id="pos-del-province"
+                        th:field="*{provinceId}"
+                        data-delivery-province>
+                        <option value="">
+                          Chọn Tỉnh/Thành phố
+                        </option>
+                        <option th:each="p : ${provinces}" th:value="${p.id}" th:text="${p.name}">
+                        </option>
+                      </select>
+                    </div>
+                    <div class="col-sm-6">
+                      <label class="form-label small fw-semibold" for="pos-del-ward">
+                        Phường/Xã *
+                      </label>
+                      <select
+                        class="form-select form-select-sm"
+                        id="pos-del-ward"
+                        th:field="*{wardId}"
+                        data-delivery-ward>
+                        <option value="">
+                          Chọn Phường/Xã
+                        </option>
+                        <option
+                          th:if="${posCheckoutRequest.provinceId != null}"
+                          th:each="w : ${@addressDirectory.wards(posCheckoutRequest.provinceId)}"
+                          th:value="${w.id}"
+                          th:text="${w.name}">
+                        </option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="mb-2">
+                    <label class="form-label small fw-semibold" for="pos-street">
+                      Số nhà, tên đường *
+                    </label>
+                    <input
+                      class="form-control form-control-sm"
+                      id="pos-street"
+                      th:field="*{streetAddress}"
+                      maxlength="255"
+                      autocomplete="street-address"
+                      placeholder="Nhập số nhà, tên đường"
+                      data-delivery-street>
+                  </div>
+                  <input
+                    type="hidden"
+                    th:field="*{latitude}"
+                    id="pos-del-latitude"
+                    data-delivery-latitude>
+                  <input
+                    type="hidden"
+                    th:field="*{longitude}"
+                    id="pos-del-longitude"
+                    data-delivery-longitude>
+                  <input
+                    type="hidden"
+                    th:field="*{coordinateSource}"
+                    id="pos-del-source"
+                    data-delivery-source>
+                  <div class="d-flex flex-wrap gap-2 mb-2">
+                    <button type="button" class="btn btn-sm btn-outline-primary" data-use-location>
+                      <i class="bi bi-geo-alt me-1">
+                      </i>
+                      Dùng vị trí của tôi
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-secondary"
+                      data-clear-location>
+                      Dùng tâm phường/xã
+                    </button>
+                  </div>
+                  <p
+                    class="small text-muted mb-1 user-message"
+                    role="status"
+                    aria-live="polite"
+                    data-location-message>
+                  </p>
+                  <div
+                    class="delivery-map mb-2"
+                    id="pos-del-map"
+                    data-delivery-map
+                    style="height: 180px; width: 100%; border-radius: 6px;"
+                    role="region"
+                    aria-label="Bản đồ chọn điểm giao hàng">
+                  </div>
+                  <p class="small text-muted mb-0" data-delivery-point>
+                    Chưa có vị trí ghim.
+                  </p>
+                </div>
+                <div class="form-check mt-3 pt-2 border-top">
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    id="confirmNow"
+                    name="confirmNow"
+                    th:field="*{confirmNow}">
+                  <label class="form-check-label small fw-semibold" for="confirmNow">
+                    Xác nhận đơn ngay (trừ kho ngay)
+                  </label>
+                </div>
+              </div>
+              <!-- Tóm tắt số tiền -->
+              <div class="pos-summary mb-3">
+                <!-- 2 dòng Tiền hàng và Phí ship (hiện khi bật Giao hàng) -->
+                <div
+                  id="pos-delivery-fee-rows"
+                  th:classappend="${posCheckoutRequest.delivery} ? '' : 'd-none'">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="text-muted">
+                      Tiền hàng:
+                    </span>
+                    <strong
+                      id="pos-goods-subtotal"
+                      th:text="${@money.format(originalTotal) + ' đ'}">
+                      0 đ
+                    </strong>
+                  </div>
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-muted">
+                      Phí ship:
+                    </span>
+                    <strong id="pos-shipping-fee" class="text-primary">
+                      0 đ
+                    </strong>
+                  </div>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="text-muted">
+                    Tổng tiền hàng:
+                  </span>
+                  <strong
+                    id="pos-subtotal-original"
+                    th:data-subtotal-original="${originalTotal != null ? originalTotal.longValue() : 0}"
+                    th:text="${@money.format(originalTotal) + ' đ'}">
+                    0 đ
+                  </strong>
+                </div>
+                <!-- Dòng giảm khuyến mãi -->
+                <div
+                  id="pos-promo-discount-row"
+                  th:class="${(promoDiscount == null or promoDiscount <= 0) ? 'd-none' : 'd-flex'} + ' justify-content-between text-danger mb-2'">
+                  <span
+                    id="pos-promo-discount-label"
+                    th:text="${promoNames != null and !promoNames.isEmpty() ? 'Giảm khuyến mãi (' + promoNames + '):' : 'Giảm khuyến mãi:'}">
+                    Giảm khuyến mãi:
+                  </span>
+                  <strong
+                    id="pos-promo-discount-display"
+                    th:text="'-' + ${@money.format(promoDiscount)} + ' đ'">
+                    -0 đ
+                  </strong>
+                </div>
+                <!-- Mã giảm giá -->
+                <div class="sales-field mb-2">
+                  <label for="posVoucher" class="small fw-semibold text-muted">
+                    Mã giảm giá
+                  </label>
+                  <input type="hidden" id="posVoucherCode" th:field="*{voucherCode}">
+                  <div class="input-group input-group-sm">
+                    <input
+                      class="form-control"
+                      id="posVoucher"
+                      th:value="${posCheckoutRequest.voucherCode}"
+                      placeholder="Nhập mã voucher..."
+                      maxlength="100"
+                      autocomplete="off">
+                    <button
+                      class="btn btn-outline-primary"
+                      type="button"
+                      id="btn-apply-voucher"
+                      th:disabled="${posCart.empty}">
+                      Áp dụng
+                    </button>
+                  </div>
+                  <p id="pos-voucher-message" class="small mb-1 mt-1" role="status">
+                  </p>
+                  <div
+                    id="pos-available-vouchers"
+                    class="mt-1 d-flex flex-column gap-1"
+                    aria-live="polite">
+                  </div>
+                  <div hidden id="pos-seed-vouchers">
+                    <span
+                      th:if="${availableVouchers != null}"
+                      th:each="v : ${availableVouchers}"
+                      data-pos-seed-voucher
+                      th:data-code="${v.code}"
+                      th:data-name="${v.name}"
+                      th:data-discount-type="${v.discountType}"
+                      th:data-discount-value="${v.discountValue}"
+                      th:data-max-discount="${v.maxDiscount}"
+                      th:data-min-order-value="${v.minOrderValue}"
+                      th:data-discount-amount="${v.discountAmount}"
+                      th:data-missing-amount="${v.missingAmount}"
+                      th:data-eligible="${v.eligible}"
+                      th:data-best="${v.best}"
+                      th:data-message="${v.message}">
+                    </span>
+                  </div>
+                </div>
+                <!-- Dòng giảm phiếu giảm giá -->
+                <div id="pos-discount-row" class="d-none justify-content-between text-success mb-2">
+                  <span id="pos-voucher-label">
+                    Giảm phiếu giảm giá:
+                  </span>
+                  <strong id="pos-discount-display">
+                    -0 đ
+                  </strong>
+                </div>
+                <!-- Data store subtotal sau KM -->
+                <span
+                  data-subtotal
+                  hidden
+                  th:data-subtotal="${total != null ? total.longValue() : 0}"
+                  th:text="${total != null ? total.longValue() : 0}">
+                </span>
+                <!-- Tổng thanh toán nổi bật -->
+                <div class="d-flex justify-content-between align-items-baseline pt-2 border-top">
+                  <span class="fw-bold">
+                    Tổng thanh toán:
+                  </span>
+                  <strong
+                    class="fs-4 text-primary"
+                    id="pos-final-total"
+                    data-total
+                    th:data-amount="${total != null ? total.longValue() : 0}"
+                    th:text="${@money.format(total) + ' đ'}">
+                    0 đ
+                  </strong>
+                </div>
+              </div>
+              <!-- Hình thức thanh toán: Cho Đơn tại quầy vs Đơn giao hàng -->
+              <div class="pos-payment-methods mb-3">
+                <label class="form-label small fw-bold text-muted d-block">
+                  Hình thức thanh toán
+                </label>
+                <!-- Tại quầy: Tiền mặt | Chuyển khoản | Kết hợp -->
+                <div
+                  id="methods-counter"
+                  class="btn-group w-100"
+                  role="group"
+                  aria-label="Phương thức thanh toán tại quầy"
+                  th:hidden="${posCheckoutRequest.delivery}">
+                  <input
+                    type="radio"
+                    class="btn-check"
+                    name="paymentMethod"
+                    id="method-cash"
+                    value="CASH"
+                    th:checked="${!posCheckoutRequest.delivery and (posCheckoutRequest.paymentMethod == null or posCheckoutRequest.paymentMethod == 'CASH')}">
+                  <label class="btn btn-outline-primary py-2" for="method-cash">
+                    Tiền mặt
+                  </label>
+                  <input
+                    type="radio"
+                    class="btn-check"
+                    name="paymentMethod"
+                    id="method-transfer"
+                    value="VNPAY"
+                    th:checked="${!posCheckoutRequest.delivery and (posCheckoutRequest.paymentMethod == 'TRANSFER' or posCheckoutRequest.paymentMethod == 'VNPAY')}">
+                  <label class="btn btn-outline-primary py-2" for="method-transfer">
+                    Chuyển khoản
+                  </label>
+                  <input
+                    type="radio"
+                    class="btn-check"
+                    name="paymentMethod"
+                    id="method-combined"
+                    value="COMBINED"
+                    th:checked="${!posCheckoutRequest.delivery and posCheckoutRequest.paymentMethod == 'COMBINED'}">
+                  <label class="btn btn-outline-primary py-2" for="method-combined">
+                    Kết hợp
+                  </label>
+                </div>
+                <!-- Giao hàng: Tiền mặt | Chuyển khoản -->
+                <div
+                  id="methods-delivery"
+                  class="btn-group w-100"
+                  role="group"
+                  aria-label="Phương thức thanh toán giao hàng"
+                  th:hidden="${!posCheckoutRequest.delivery}">
+                  <input
+                    type="radio"
+                    class="btn-check"
+                    name="paymentMethod"
+                    id="method-delivery-cod"
+                    value="COD"
+                    th:checked="${posCheckoutRequest.delivery and (posCheckoutRequest.paymentMethod == null or posCheckoutRequest.paymentMethod == 'COD' or posCheckoutRequest.paymentMethod == 'CASH')}">
+                  <label class="btn btn-outline-primary py-2" for="method-delivery-cod">
+                    Tiền mặt
+                  </label>
+                  <input
+                    type="radio"
+                    class="btn-check"
+                    name="paymentMethod"
+                    id="method-delivery-transfer"
+                    value="VNPAY"
+                    th:checked="${posCheckoutRequest.delivery and (posCheckoutRequest.paymentMethod == 'TRANSFER' or posCheckoutRequest.paymentMethod == 'VNPAY')}">
+                  <label class="btn btn-outline-primary py-2" for="method-delivery-transfer">
+                    Chuyển khoản
+                  </label>
+                </div>
+              </div>
+              <!-- KHỐI 1: TIỀN MẶT (ẩn ô nhập, tự động lấy đúng tổng thanh toán) -->
+              <input type="hidden" id="cashReceived" name="cashReceived" value="">
+              <!-- KHỐI 3: KẾT HỢP -->
+              <div
+                id="panel-combined"
+                class="mb-3"
+                th:hidden="${posCheckoutRequest.paymentMethod != 'COMBINED'}">
+                <div class="row g-2 mb-2">
+                  <div class="col-6">
+                    <label for="combinedCash" class="form-label small fw-semibold">
+                      Tiền mặt (đ)
+                    </label>
+                    <input
+                      type="text"
+                      class="form-control"
+                      id="combinedCash"
+                      inputmode="numeric"
+                      placeholder="Số tiền mặt...">
+                  </div>
+                  <div class="col-6">
+                    <label for="combinedTransfer" class="form-label small fw-semibold">
+                      Chuyển khoản (đ)
+                    </label>
+                    <input
+                      type="text"
+                      class="form-control bg-light"
+                      id="combinedTransfer"
+                      readonly
+                      placeholder="Tự tính còn lại">
+                  </div>
+                </div>
+                <p id="combined-warning" class="d-none" hidden>
+                </p>
+              </div>
+              <div class="sales-field mb-3">
+                <label for="posNote" class="small fw-semibold text-muted">
+                  Ghi chú thanh toán
+                </label>
+                <textarea
+                  id="posNote"
+                  class="form-control form-control-sm"
+                  th:field="*{note}"
+                  rows="2"
+                  maxlength="500"
+                  placeholder="Ghi chú đơn hàng nếu có...">
+                </textarea>
+              </div>
+              <!-- Hai nút chân thẻ: Hủy hóa đơn & Thanh toán -->
+              <div class="d-flex gap-2">
+                <button type="button" class="btn btn-outline-danger w-50" id="btn-cancel-cart">
+                  Hủy hóa đơn
+                </button>
+                <button
+                  type="submit"
+                  class="btn btn-primary w-50 fw-bold"
+                  id="btn-pos-checkout"
+                  th:disabled="${posCart.empty || !cartValid}">
+                  <span
+                    id="btn-pos-checkout-label"
+                    th:text="${posCheckoutRequest.delivery ? 'TẠO ĐƠN GIAO HÀNG' : 'THANH TOÁN'}">
+                    THANH TOÁN
+                  </span>
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
-    </div>
-
-    <!-- HỘP THOẠI 1: DANH SÁCH SẢN PHẨM (THEO ẢNH MẪU mau_modal_san_pham.jpg) -->
-    <dialog id="pos-product-modal" class="catalog-dialog pos-modal-dialog" aria-labelledby="pos-product-modal-title">
+      </div>
+      <!-- HỘP THOẠI 1: DANH SÁCH SẢN PHẨM (THEO ẢNH MẪU mau_modal_san_pham.jpg) -->
+      <dialog
+        id="pos-product-modal"
+        class="catalog-dialog pos-modal-dialog"
+        aria-labelledby="pos-product-modal-title">
         <div class="d-flex justify-content-between align-items-center pb-2 mb-3 border-bottom">
-            <h2 id="pos-product-modal-title" class="h5 fw-bold mb-0">Danh sách sản phẩm</h2>
-            <button type="button" class="btn-close" id="btn-close-products-modal" aria-label="Đóng"></button>
+          <h2 id="pos-product-modal-title" class="h5 fw-bold mb-0">
+            Danh sách sản phẩm
+          </h2>
+          <button type="button" class="btn-close" id="btn-close-products-modal" aria-label="Đóng">
+          </button>
         </div>
-
         <!-- Bộ lọc sản phẩm phía trên -->
-        <form id="pos-modal-filter-form" class="row g-2 align-items-end mb-3" onsubmit="return false;">
-            <div class="col-12 col-md-3">
-                <label for="modal-search" class="form-label small fw-semibold">Tìm kiếm</label>
-                <input type="search" class="form-control form-control-sm" id="modal-search" placeholder="Tên / mã SP / mã biến thể">
-            </div>
-            <div class="col-6 col-md-3 col-lg-2">
-                <label for="modal-category" class="form-label small fw-semibold">Thương hiệu</label>
-                <select class="form-select form-select-sm" id="modal-category">
-                    <option value="">Tất cả</option>
-                    <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"></option>
-                </select>
-            </div>
-            <div class="col-6 col-md-3 col-lg-2">
-                <label for="modal-color" class="form-label small fw-semibold">Màu sắc</label>
-                <select class="form-select form-select-sm" id="modal-color">
-                    <option value="">Tất cả</option>
-                    <option th:each="c : ${colors}" th:value="${c.id}" th:text="${c.name}"></option>
-                </select>
-            </div>
-            <div class="col-6 col-md-3 col-lg-1">
-                <label for="modal-size" class="form-label small fw-semibold">Kích cỡ</label>
-                <select class="form-select form-select-sm" id="modal-size">
-                    <option value="">Tất cả</option>
-                    <option th:each="s : ${sizes}" th:value="${s.id}" th:text="${s.sizeValue}"></option>
-                </select>
-            </div>
-            <div class="col-6 col-md-3 col-lg-2">
-                <label for="modal-price" class="form-label small fw-semibold">Khoảng giá</label>
-                <select class="form-select form-select-sm" id="modal-price">
-                    <option value="">Tất cả</option>
-                    <option value="UNDER_500">Dưới 500.000 đ</option>
-                    <option value="500_1000">500.000 - 1.000.000 đ</option>
-                    <option value="1000_2000">1.000.000 - 2.000.000 đ</option>
-                    <option value="OVER_2000">Trên 2.000.000 đ</option>
-                </select>
-            </div>
-            <div class="col-12 col-md-3 col-lg-2 d-flex gap-1">
-                <button type="button" class="btn btn-sm btn-primary flex-grow-1" id="btn-modal-filter">Tìm kiếm</button>
-                <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-modal-reset">Đặt lại</button>
-            </div>
+        <form
+          id="pos-modal-filter-form"
+          class="row g-2 align-items-end mb-3"
+          onsubmit="return false;">
+          <div class="col-12 col-md-3">
+            <label for="modal-search" class="form-label small fw-semibold">
+              Tìm kiếm
+            </label>
+            <input
+              type="search"
+              class="form-control form-control-sm"
+              id="modal-search"
+              placeholder="Tên / mã SP / mã biến thể">
+          </div>
+          <div class="col-6 col-md-3 col-lg-2">
+            <label for="modal-category" class="form-label small fw-semibold">
+              Thương hiệu
+            </label>
+            <select class="form-select form-select-sm" id="modal-category">
+              <option value="">
+                Tất cả
+              </option>
+              <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}">
+              </option>
+            </select>
+          </div>
+          <div class="col-6 col-md-3 col-lg-2">
+            <label for="modal-color" class="form-label small fw-semibold">
+              Màu sắc
+            </label>
+            <select class="form-select form-select-sm" id="modal-color">
+              <option value="">
+                Tất cả
+              </option>
+              <option th:each="c : ${colors}" th:value="${c.id}" th:text="${c.name}">
+              </option>
+            </select>
+          </div>
+          <div class="col-6 col-md-3 col-lg-1">
+            <label for="modal-size" class="form-label small fw-semibold">
+              Kích cỡ
+            </label>
+            <select class="form-select form-select-sm" id="modal-size">
+              <option value="">
+                Tất cả
+              </option>
+              <option th:each="s : ${sizes}" th:value="${s.id}" th:text="${s.sizeValue}">
+              </option>
+            </select>
+          </div>
+          <div class="col-6 col-md-3 col-lg-2">
+            <label for="modal-price" class="form-label small fw-semibold">
+              Khoảng giá
+            </label>
+            <select class="form-select form-select-sm" id="modal-price">
+              <option value="">
+                Tất cả
+              </option>
+              <option value="UNDER_500">
+                Dưới 500.000 đ
+              </option>
+              <option value="500_1000">
+                500.000 - 1.000.000 đ
+              </option>
+              <option value="1000_2000">
+                1.000.000 - 2.000.000 đ
+              </option>
+              <option value="OVER_2000">
+                Trên 2.000.000 đ
+              </option>
+            </select>
+          </div>
+          <div class="col-12 col-md-3 col-lg-2 d-flex gap-1">
+            <button type="button" class="btn btn-sm btn-primary flex-grow-1" id="btn-modal-filter">
+              Tìm kiếm
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-modal-reset">
+              Đặt lại
+            </button>
+          </div>
         </form>
-
         <!-- Container chứa bảng sản phẩm và phân trang tải qua AJAX -->
         <div id="pos-modal-products-container" class="position-relative">
-            <div class="text-center py-5 text-muted">Đang tải sản phẩm…</div>
+          <div class="text-center py-5 text-muted">
+            Đang tải sản phẩm…
+          </div>
         </div>
-
         <div class="catalog-form-actions mt-3 pt-2 border-top">
-            <button type="button" class="btn btn-secondary" id="btn-modal-close-footer">Đóng</button>
+          <button type="button" class="btn btn-secondary" id="btn-modal-close-footer">
+            Đóng
+          </button>
         </div>
-    </dialog>
-
-    <!-- HỘP THOẠI 2: QUÉT MÃ (CAMERA VÀ ĐẦU ĐỌC BÀN PHÍM) -->
-    <dialog id="pos-scanner-modal" class="catalog-dialog" aria-labelledby="pos-scanner-modal-title" style="max-width: 500px;">
+      </dialog>
+      <!-- HỘP THOẠI 2: QUÉT MÃ (CAMERA VÀ ĐẦU ĐỌC BÀN PHÍM) -->
+      <dialog
+        id="pos-scanner-modal"
+        class="catalog-dialog"
+        aria-labelledby="pos-scanner-modal-title"
+        style="max-width: 500px;">
         <div class="d-flex justify-content-between align-items-center pb-2 mb-3 border-bottom">
-            <h2 id="pos-scanner-modal-title" class="h5 fw-bold mb-0">Quét mã sản phẩm</h2>
-            <button type="button" class="btn-close" id="btn-close-scanner-modal" aria-label="Đóng"></button>
+          <h2 id="pos-scanner-modal-title" class="h5 fw-bold mb-0">
+            Quét mã sản phẩm
+          </h2>
+          <button type="button" class="btn-close" id="btn-close-scanner-modal" aria-label="Đóng">
+          </button>
         </div>
-
         <div class="scanner-body">
-            <!-- Camera viewfinder -->
-            <div class="camera-container text-center mb-3 position-relative rounded bg-dark overflow-hidden" style="min-height: 240px;">
-                <video id="scanner-video" playsinline style="width: 100%; max-height: 260px; object-fit: cover;" hidden></video>
-                <canvas id="scanner-canvas" hidden></canvas>
-                <div id="camera-placeholder" class="py-5 text-white">
-                    <p class="small mb-2">Bấm bên dưới để bật camera quét QR / mã vạch</p>
-                    <button type="button" class="btn btn-sm btn-outline-light" id="btn-toggle-camera">Bật Camera</button>
-                </div>
+          <!-- Camera viewfinder -->
+          <div
+            class="camera-container text-center mb-3 position-relative rounded bg-dark overflow-hidden"
+            style="min-height: 240px;">
+            <video
+              id="scanner-video"
+              playsinline
+              style="width: 100%; max-height: 260px; object-fit: cover;"
+              hidden>
+            </video>
+            <canvas id="scanner-canvas" hidden>
+            </canvas>
+            <div id="camera-placeholder" class="py-5 text-white">
+              <p class="small mb-2">
+                Bấm bên dưới để bật camera quét QR / mã vạch
+              </p>
+              <button type="button" class="btn btn-sm btn-outline-light" id="btn-toggle-camera">
+                Bật Camera
+              </button>
             </div>
-
-            <!-- Ô nhập mã vạch kiểu bàn phím (đầu đọc mã vạch quét mã + Enter) -->
-            <div class="mb-3">
-                <label for="scanner-manual-code" class="form-label small fw-semibold">
-                    Đầu đọc mã vạch hoặc nhập mã tay (nhấn Enter để thêm):
-                </label>
-                <div class="input-group">
-                    <input type="text" class="form-control" id="scanner-manual-code" placeholder="Mã biến thể / Mã SP..." autocomplete="off">
-                    <button class="btn btn-primary" type="button" id="btn-submit-scan">Thêm</button>
-                </div>
+          </div>
+          <!-- Ô nhập mã vạch kiểu bàn phím (đầu đọc mã vạch quét mã + Enter) -->
+          <div class="mb-3">
+            <label for="scanner-manual-code" class="form-label small fw-semibold">
+              Đầu đọc mã vạch hoặc nhập mã tay (nhấn Enter để thêm):
+            </label>
+            <div class="input-group">
+              <input
+                type="text"
+                class="form-control"
+                id="scanner-manual-code"
+                placeholder="Mã biến thể / Mã SP..."
+                autocomplete="off">
+              <button class="btn btn-primary" type="button" id="btn-submit-scan">
+                Thêm
+              </button>
             </div>
-
-            <div id="scanner-feedback" class="alert alert-info small py-2" role="status">
-                Sẵn sàng quét mã. Hỗ trợ quét biến thể hoặc mã sản phẩm duy nhất 1 biến thể.
-            </div>
+          </div>
+          <div id="scanner-feedback" class="alert alert-info small py-2" role="status">
+            Sẵn sàng quét mã. Hỗ trợ quét biến thể hoặc mã sản phẩm duy nhất 1 biến thể.
+          </div>
         </div>
-
         <div class="catalog-form-actions mt-3 pt-2 border-top">
-            <button type="button" class="btn btn-secondary" id="btn-close-scanner-footer">Đóng</button>
+          <button type="button" class="btn btn-secondary" id="btn-close-scanner-footer">
+            Đóng
+          </button>
         </div>
-    </dialog>
-
-    <!-- HỘP THOẠI 3: THÊM KHÁCH HÀNG NHANH -->
-    <dialog id="pos-quick-customer-modal" class="catalog-dialog" aria-labelledby="pos-quick-customer-title" style="max-width: 450px;">
+      </dialog>
+      <!-- HỘP THOẠI 3: THÊM KHÁCH HÀNG NHANH -->
+      <dialog
+        id="pos-quick-customer-modal"
+        class="catalog-dialog"
+        aria-labelledby="pos-quick-customer-title"
+        style="max-width: 450px;">
         <div class="d-flex justify-content-between align-items-center pb-2 mb-3 border-bottom">
-            <h2 id="pos-quick-customer-title" class="h5 fw-bold mb-0">Thêm khách hàng nhanh</h2>
-            <button type="button" class="btn-close" id="btn-close-quick-customer-modal" aria-label="Đóng"></button>
+          <h2 id="pos-quick-customer-title" class="h5 fw-bold mb-0">
+            Thêm khách hàng nhanh
+          </h2>
+          <button
+            type="button"
+            class="btn-close"
+            id="btn-close-quick-customer-modal"
+            aria-label="Đóng">
+          </button>
         </div>
-
+        <!-- Biểu mẫu nhập và gửi dữ liệu -->
         <form id="pos-quick-customer-form" onsubmit="return false;">
-            <div class="mb-3">
-                <label for="quick-customer-name" class="form-label small fw-semibold">Họ và tên *</label>
-                <input type="text" class="form-control" id="quick-customer-name" required placeholder="Ví dụ: Nguyễn Văn A">
-            </div>
-            <div class="mb-3">
-                <label for="quick-customer-phone" class="form-label small fw-semibold">Số điện thoại *</label>
-                <input type="tel" class="form-control" id="quick-customer-phone" required pattern="(?:0[0-9]{9}|[+]84[0-9]{9})" placeholder="Ví dụ: 0987654321">
-            </div>
-            <div class="mb-3">
-                <label for="quick-customer-email" class="form-label small fw-semibold">Email (tùy chọn)</label>
-                <input type="email" class="form-control" id="quick-customer-email" placeholder="Ví dụ: khachhang@gmail.com">
-                <span class="small text-muted d-block mt-1">Nếu có email, hệ thống sẽ tự động tạo tài khoản và gửi thông tin đăng nhập.</span>
-            </div>
-
-            <div id="quick-customer-alert" class="alert alert-danger small py-2" hidden></div>
-
-            <div class="catalog-form-actions mt-3 pt-2 border-top">
-                <button type="button" class="btn btn-outline-secondary" id="btn-cancel-quick-customer">Hủy</button>
-                <button type="button" class="btn btn-primary fw-medium" id="btn-submit-quick-customer">Lưu & Chọn khách</button>
-            </div>
+          <div class="mb-3">
+            <label for="quick-customer-name" class="form-label small fw-semibold">
+              Họ và tên *
+            </label>
+            <input
+              type="text"
+              class="form-control"
+              id="quick-customer-name"
+              required
+              placeholder="Ví dụ: Nguyễn Văn A">
+          </div>
+          <div class="mb-3">
+            <label for="quick-customer-phone" class="form-label small fw-semibold">
+              Số điện thoại *
+            </label>
+            <input
+              type="tel"
+              class="form-control"
+              id="quick-customer-phone"
+              required
+              pattern="(?:0[0-9]{9}|[+]84[0-9]{9})"
+              placeholder="Ví dụ: 0987654321">
+          </div>
+          <div class="mb-3">
+            <label for="quick-customer-email" class="form-label small fw-semibold">
+              Email (tùy chọn)
+            </label>
+            <input
+              type="email"
+              class="form-control"
+              id="quick-customer-email"
+              placeholder="Ví dụ: khachhang@gmail.com">
+            <span class="small text-muted d-block mt-1">
+              Nếu có email, hệ thống sẽ tự động tạo tài khoản và gửi thông tin đăng nhập.
+            </span>
+          </div>
+          <div id="quick-customer-alert" class="alert alert-danger small py-2" hidden>
+          </div>
+          <div class="catalog-form-actions mt-3 pt-2 border-top">
+            <button type="button" class="btn btn-outline-secondary" id="btn-cancel-quick-customer">
+              Hủy
+            </button>
+            <button type="button" class="btn btn-primary fw-medium" id="btn-submit-quick-customer">
+              Lưu & Chọn khách
+            </button>
+          </div>
         </form>
-    </dialog>
-
-    <!-- Toast thông báo nhỏ góc dưới -->
-    <div id="pos-toast" class="pos-toast" style="display:none;" role="alert" aria-live="polite">
-        <span id="pos-toast-message">Đã thêm vào giỏ</span>
-    </div>
-
-    <link rel="stylesheet" href="/js/vendor/leaflet/leaflet.css">
-    <script src="/js/vendor/leaflet/leaflet.js" defer></script>
-    <script src="/js/dia-chi-giao-hang.js" defer></script>
-    <script src="/js/vendor/jsQR-1.4.0.js" defer></script>
-    <script src="/js/vendor/qrcodegen-1.8.0.js" defer></script>
-    <script src="/js/vietqr.js" defer></script>
-    <script src="/js/ban-tai-quay.js" defer></script>
-</section>
-</body>
+      </dialog>
+      <!-- Toast thông báo nhỏ góc dưới -->
+      <div id="pos-toast" class="pos-toast" style="display:none;" role="alert" aria-live="polite">
+        <span id="pos-toast-message">
+          Đã thêm vào giỏ
+        </span>
+      </div>
+      <link rel="stylesheet" href="/js/vendor/leaflet/leaflet.css">
+      <!-- Mã JavaScript xử lý tương tác -->
+      <script src="/js/vendor/leaflet/leaflet.js" defer>
+      </script>
+      <!-- Mã JavaScript xử lý tương tác -->
+      <script src="/js/dia-chi-giao-hang.js" defer>
+      </script>
+      <!-- Mã JavaScript xử lý tương tác -->
+      <script src="/js/vendor/jsQR-1.4.0.js" defer>
+      </script>
+      <!-- Mã JavaScript xử lý tương tác -->
+      <script src="/js/vendor/qrcodegen-1.8.0.js" defer>
+      </script>
+      <!-- Mã JavaScript xử lý tương tác -->
+      <script src="/js/vietqr.js" defer>
+      </script>
+      <!-- Mã JavaScript xử lý tương tác -->
+      <script src="/js/ban-tai-quay.js" defer>
+      </script>
+    </section>
+  </body>
 </html>

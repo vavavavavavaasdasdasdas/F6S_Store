@@ -19,6 +19,7 @@ import java.time.*;
 import java.math.BigDecimal;
 import java.util.*;
 
+// Service xử lý logic nghiệp vụ cho PosHoldService
 @Service @RequiredArgsConstructor
 public class PosHoldService {
     public static final String LIMIT_MESSAGE="Đã đủ 5 hóa đơn chờ. Hãy thanh toán hoặc xóa bớt một hóa đơn.";
@@ -34,7 +35,9 @@ public class PosHoldService {
     private final tools.jackson.databind.ObjectMapper mapper;
     @Value("${shop.pos.hold.expiry-mode:END_OF_DAY}") private String expiryMode="END_OF_DAY";
 
+    // Xử lý chức năng now
     public LocalDateTime now(){return LocalDateTime.now(clock);}
+    // Xử lý chức năng expiry
     public static LocalDateTime expiry(Clock clock,String mode) {
         var created=ZonedDateTime.now(clock);
         return switch(mode) {
@@ -44,8 +47,10 @@ public class PosHoldService {
         };
     }
 
+    // Hiển thị danh sách list
     @Transactional(readOnly=true)
     public List<HoldSummary> list(String username){return list(username,"POS");}
+    // Hiển thị danh sách list
     @Transactional(readOnly=true)
     public List<HoldSummary> list(String username,String mode) {
         return holds.findByStaffUser_UsernameAndExpiresAtAfterOrderByCreatedAtAsc(username,now()).stream()
@@ -60,14 +65,18 @@ public class PosHoldService {
     public record HoldSummary(Long id,String code,int itemCount,BigDecimal subtotal,long expiresEpoch,String materialNames,String colorNames,String soleNames) {}
     public record Loaded(Long id,String code,List<CartItemDto> cart,PosCheckoutRequest request,com.example.demodatn.dto.donhang.PosOnlineOrderForm online) {}
 
+    // Xử lý chức năng locked
     private PosHeldOrder locked(String username,Long id) {
         return holds.lockActive(id,username,now()).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Hóa đơn chờ không tồn tại hoặc đã hết hạn."));
     }
 
+    // Xử lý chức năng locked
     private PosHeldOrder locked(String username,Long id,String mode){var h=locked(username,id);if(!mode.equals(h.getOrderType()))throw new ResponseStatusException(HttpStatus.NOT_FOUND);return h;}
 
+    // Lưu thông tin save
     @Transactional
     public Long save(String username,List<CartItemDto> cart,PosCheckoutRequest request,Long currentId){return save(username,cart,request,currentId,"POS",null);}
+    // Lưu thông tin save
     @Transactional
     public Long save(String username,List<CartItemDto> cart,PosCheckoutRequest request,Long currentId,String mode,com.example.demodatn.dto.donhang.PosOnlineOrderForm online) {
         if(!Set.of("POS","ONLINE").contains(mode))throw new IllegalArgumentException("Loại hóa đơn chờ không hợp lệ.");
@@ -128,8 +137,10 @@ public class PosHoldService {
         return holds.saveAndFlush(hold).getId();
     }
 
+    // Xử lý chức năng open
     @Transactional
     public Loaded open(String username,Long id){return open(username,id,"POS");}
+    // Xử lý chức năng open
     @Transactional
     public Loaded open(String username,Long id,String mode) {
         var h=locked(username,id,mode);var request=new PosCheckoutRequest();
@@ -157,8 +168,10 @@ public class PosHoldService {
         return new Loaded(h.getId(),h.getCode(),new ArrayList<>(cart),request,online);
     }
 
+    // Xử lý chức năng to
     @Transactional
     public Loaded switchTo(String username,Long id,List<CartItemDto> current,PosCheckoutRequest request,Long currentId,boolean saveCurrent){return switchTo(username,id,current,request,currentId,saveCurrent,"POS",null);}
+    // Xử lý chức năng to
     @Transactional
     public Loaded switchTo(String username,Long id,List<CartItemDto> current,PosCheckoutRequest request,Long currentId,boolean saveCurrent,String mode,com.example.demodatn.dto.donhang.PosOnlineOrderForm online) {
         users.lockByUsername(username).orElseThrow();
@@ -167,11 +180,14 @@ public class PosHoldService {
         return open(username,id,mode);
     }
 
+    // Xóa delete
     @Transactional
     public void delete(String username,Long id){delete(username,id,"POS");}
+    // Xóa delete
     @Transactional
     public void delete(String username,Long id,String mode){holds.delete(locked(username,id,mode));}
 
+    // Xử lý thanh toán checkout
     @Transactional(rollbackFor=Exception.class)
     public Order checkout(String username,Long id,List<CartItemDto> cart,PosCheckoutRequest request) {
         var hold=locked(username,id,"POS");
@@ -196,6 +212,7 @@ public class PosHoldService {
         return order;
     }
 
+    // Xử lý thanh toán online
     @Transactional(rollbackFor=Exception.class)
     public Order checkoutOnline(String username,Long id,List<CartItemDto> cart,com.example.demodatn.dto.donhang.PosOnlineOrderForm form){
         var hold=locked(username,id,"ONLINE");
@@ -203,6 +220,7 @@ public class PosHoldService {
         var order=onlineOrders.create(username,form,cart);holds.delete(hold);holds.flush();return order;
     }
 
+    // Xử lý chức năng cleanup
     @Transactional
     public int cleanup() {
         return cleanupAndCollectVariants().cleanedCount();
@@ -210,6 +228,7 @@ public class PosHoldService {
 
     public record CleanupResult(int cleanedCount, Set<Integer> affectedVariants) {}
 
+    // Xử lý chức năng and collect variants
     @Transactional
     public CleanupResult cleanupAndCollectVariants() {
         var expired = holds.findByExpiresAtLessThanEqual(now());

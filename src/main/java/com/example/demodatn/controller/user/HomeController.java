@@ -15,6 +15,7 @@ import java.security.Principal;
 import java.util.List;
 import java.util.stream.Collectors;
 
+// Controller xử lý yêu cầu web cho HomeController
 @Controller
 @RequiredArgsConstructor
 public class HomeController {
@@ -64,6 +65,7 @@ public class HomeController {
         return "user/trang-chu";
     }
 
+    // Xử lý đăng nhập login (URL: /login)
     @GetMapping("/login")
     public String login() {
         return "auth/dang-nhap";

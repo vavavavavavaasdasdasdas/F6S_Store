@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.ui.Model;
 import java.security.Principal;
+// Controller xử lý yêu cầu web cho ProductFeedbackAdvice
 @ControllerAdvice(basePackages="com.example.demodatn.controller.user") @RequiredArgsConstructor
 public class ProductFeedbackAdvice {
  private final ProductFeedbackService feedback;

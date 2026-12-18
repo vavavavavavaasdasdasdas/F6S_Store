@@ -1,4 +1,6 @@
+// File JavaScript xử lý tương tác giao diện: yeu-thich.js
 (() => {
+ // Xử lý chức năng back
  const back=()=>location.assign('/favorites/return?returnTo='+encodeURIComponent(location.pathname+location.search+location.hash));
  document.addEventListener('click',async event=>{
   const button=event.target.closest('[data-favorite-toggle]');if(!button)return;

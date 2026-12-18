@@ -10,12 +10,14 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 
 import java.security.Principal;
 
+// Controller xử lý yêu cầu web cho AdminWelcomeAdvice
 @ControllerAdvice(basePackages = "com.example.demodatn.controller.admin")
 @RequiredArgsConstructor
 public class AdminWelcomeAdvice {
 
     private final EmployeeRepository employeeRepository;
 
+    // Xử lý chức năng admin name
     @ModelAttribute("welcomeAdminName")
     public String welcomeAdminName(HttpServletRequest request, Principal principal) {
         if (principal == null || !"GET".equalsIgnoreCase(request.getMethod())) {

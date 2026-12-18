@@ -11,6 +11,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import lombok.RequiredArgsConstructor;
 import java.util.*;
 
+// Service xử lý logic nghiệp vụ cho PosCatalogQuery
 @Service @RequiredArgsConstructor
 public class PosCatalogQuery {
     private final ProductRepository products;
@@ -18,6 +19,7 @@ public class PosCatalogQuery {
     private final JdbcTemplate jdbc;
     private final com.example.demodatn.repository.sanpham.ProductVariantRepository variantsRepo;
 
+    // Xử lý chức năng variants
     public Page<ProductVariant> variants(String q, Integer categoryId, Integer colorId, Integer materialId, Integer soleId, Integer sizeId, String priceRange, int page) {
         org.springframework.data.jpa.domain.Specification<ProductVariant> filter = (root, query, cb) -> {
             List<Predicate> preds = new ArrayList<>();
@@ -54,9 +56,11 @@ public class PosCatalogQuery {
         };
         return variantsRepo.findAll(filter, PageRequest.of(Math.max(0, page), 12, Sort.by(Sort.Order.desc("product.id"), Sort.Order.desc("id"))));
     }
+    // Xử lý chức năng products
     public Page<Product> products(String q,Integer category,Object page) {
         return products(q, category, null, null, page);
     }
+    // Xử lý chức năng products
     public Page<Product> products(String q,Integer category,Integer materialId,Integer sizeId,Object page) {
         org.springframework.data.jpa.domain.Specification<Product> filter=(root,query,cb)->{
             var variants=query.subquery(Integer.class);var v=variants.from(ProductVariant.class);
@@ -72,10 +76,12 @@ public class PosCatalogQuery {
         };
         return pagination.load(page,Sort.by("name","id"),request->products.findAll(filter,request));
     }
+    // Xử lý chức năng customers
     public Page<Map<String,Object>> customers(String q,Object page) {
         if(q==null || q.trim().length()<2)return Page.empty(PageRequest.of(0,12));
         String from=" FROM customers WHERE status=1 AND (LOWER(full_name) LIKE ? ESCAPE '!' OR phone LIKE ? ESCAPE '!' OR LOWER(customer_code) LIKE ? ESCAPE '!')";
         return pagination.sql(jdbc,"SELECT id,customer_code,full_name,phone"+from+" ORDER BY full_name,id","SELECT COUNT_BIG(*)"+from,List.of(like(q),like(q),like(q)),page);
     }
+    // Xử lý chức năng like
     private String like(String q){return "%"+q.trim().toLowerCase(Locale.ROOT).replace("!","!!").replace("%","!%").replace("_","!_").replace("[","![")+"%";}
 }

@@ -12,6 +12,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+// Service xử lý logic nghiệp vụ cho AuthService
 @Service
 @RequiredArgsConstructor
 public class AuthService {
@@ -20,6 +21,7 @@ public class AuthService {
     private final CustomerRepository customerRepository;
     private final PasswordEncoder passwordEncoder;
 
+    // Xử lý đăng ký register
     @Transactional
     public void register(RegisterRequest request) {
         PasswordPolicy.requireValid(request.getPassword());

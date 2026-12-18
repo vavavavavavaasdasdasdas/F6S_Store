@@ -5,6 +5,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.*;
+// Service xử lý logic nghiệp vụ cho SupportChatAutomation
 @Component
 public class SupportChatAutomation {
     private final SupportChatService chat;
@@ -12,6 +13,7 @@ public class SupportChatAutomation {
     private final ChatbotEngine llm;
     @Value("${shop.chatbot.provider:${CHATBOT_PROVIDER:RULES}}") private String provider;
     public SupportChatAutomation(SupportChatService chat,RulesChatbotEngine rules,@Qualifier("llmChatbotEngine") ChatbotEngine llm){this.chat=chat;this.rules=rules;this.llm=llm;}
+    // Xử lý chức năng reply
     @Async("supportChatExecutor")
     @TransactionalEventListener(phase=TransactionPhase.AFTER_COMMIT)
     public void reply(SupportChatService.AutoRequest event){

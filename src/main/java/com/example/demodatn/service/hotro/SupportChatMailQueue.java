@@ -6,6 +6,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.*;
 import java.time.*;
+// Service xử lý logic nghiệp vụ cho SupportChatMailQueue
 @Service @RequiredArgsConstructor
 public class SupportChatMailQueue {
     private final ChatConversationRepository conversations;
@@ -14,6 +15,7 @@ public class SupportChatMailQueue {
     private final EntityManager em;
     private final Clock clock;
     public record Notice(long messageId,String email,String name,String excerpt) {}
+    // Giữ tồn kho tạm thời reserve
     @Transactional(propagation=Propagation.REQUIRES_NEW)
     public Notice reserve(SupportChatEvents.StaffReply event){
         var c=conversations.lock(event.conversationId()).orElse(null);if(c==null)return null;em.refresh(c);

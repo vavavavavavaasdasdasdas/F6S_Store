@@ -30,6 +30,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
 
+// Controller xử lý yêu cầu web cho AdminPromotionController
 @Controller @RequestMapping("/admin/promotions") @RequiredArgsConstructor
 public class AdminPromotionController {
     private final PromotionRepository promotions;
@@ -41,6 +42,7 @@ public class AdminPromotionController {
     private final com.example.demodatn.service.khuyenmai.DiscountEffectivity effectivity;
     private final com.example.demodatn.util.Pagination pagination;
 
+    // Cập nhật trạng thái status (URL: /status/{id})
     @PostMapping("/status/{id}") @ResponseBody
     public org.springframework.http.ResponseEntity<java.util.Map<String,Object>> status(@PathVariable Integer id,@RequestParam boolean active){
         try {
@@ -50,6 +52,7 @@ public class AdminPromotionController {
             return org.springframework.http.ResponseEntity.badRequest().body(java.util.Map.of("active",false,"stateLabel","Hết hạn","message",ex.getMessage()));
         }
     }
+    // Hiển thị danh sách list
     @GetMapping
     public String list(@RequestParam(defaultValue="") String keyword,
                        @RequestParam(required=false) String state,
@@ -93,6 +96,7 @@ public class AdminPromotionController {
         model.addAttribute("activeFilterCount", activeFilterCount);
         return "admin/khuyen-mai/danh-sach";
     }
+    // Tạo mới create (URL: /create)
     @GetMapping("/create")
     public String create(Model model) {
         PromotionDto f = new PromotionDto();
@@ -106,6 +110,7 @@ public class AdminPromotionController {
         catch(DiscountValidationException ex) { errors.rejectValue(ex.getField(),"invalid",ex.getMessage()); }
         return "admin/khuyen-mai/bieu-mau";
     }
+    // Xử lý chức năng selection (URL: /{id}/products)
     @GetMapping("/{id}/products")
     public String selection(@PathVariable Integer id,
                             @RequestParam(defaultValue="") String q,
@@ -173,6 +178,7 @@ public class AdminPromotionController {
         model.addAttribute("selected", selectedVariantIds);
         return "admin/khuyen-mai/san-pham-ap-dung";
     }
+    // Xử lý chức năng select (URL: /{id}/products)
     @PostMapping("/{id}/products")
     public String select(@PathVariable Integer id,
                          @RequestParam(required=false) List<Integer> productIds,
@@ -196,6 +202,7 @@ public class AdminPromotionController {
         if (applied != null) redirect += "&applied=" + applied;
         return redirect;
     }
+    // Xử lý chức năng like
     private String like(String q){return "%"+q.trim().toLowerCase(java.util.Locale.ROOT).replace("!","!!").replace("%","!%").replace("_","!_").replace("[","![")+"%";}
     @PostMapping("/delete/{id}") public void delete(@PathVariable Integer id) { throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.METHOD_NOT_ALLOWED,"Chức năng xóa đã chuyển thành tắt hoạt động."); }
 }

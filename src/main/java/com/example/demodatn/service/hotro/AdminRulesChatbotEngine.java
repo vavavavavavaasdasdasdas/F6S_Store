@@ -14,6 +14,7 @@ import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+// Service xử lý logic nghiệp vụ cho AdminRulesChatbotEngine
 @Slf4j
 @Service("adminRulesChatbotEngine")
 @RequiredArgsConstructor
@@ -45,6 +46,7 @@ public class AdminRulesChatbotEngine implements AdminChatbotEngine {
     private static final Pattern PHONE_PATTERN = Pattern.compile("\\b(0[3|5|7|8|9]\\d{8})\\b");
     private static final Pattern DATE_RANGE_PATTERN = Pattern.compile("(?i)(?:từ|tu)\\s*(\\d{1,2}[/-]\\d{1,2}[/-]\\d{2,4})\\s*(?:đến|den)\\s*(\\d{1,2}[/-]\\d{1,2}[/-]\\d{2,4})");
 
+    // Xử lý nghiệp vụ process
     @Override
     public AdminChatbotResult process(String message, String sessionId, Authentication authentication) {
         List<String> quickReplies = adminAccess.isAdmin(authentication) ? ADMIN_QUICK_REPLIES : EMPLOYEE_QUICK_REPLIES;
@@ -226,12 +228,14 @@ public class AdminRulesChatbotEngine implements AdminChatbotEngine {
                 || raw.contains("vuot quyen");
     }
 
+    // Kiểm tra trạng thái greeting
     private boolean isGreeting(String raw) {
         return raw.matches("^(chao|xin chao|hello|hi|alo|tro ly oi|bot oi|chao bot|chao ban).*$")
                 || raw.equals("tro ly")
                 || raw.equals("tro ly cua hang");
     }
 
+    // Kiểm tra trạng thái revenue intent
     private boolean isRevenueIntent(String raw) {
         return raw.contains("doanh thu")
                 || raw.contains("doanh so")
@@ -242,6 +246,7 @@ public class AdminRulesChatbotEngine implements AdminChatbotEngine {
                 || raw.contains("bao cao tai chinh");
     }
 
+    // Kiểm tra trạng thái pending orders intent
     private boolean isPendingOrdersIntent(String raw) {
         return raw.contains("don cho xu ly")
                 || raw.contains("don cho")
@@ -251,6 +256,7 @@ public class AdminRulesChatbotEngine implements AdminChatbotEngine {
                 || raw.contains("don can xu ly");
     }
 
+    // Kiểm tra trạng thái order status intent
     private boolean isOrderStatusIntent(String raw) {
         return raw.contains("so don theo trang thai")
                 || raw.contains("thong ke don")
@@ -259,6 +265,7 @@ public class AdminRulesChatbotEngine implements AdminChatbotEngine {
                 || raw.contains("cac trang thai don");
     }
 
+    // Kiểm tra trạng thái low stock intent
     private boolean isLowStockIntent(String raw) {
         return raw.contains("sap het hang")
                 || raw.contains("canh bao ton")
@@ -268,6 +275,7 @@ public class AdminRulesChatbotEngine implements AdminChatbotEngine {
                 || raw.contains("hang ton duoi");
     }
 
+    // Kiểm tra trạng thái top products intent
     private boolean isTopProductsIntent(String raw) {
         return raw.contains("top ban chay")
                 || raw.contains("san pham ban chay")
@@ -277,6 +285,7 @@ public class AdminRulesChatbotEngine implements AdminChatbotEngine {
                 || raw.contains("chay nhat");
     }
 
+    // Kiểm tra trạng thái top customers intent
     private boolean isTopCustomersIntent(String raw) {
         return raw.contains("khach chi tieu")
                 || raw.contains("top khach")
@@ -285,6 +294,7 @@ public class AdminRulesChatbotEngine implements AdminChatbotEngine {
                 || raw.contains("khach hang vip");
     }
 
+    // Kiểm tra trạng thái support ticket intent
     private boolean isSupportTicketIntent(String raw) {
         return raw.contains("tin nhan moi") || raw.contains("hoi thoai") || raw.contains("phieu ho tro")
                 || raw.contains("support ticket")
@@ -294,6 +304,7 @@ public class AdminRulesChatbotEngine implements AdminChatbotEngine {
                 || raw.contains("ho tro moi");
     }
 
+    // Kiểm tra trạng thái order tracking intent
     private boolean isOrderTrackingIntent(String raw, String message) {
         if (ORDER_CODE_PATTERN.matcher(message).find() || PHONE_PATTERN.matcher(message).find()) {
             return true;
@@ -306,6 +317,7 @@ public class AdminRulesChatbotEngine implements AdminChatbotEngine {
                 || raw.contains("kiem tra hoa don");
     }
 
+    // Xử lý chức năng tracking query
     private String extractTrackingQuery(String message, String raw) {
         Matcher mCode = ORDER_CODE_PATTERN.matcher(message);
         if (mCode.find()) return mCode.group(1);
@@ -318,6 +330,7 @@ public class AdminRulesChatbotEngine implements AdminChatbotEngine {
         return cleaned.isEmpty() ? message.trim() : cleaned;
     }
 
+    // Kiểm tra trạng thái stock check intent
     private boolean isStockCheckIntent(String raw) {
         return raw.contains("ton kho")
                 || raw.contains("kiem tra ton")
@@ -328,11 +341,13 @@ public class AdminRulesChatbotEngine implements AdminChatbotEngine {
                 || raw.contains("con hang khong");
     }
 
+    // Xử lý chức năng product keyword
     private String extractProductKeyword(String message, String raw) {
         String cleaned = message.replaceAll("(?i)(kiểm tra tồn kho của|kiểm tra tồn kho|tồn kho của|tồn kho|kiểm kho|check tồn|còn bao nhiêu đôi|còn bao nhiêu|số lượng còn của|số lượng còn|sản phẩm)", "").trim();
         return cleaned;
     }
 
+    // Kiểm tra trạng thái help or faq intent
     private boolean isHelpOrFaqIntent(String raw) {
         return raw.contains("huong dan")
                 || raw.contains("thao tac")
@@ -345,6 +360,7 @@ public class AdminRulesChatbotEngine implements AdminChatbotEngine {
                 || raw.contains("pos");
     }
 
+    // Phân tích dữ liệu date
     private LocalDate parseDate(String str) {
         String s = str.trim().replace('/', '-');
         String[] parts = s.split("-");

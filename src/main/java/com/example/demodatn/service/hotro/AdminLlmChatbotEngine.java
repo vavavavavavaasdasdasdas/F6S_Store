@@ -18,6 +18,7 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.util.*;
 
+// Service xử lý logic nghiệp vụ cho AdminLlmChatbotEngine
 @Slf4j
 @Service("adminLlmChatbotEngine")
 public class AdminLlmChatbotEngine implements AdminChatbotEngine {
@@ -37,14 +38,17 @@ public class AdminLlmChatbotEngine implements AdminChatbotEngine {
     @Value("${shop.chatbot.model:${CHATBOT_MODEL:gpt-4o-mini}}")
     private String model;
 
+    // Xử lý chức năng api url
     public void setApiUrl(String apiUrl) {
         this.apiUrl = apiUrl;
     }
 
+    // Xử lý chức năng api key
     public void setApiKey(String apiKey) {
         this.apiKey = apiKey;
     }
 
+    // Xử lý chức năng model
     public void setModel(String model) {
         this.model = model;
     }
@@ -64,10 +68,12 @@ public class AdminLlmChatbotEngine implements AdminChatbotEngine {
         this.restTemplate = new RestTemplate(factory);
     }
 
+    // Kiểm tra trạng thái configured
     public boolean isConfigured() {
         return apiUrl != null && !apiUrl.isBlank() && apiKey != null && !apiKey.isBlank();
     }
 
+    // Xử lý nghiệp vụ process
     @Override
     public AdminChatbotResult process(String message, String sessionId, Authentication authentication) {
         if (!isConfigured()) {
@@ -83,6 +89,7 @@ public class AdminLlmChatbotEngine implements AdminChatbotEngine {
         }
     }
 
+    // Xử lý chức năng llm
     private AdminChatbotResult callLlm(String userMessage, String sessionId, Authentication authentication) throws Exception {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
@@ -174,6 +181,7 @@ public class AdminLlmChatbotEngine implements AdminChatbotEngine {
                 .build();
     }
 
+    // Xử lý chức năng tool
     private String executeTool(String functionName, JsonNode args, Authentication auth) {
         try {
             switch (functionName) {
@@ -208,6 +216,7 @@ public class AdminLlmChatbotEngine implements AdminChatbotEngine {
         }
     }
 
+    // Lấy dữ liệu tools definition
     private List<Map<String, Object>> getToolsDefinition() {
         return List.of(
                 defineTool("getRevenue", "Xem báo cáo doanh thu theo hôm nay, hôm qua, tuần này, tháng này (chỉ dành cho Admin)",
@@ -227,6 +236,7 @@ public class AdminLlmChatbotEngine implements AdminChatbotEngine {
         );
     }
 
+    // Xử lý chức năng tool
     private Map<String, Object> defineTool(String name, String description, Map<String, Object> properties) {
         return Map.of(
                 "type", "function",

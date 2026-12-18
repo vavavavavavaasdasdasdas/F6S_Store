@@ -10,6 +10,7 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 
+// Entity ánh xạ bảng dữ liệu SupportTicket (bảng: support_tickets)
 @Entity
 @Table(name = "support_tickets")
 @Getter

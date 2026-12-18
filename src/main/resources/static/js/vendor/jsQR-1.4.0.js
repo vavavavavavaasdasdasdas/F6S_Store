@@ -1,3 +1,4 @@
+// File JavaScript xử lý tương tác giao diện: jsQR-1.4.0.js
 (function webpackUniversalModuleDefinition(root, factory) {
 	if(typeof exports === 'object' && typeof module === 'object')
 		module.exports = factory();
@@ -81,6 +82,7 @@ return /******/ (function(modules) { // webpackBootstrap
 
 Object.defineProperty(exports, "__esModule", { value: true });
 var BitMatrix = /** @class */ (function () {
+    // Xử lý chức năng matrix
     function BitMatrix(data, width) {
         this.width = width;
         this.height = data.length / width;
@@ -118,11 +120,13 @@ exports.BitMatrix = BitMatrix;
 
 Object.defineProperty(exports, "__esModule", { value: true });
 var GenericGFPoly_1 = __webpack_require__(2);
+// Thêm mới or subtract gf
 function addOrSubtractGF(a, b) {
     return a ^ b; // tslint:disable-line:no-bitwise
 }
 exports.addOrSubtractGF = addOrSubtractGF;
 var GenericGF = /** @class */ (function () {
+    // Xử lý chức năng gf
     function GenericGF(primitive, size, genBase) {
         this.primitive = primitive;
         this.size = size;
@@ -189,6 +193,7 @@ exports.default = GenericGF;
 Object.defineProperty(exports, "__esModule", { value: true });
 var GenericGF_1 = __webpack_require__(1);
 var GenericGFPoly = /** @class */ (function () {
+    // Xử lý chức năng gf poly
     function GenericGFPoly(field, coefficients) {
         if (coefficients.length === 0) {
             throw new Error("No coefficients.");
@@ -328,6 +333,7 @@ var binarizer_1 = __webpack_require__(4);
 var decoder_1 = __webpack_require__(5);
 var extractor_1 = __webpack_require__(11);
 var locator_1 = __webpack_require__(12);
+// Xử lý chức năng scan
 function scan(matrix) {
     var locations = locator_1.locate(matrix);
     if (!locations) {
@@ -361,6 +367,7 @@ function scan(matrix) {
 var defaultOptions = {
     inversionAttempts: "attemptBoth",
 };
+// Xử lý chức năng qr
 function jsQR(data, width, height, providedOptions) {
     if (providedOptions === void 0) { providedOptions = {}; }
     var options = defaultOptions;
@@ -390,11 +397,13 @@ Object.defineProperty(exports, "__esModule", { value: true });
 var BitMatrix_1 = __webpack_require__(0);
 var REGION_SIZE = 8;
 var MIN_DYNAMIC_RANGE = 24;
+// Xử lý chức năng between
 function numBetween(value, min, max) {
     return value < min ? min : value > max ? max : value;
 }
 // Like BitMatrix but accepts arbitry Uint8 values
 var Matrix = /** @class */ (function () {
+    // Xử lý chức năng Matrix
     function Matrix(width, height) {
         this.width = width;
         this.data = new Uint8ClampedArray(width * height);
@@ -407,6 +416,7 @@ var Matrix = /** @class */ (function () {
     };
     return Matrix;
 }());
+// Xử lý chức năng binarize
 function binarize(data, width, height, returnInverted) {
     if (data.length !== width * height * 4) {
         throw new Error("Malformed data passed to binarizer.");
@@ -521,6 +531,7 @@ function numBitsDiffering(x, y) {
     }
     return bitCount;
 }
+// Xử lý chức năng bit
 function pushBit(bit, byte) {
     return (byte << 1) | bit;
 }
@@ -569,6 +580,7 @@ var DATA_MASKS = [
     function (p) { return ((((p.y * p.x) % 2) + (p.y * p.x) % 3) % 2) === 0; },
     function (p) { return ((((p.y + p.x) % 2) + (p.y * p.x) % 3) % 2) === 0; },
 ];
+// Xây dựng dữ liệu function pattern mask
 function buildFunctionPatternMask(version) {
     var dimension = 17 + 4 * version.versionNumber;
     var matrix = BitMatrix_1.BitMatrix.createEmpty(dimension, dimension);
@@ -593,6 +605,7 @@ function buildFunctionPatternMask(version) {
     }
     return matrix;
 }
+// Xử lý chức năng codewords
 function readCodewords(matrix, version, formatInfo) {
     var dataMask = DATA_MASKS[formatInfo.dataMask];
     var dimension = matrix.height;
@@ -629,6 +642,7 @@ function readCodewords(matrix, version, formatInfo) {
     }
     return codewords;
 }
+// Xử lý chức năng version
 function readVersion(matrix) {
     var dimension = matrix.height;
     var provisionalVersion = Math.floor((dimension - 17) / 4);
@@ -671,6 +685,7 @@ function readVersion(matrix) {
         return bestVersion;
     }
 }
+// Xử lý chức năng format information
 function readFormatInformation(matrix) {
     var topLeftFormatInfoBits = 0;
     for (var x = 0; x <= 8; x++) {
@@ -717,6 +732,7 @@ function readFormatInformation(matrix) {
     }
     return null;
 }
+// Lấy dữ liệu data blocks
 function getDataBlocks(codewords, version, ecLevel) {
     var ecInfo = version.errorCorrectionLevels[ecLevel];
     var dataBlocks = [];
@@ -759,6 +775,7 @@ function getDataBlocks(codewords, version, ecLevel) {
     }
     return dataBlocks;
 }
+// Xử lý chức năng matrix
 function decodeMatrix(matrix) {
     var version = readVersion(matrix);
     if (!version) {
@@ -794,6 +811,7 @@ function decodeMatrix(matrix) {
         return null;
     }
 }
+// Xử lý chức năng decode
 function decode(matrix) {
     if (matrix == null) {
         return null;
@@ -846,6 +864,7 @@ var ModeByte;
     // FNC1FirstPosition = 0x5,
     // FNC1SecondPosition = 0x9,
 })(ModeByte || (ModeByte = {}));
+// Xử lý chức năng numeric
 function decodeNumeric(stream, size) {
     var bytes = [];
     var text = "";
@@ -892,6 +911,7 @@ var AlphanumericCharacterCodes = [
     "R", "S", "T", "U", "V", "W", "X", "Y", "Z",
     " ", "$", "%", "*", "+", "-", ".", "/", ":",
 ];
+// Xử lý chức năng alphanumeric
 function decodeAlphanumeric(stream, size) {
     var bytes = [];
     var text = "";
@@ -912,6 +932,7 @@ function decodeAlphanumeric(stream, size) {
     }
     return { bytes: bytes, text: text };
 }
+// Xử lý chức năng byte
 function decodeByte(stream, size) {
     var bytes = [];
     var text = "";
@@ -929,6 +950,7 @@ function decodeByte(stream, size) {
     }
     return { bytes: bytes, text: text };
 }
+// Xử lý chức năng kanji
 function decodeKanji(stream, size) {
     var bytes = [];
     var text = "";
@@ -948,6 +970,7 @@ function decodeKanji(stream, size) {
     }
     return { bytes: bytes, text: text };
 }
+// Xử lý chức năng decode
 function decode(data, version) {
     var _a, _b, _c, _d;
     var stream = new BitStream_1.BitStream(data);
@@ -1047,6 +1070,7 @@ exports.decode = decode;
 // tslint:disable:no-bitwise
 Object.defineProperty(exports, "__esModule", { value: true });
 var BitStream = /** @class */ (function () {
+    // Xử lý chức năng stream
     function BitStream(bytes) {
         this.byteOffset = 0;
         this.bitOffset = 0;
@@ -8153,6 +8177,7 @@ exports.shiftJISTable = {
 Object.defineProperty(exports, "__esModule", { value: true });
 var GenericGF_1 = __webpack_require__(1);
 var GenericGFPoly_1 = __webpack_require__(2);
+// Xử lý chức năng euclidean algorithm
 function runEuclideanAlgorithm(field, a, b, R) {
     var _a;
     // Assume a's degree is >= b's
@@ -8196,6 +8221,7 @@ function runEuclideanAlgorithm(field, a, b, R) {
     var inverse = field.inverse(sigmaTildeAtZero);
     return [t.multiply(inverse), r.multiply(inverse)];
 }
+// Tìm kiếm dữ liệu error locations
 function findErrorLocations(field, errorLocator) {
     // This is a direct application of Chien's search
     var numErrors = errorLocator.degree();
@@ -8215,6 +8241,7 @@ function findErrorLocations(field, errorLocator) {
     }
     return result;
 }
+// Tìm kiếm dữ liệu error magnitudes
 function findErrorMagnitudes(field, errorEvaluator, errorLocations) {
     // This is directly applying Forney's Formula
     var s = errorLocations.length;
@@ -8234,6 +8261,7 @@ function findErrorMagnitudes(field, errorEvaluator, errorLocations) {
     }
     return result;
 }
+// Xử lý chức năng decode
 function decode(bytes, twoS) {
     var outputBytes = new Uint8ClampedArray(bytes.length);
     outputBytes.set(bytes);
@@ -9596,6 +9624,7 @@ exports.VERSIONS = [
 
 Object.defineProperty(exports, "__esModule", { value: true });
 var BitMatrix_1 = __webpack_require__(0);
+// Xử lý chức năng to quadrilateral
 function squareToQuadrilateral(p1, p2, p3, p4) {
     var dx3 = p1.x - p2.x + p3.x - p4.x;
     var dy3 = p1.y - p2.y + p3.y - p4.y;
@@ -9633,6 +9662,7 @@ function squareToQuadrilateral(p1, p2, p3, p4) {
         };
     }
 }
+// Xử lý chức năng to square
 function quadrilateralToSquare(p1, p2, p3, p4) {
     // Here, the adjoint serves as the inverse:
     var sToQ = squareToQuadrilateral(p1, p2, p3, p4);
@@ -9648,6 +9678,7 @@ function quadrilateralToSquare(p1, p2, p3, p4) {
         a33: sToQ.a11 * sToQ.a22 - sToQ.a12 * sToQ.a21,
     };
 }
+// Xử lý chức năng times
 function times(a, b) {
     return {
         a11: a.a11 * b.a11 + a.a21 * b.a12 + a.a31 * b.a13,
@@ -9661,6 +9692,7 @@ function times(a, b) {
         a33: a.a13 * b.a31 + a.a23 * b.a32 + a.a33 * b.a33,
     };
 }
+// Xử lý chức năng extract
 function extract(image, location) {
     var qToS = quadrilateralToSquare({ x: 3.5, y: 3.5 }, { x: location.dimension - 3.5, y: 3.5 }, { x: location.dimension - 6.5, y: location.dimension - 6.5 }, { x: 3.5, y: location.dimension - 3.5 });
     var sToQ = squareToQuadrilateral(location.topLeft, location.topRight, location.alignmentPattern, location.bottomLeft);
@@ -9700,6 +9732,7 @@ var MAX_FINDERPATTERNS_TO_SEARCH = 4;
 var MIN_QUAD_RATIO = 0.5;
 var MAX_QUAD_RATIO = 1.5;
 var distance = function (a, b) { return Math.sqrt(Math.pow((b.x - a.x), 2) + Math.pow((b.y - a.y), 2)); };
+// Tính tổng sum
 function sum(values) {
     return values.reduce(function (a, b) { return a + b; });
 }
@@ -9873,6 +9906,7 @@ function scorePattern(point, ratios, matrix) {
         return Infinity;
     }
 }
+// Xử lý chức năng location
 function recenterLocation(matrix, p) {
     var leftX = Math.round(p.x);
     while (matrix.get(leftX, Math.round(p.y))) {
@@ -9894,6 +9928,7 @@ function recenterLocation(matrix, p) {
     var y = (topY + bottomY) / 2;
     return { x: x, y: y };
 }
+// Xử lý chức năng locate
 function locate(matrix) {
     var finderPatternQuads = [];
     var activeFinderPatternQuads = [];
@@ -10052,6 +10087,7 @@ function locate(matrix) {
     return result;
 }
 exports.locate = locate;
+// Tìm kiếm dữ liệu alignment pattern
 function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, bottomLeft) {
     var _a;
     // Now that we've found the three finder patterns we can determine the blockSize and the size of the QR code.

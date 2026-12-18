@@ -11,18 +11,21 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+// Controller xử lý yêu cầu web cho AuthController
 @Controller
 @RequiredArgsConstructor
 public class AuthController {
     
     private final AuthService authService;
 
+    // Xử lý đăng ký form (URL: /register)
     @GetMapping("/register")
     public String registerForm(Model model) {
         model.addAttribute("registerRequest", new RegisterRequest());
         return "auth/dang-ky";
     }
 
+    // Xử lý nghiệp vụ register (URL: /register)
     @PostMapping("/register")
     public String processRegister(@Valid @ModelAttribute("registerRequest") RegisterRequest request, 
                                   BindingResult bindingResult, 

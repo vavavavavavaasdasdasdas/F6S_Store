@@ -16,6 +16,7 @@ import jakarta.validation.Valid;
 import java.security.Principal;
 import java.util.*;
 
+// Controller xử lý yêu cầu web cho ProductFeedbackController
 @Controller @RequiredArgsConstructor
 public class ProductFeedbackController {
  private final ProductFeedbackService feedback;private final FavoriteRepository favorites;private final CustomerRepository customers;private final CategoryRepository brands;private final ProductFilterService catalog;private final com.example.demodatn.util.Pagination pagination;

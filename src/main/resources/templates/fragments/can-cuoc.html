@@ -1,19 +1,68 @@
-<!DOCTYPE html><html lang="vi" xmlns:th="http://www.thymeleaf.org"><body>
-<div th:fragment="scanner">
-<dialog id="id-scanner" aria-labelledby="id-scanner-title" style="width:min(560px,calc(100% - 24px));max-height:90vh;border:0;border-radius:12px;padding:24px;overflow:auto">
-<h2 id="id-scanner-title">Quét QR căn cước</h2>
-<button class="btn btn-primary" type="button" id="id-camera">Mở camera</button>
-<div class="catalog-field mt-3"><label for="id-image">Hoặc tải ảnh chứa mã QR</label><input id="id-image" type="file" accept="image/png,image/jpeg,image/webp" class="form-control"></div>
-<video id="id-video" playsinline muted style="width:100%;max-height:280px" hidden></video>
-<p id="id-scanner-status" role="status" aria-live="polite"></p>
-<button class="btn btn-outline-secondary" type="button" id="id-scanner-close">Đóng</button>
-</dialog>
-<script th:src="@{/js/vendor/jsQR-1.4.0.js}"></script><script th:src="@{/js/can-cuoc.js}"></script>
-</div>
-<div th:fragment="resend(kind)" th:if="${kind!='customers' or @adminAccess.customerAccount(#authentication,person.user)}" class="admin-panel mt-3">
-<p th:if="${person.user!=null and person.user.credentialMailFailed==true}" class="alert alert-warning">Chưa gửi được email. Kiểm tra cấu hình thư rồi gửi lại tài khoản.</p>
-<form method="post" th:action="@{/admin/{kind}/{id}/send-account(kind=${kind},id=${person.id})}">
-<input type="hidden" name="confirmed" value="true">
-<button type="button" class="btn btn-outline-primary" data-icon-action data-confirm data-confirm-title="Gửi lại tài khoản?" data-confirm-message="Mật khẩu cũ sẽ hết hiệu lực, kể cả khi người nhận đã đổi mật khẩu. Tài khoản vô hiệu hóa vẫn bị khóa.">Gửi lại tài khoản</button>
-</form></div>
-</body></html>
+<!DOCTYPE html>
+<!-- Fragment/Layout dùng chung: fragments/can-cuoc (được gắn vào 4 trang) -->
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+  <body>
+    <div th:fragment="scanner">
+      <!-- Hộp thoại xác nhận / thông báo -->
+      <dialog
+        id="id-scanner"
+        aria-labelledby="id-scanner-title"
+        style="width:min(560px,calc(100% - 24px));max-height:90vh;border:0;border-radius:12px;padding:24px;overflow:auto">
+        <h2 id="id-scanner-title">
+          Quét QR căn cước
+        </h2>
+        <button class="btn btn-primary" type="button" id="id-camera">
+          Mở camera
+        </button>
+        <div class="catalog-field mt-3">
+          <label for="id-image">
+            Hoặc tải ảnh chứa mã QR
+          </label>
+          <input
+            id="id-image"
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            class="form-control">
+        </div>
+        <video id="id-video" playsinline muted style="width:100%;max-height:280px" hidden>
+        </video>
+        <p id="id-scanner-status" role="status" aria-live="polite">
+        </p>
+        <button class="btn btn-outline-secondary" type="button" id="id-scanner-close">
+          Đóng
+        </button>
+      </dialog>
+      <!-- Mã JavaScript xử lý tương tác -->
+      <script th:src="@{/js/vendor/jsQR-1.4.0.js}">
+      </script>
+      <!-- Mã JavaScript xử lý tương tác -->
+      <script th:src="@{/js/can-cuoc.js}">
+      </script>
+    </div>
+    <div
+      th:fragment="resend(kind)"
+      th:if="${kind!='customers' or @adminAccess.customerAccount(#authentication,person.user)}"
+      class="admin-panel mt-3">
+      <p
+        th:if="${person.user!=null and person.user.credentialMailFailed==true}"
+        class="alert alert-warning">
+        Chưa gửi được email. Kiểm tra cấu hình thư rồi gửi lại tài khoản.
+      </p>
+      <!-- Biểu mẫu nhập và gửi dữ liệu -->
+      <form
+        method="post"
+        th:action="@{/admin/{kind}/{id}/send-account(kind=${kind},id=${person.id})}">
+        <input type="hidden" name="confirmed" value="true">
+        <button
+          type="button"
+          class="btn btn-outline-primary"
+          data-icon-action
+          data-confirm
+          data-confirm-title="Gửi lại tài khoản?"
+          data-confirm-message="Mật khẩu cũ sẽ hết hiệu lực, kể cả khi người nhận đã đổi mật khẩu. Tài khoản vô hiệu hóa vẫn bị khóa.">
+          Gửi lại tài khoản
+        </button>
+      </form>
+    </div>
+  </body>
+</html>

@@ -19,6 +19,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.transaction.annotation.Transactional;
 
 
+// Cấu hình hệ thống: DataInitializer
 @Component
 @Profile("test")
 @RequiredArgsConstructor
@@ -34,6 +35,7 @@ public class DataInitializer implements CommandLineRunner {
     private final com.example.demodatn.repository.sanpham.SoleRepository soles;
     private final PasswordEncoder passwordEncoder;
 
+    // Xử lý chức năng run
     @Override
     @Transactional
     public void run(String... args) throws Exception {
@@ -86,6 +88,7 @@ public class DataInitializer implements CommandLineRunner {
 
     }
 
+    // Tạo mới category if not found
     private Category createCategoryIfNotFound(Integer id, String name) {
         return categoryRepository.findAll().stream().filter(c -> c.getName().equals(name)).findFirst().orElseGet(() -> {
             Category c = new Category();
@@ -95,6 +98,7 @@ public class DataInitializer implements CommandLineRunner {
         });
     }
 
+    // Tạo mới size if not found
     private Size createSizeIfNotFound(Integer id, String sizeValue) {
         return sizeRepository.findAll().stream().filter(s -> s.getSizeValue().equals(sizeValue)).findFirst().orElseGet(() -> {
             Size s = new Size();

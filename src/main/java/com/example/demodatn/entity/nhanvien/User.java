@@ -2,6 +2,7 @@ package com.example.demodatn.entity.nhanvien;
 import jakarta.persistence.*;
 import lombok.*;
 
+// Entity ánh xạ bảng dữ liệu User (bảng: users)
 @Entity
 @Table(name = "users")
 @Data

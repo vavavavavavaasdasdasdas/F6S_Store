@@ -1,3 +1,4 @@
+// File JavaScript xử lý tương tác giao diện: them-nhanh.js
 document.addEventListener('submit',async event=>{
  const form=event.target;if(!form.matches('.quick-add-form'))return;event.preventDefault();if(form.dataset.busy)return;
  const message=form.querySelector('.quick-add-msg');const show=(text,ok=false)=>{message.textContent=text;message.classList.remove('d-none','text-success','text-danger');message.classList.add(ok?'text-success':'text-danger');};

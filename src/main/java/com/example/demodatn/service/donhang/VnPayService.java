@@ -22,6 +22,7 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.UUID;
 
+// Service xử lý logic nghiệp vụ cho VnPayService
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -35,6 +36,7 @@ public class VnPayService {
     private final OrderRepository orderRepository;
     private final String qrDemoFallbackSecret = UUID.randomUUID().toString();
 
+    // Lấy dữ liệu client ip
     public static String getClientIp(jakarta.servlet.http.HttpServletRequest request) {
         if (request == null) return "127.0.0.1";
         String forwarded = request.getHeader("X-Forwarded-For");
@@ -45,6 +47,7 @@ public class VnPayService {
         return (remote != null && !remote.isBlank()) ? remote : "127.0.0.1";
     }
 
+    // Tạo mới payment url
     @Transactional
     public String createPaymentUrl(Order order, String clientIp) {
         PaymentGatewayProperties.VnPay config = properties.getVnpay();
@@ -86,6 +89,7 @@ public class VnPayService {
         return paymentEndpoint + "?" + query + "&vnp_SecureHash=" + signature;
     }
 
+    // Xử lý chức năng signature
     public boolean verifySignature(Map<String, String> source) {
         if (source == null) return false;
 
@@ -125,6 +129,7 @@ public class VnPayService {
         );
     }
 
+    // Xử lý nghiệp vụ return
     @Transactional
     public PaymentResult processReturn(Map<String, String> params) {
         boolean valid = verifySignature(params);
@@ -169,6 +174,7 @@ public class VnPayService {
         }
     }
 
+    // Xử lý sự kiện / yêu cầu ipn
     @Transactional
     public Map<String, String> handleIpn(Map<String, String> params) {
         if (!verifySignature(params)) {
@@ -200,6 +206,7 @@ public class VnPayService {
         return Map.of("RspCode", "00", "Message", "Confirm success");
     }
 
+    // Xử lý chức năng local checkout
     @Transactional
     public PaymentResult completeLocalCheckout(Map<String, String> params, boolean approved, String prefix) {
         boolean valid = verifySignature(params);
@@ -230,6 +237,7 @@ public class VnPayService {
         }
     }
 
+    // Xử lý chức năng target amount
     private long vnpayTargetAmount(Order order) {
         if ("COMBINED".equalsIgnoreCase(order.getPaymentMethod())
                 && order.getTransferAmount() != null
@@ -239,6 +247,7 @@ public class VnPayService {
         return order.getFinalAmount() != null ? order.getFinalAmount().longValue() : 0L;
     }
 
+    // Xử lý chức năng checkout status
     public LocalCheckoutStatus localCheckoutStatus(Map<String, String> params) {
         if (!verifySignature(params)) {
             return new LocalCheckoutStatus(false, false, "", null, false);
@@ -252,6 +261,7 @@ public class VnPayService {
         return new LocalCheckoutStatus(true, isPaid, order.getOrderCode(), order.getId(), isPos);
     }
 
+    // Tìm kiếm dữ liệu order by ref
     private Order findOrderByRef(String ref) {
         if (ref == null || ref.isBlank()) return null;
         var orderOpt = orderRepository.findByPaymentReference(ref);
@@ -267,11 +277,13 @@ public class VnPayService {
         return null;
     }
 
+    // Xử lý chức năng demo secret
     private String qrDemoSecret() {
         String configured = properties.getQrDemo().getSecret();
         return configured == null || configured.isBlank() ? qrDemoFallbackSecret : configured;
     }
 
+    // Xử lý chức năng string
     private String queryString(Map<String, String> params) {
         return params.entrySet().stream()
                 .filter(entry -> entry.getValue() != null && !entry.getValue().isBlank())
@@ -280,10 +292,12 @@ public class VnPayService {
                 .orElse("");
     }
 
+    // Xử lý chức năng encode
     private String urlEncode(String value) {
         return URLEncoder.encode(value == null ? "" : value, StandardCharsets.UTF_8);
     }
 
+    // Xử lý chức năng sha512
     private String hmacSha512(String key, String data) {
         try {
             Mac hmac = Mac.getInstance("HmacSHA512");
@@ -300,6 +314,7 @@ public class VnPayService {
         }
     }
 
+    // Phân tích dữ liệu long
     private long parseLong(String value) {
         try {
             return Long.parseLong(value == null || value.isBlank() ? "0" : value.trim());

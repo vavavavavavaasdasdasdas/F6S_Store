@@ -8,6 +8,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+// Entity ánh xạ bảng dữ liệu PosHeldOrder (bảng: pos_held_orders)
 @Entity @Table(name="pos_held_orders",indexes=@Index(name="ix_pos_hold_staff_expiry",columnList="staff_user_id,expires_at"))
 @Getter @Setter
 public class PosHeldOrder {

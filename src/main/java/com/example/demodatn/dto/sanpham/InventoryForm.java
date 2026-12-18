@@ -2,6 +2,7 @@ package com.example.demodatn.dto.sanpham;
 import jakarta.validation.constraints.*;
 import lombok.Data;
 
+// DTO truyền dữ liệu giữa các tầng cho InventoryForm
 @Data
 public class InventoryForm {
     @NotNull(message="Chọn biến thể.") private Integer variantId;

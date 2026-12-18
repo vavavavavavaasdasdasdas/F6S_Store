@@ -7,6 +7,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+// DTO truyền dữ liệu giữa các tầng cho ChatbotMessageRequest
 @Data
 @Builder
 @NoArgsConstructor

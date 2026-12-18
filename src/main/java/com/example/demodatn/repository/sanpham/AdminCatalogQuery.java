@@ -7,34 +7,43 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.*;
 
+// Repository truy vấn cơ sở dữ liệu cho AdminCatalogQuery
 @Repository @RequiredArgsConstructor
 public class AdminCatalogQuery {
     private final JdbcTemplate jdbc;
     private final com.example.demodatn.util.Pagination pagination;
     private final com.example.demodatn.service.donhang.PosStockReservationService stockReservations;
 
+    // Xử lý chức năng pattern
     private static String likePattern(String raw) {
         return "%" + raw.trim().replace("!","!!").replace("%","!%").replace("_","!_").replace("[","![") + "%";
     }
 
+    // Xử lý chức năng products
     public Page<Map<String,Object>> products(String keyword, Integer category, Boolean status, String sort, Object page) {
         return products(keyword,category,status,sort,page,null,null,null,null);
     }
+    // Xử lý chức năng products
     public Page<Map<String,Object>> products(String keyword, Integer category, Boolean status, String sort, Object page, Integer materialId) {
         return products(keyword,category,status,sort,page,materialId,null,null,null);
     }
+    // Xử lý chức năng products
     public Page<Map<String,Object>> products(String keyword,Integer category,Boolean status,String sort,Object page,Integer materialId,Integer soleId) {
         return products(keyword,category,status,sort,page,materialId,soleId,null,null);
     }
+    // Xử lý chức năng products
     public Page<Map<String,Object>> products(String keyword,Integer category,Boolean status,String sort,Object page,Integer materialId,Integer soleId,BigDecimal minPrice,BigDecimal maxPrice) {
         return products(keyword,category,status,sort,page,materialId,soleId,minPrice,maxPrice,null);
     }
+    // Xử lý chức năng with stock
     public Page<Map<String,Object>> productsWithStock(String keyword, Integer category, Boolean status, String sort, Object page, String stockStatus, int threshold) {
         return products(keyword,category,status,sort,page,null,null,null,null,null,stockStatus,threshold);
     }
+    // Xử lý chức năng products
     public Page<Map<String,Object>> products(String keyword,Integer category,Boolean status,String sort,Object page,Integer materialId,Integer soleId,BigDecimal minPrice,BigDecimal maxPrice,Integer colorId) {
         return products(keyword,category,status,sort,page,materialId,soleId,minPrice,maxPrice,colorId,null,10);
     }
+    // Xử lý chức năng products
     public Page<Map<String,Object>> products(String keyword,Integer category,Boolean status,String sort,Object page,Integer materialId,Integer soleId,BigDecimal minPrice,BigDecimal maxPrice,Integer colorId,String stockStatus,int threshold) {
         String joinV = " LEFT JOIN (SELECT product_id,MIN(price) AS price,MAX(price) AS max_price,SUM(CASE WHEN status=1 THEN CAST(quantity AS bigint) ELSE 0 END) AS stock,COUNT_BIG(*) AS variant_count FROM product_variants GROUP BY product_id) v ON v.product_id=p.id";
         String where = " WHERE 1=1";
@@ -104,6 +113,7 @@ public class AdminCatalogQuery {
         return result;
     }
 
+    // Xử lý chức năng stock
     public Long productStock(Integer id) {
         Map<Integer, Integer> reserved = stockReservations.reservedMap();
         var rows = jdbc.queryForList("SELECT id, quantity FROM product_variants WHERE status=1 AND product_id=?", id);
@@ -115,18 +125,23 @@ public class AdminCatalogQuery {
         }
         return total;
     }
+    // Xử lý chức năng variants
     public List<Map<String,Object>> variants(Integer productId, String stock, int threshold) {
         return variantsPage(productId,stock,threshold,0).getContent();
     }
+    // Xử lý chức năng page
     public Page<Map<String,Object>> variantsPage(Integer productId, String stock, int threshold, Object page) {
         return variantsPage(productId,stock,threshold,page,null,null,null,null,null);
     }
+    // Xử lý chức năng page
     public Page<Map<String,Object>> variantsPage(Integer productId, String stock, int threshold, Object page, Integer materialId) {
         return variantsPage(productId,stock,threshold,page,materialId,null,null,null,null);
     }
+    // Xử lý chức năng page
     public Page<Map<String,Object>> variantsPage(Integer productId, String stock, int threshold, Object page, Integer materialId, Integer sizeId, Boolean status, String keyword, Integer categoryId) {
         return variantsPage(productId,stock,threshold,page,materialId,sizeId,status,keyword,categoryId,null,null);
     }
+    // Xử lý chức năng page
     public Page<Map<String,Object>> variantsPage(Integer productId, String stock, int threshold, Object page, Integer materialId, Integer sizeId, Boolean status, String keyword, Integer categoryId,Integer colorId,Integer soleId) {
         String sql = "SELECT v.code AS variant_code,v.id,v.product_id,v.size_id,v.material_id,v.color_id,v.sole_id,p.code,p.name,s.size_value,m.name AS material_name,cl.name AS color_name,cl.hex_code AS color_hex,sole.name AS sole_name,v.price,v.quantity,v.status,CAST(CASE WHEN EXISTS(SELECT 1 FROM order_details od WHERE od.product_variant_id=v.id) OR EXISTS(SELECT 1 FROM pos_held_items hi WHERE hi.variant_id=v.id) THEN 0 ELSE 1 END AS bit) AS can_delete FROM product_variants v JOIN products p ON p.id=v.product_id JOIN sizes s ON s.id=v.size_id JOIN materials m ON m.id=v.material_id JOIN colors cl ON cl.id=v.color_id JOIN soles sole ON sole.id=v.sole_id WHERE 1=1";
         List<Object> args = new ArrayList<>();
@@ -157,12 +172,17 @@ public class AdminCatalogQuery {
         return pageResult;
     }
 
+    // Xử lý chức năng history
     public List<Map<String,Object>> history(Integer variantId){return history(variantId,0).getContent();}
+    // Xử lý chức năng history
     public Page<Map<String,Object>> history(Integer variantId,Object page) { return history(variantId,page,null,null,null,null,null,null); }
+    // Xử lý chức năng history
     public Page<Map<String,Object>> history(Integer variantId,Object page,Integer materialId) { return history(variantId,page,materialId,null,null,null,null,null); }
+    // Xử lý chức năng history
     public Page<Map<String,Object>> history(Integer variantId,Object page,Integer materialId,String changeType,LocalDate fromDate,LocalDate toDate,String actor,String keyword) {
         return history(variantId,page,materialId,changeType,fromDate,toDate,actor,keyword,null,null);
     }
+    // Xử lý chức năng history
     public Page<Map<String,Object>> history(Integer variantId,Object page,Integer materialId,String changeType,LocalDate fromDate,LocalDate toDate,String actor,String keyword,Integer colorId,Integer soleId) {
         String from=" FROM inventory_logs l JOIN product_variants v ON v.id=l.variant_id JOIN products p ON p.id=v.product_id JOIN sizes s ON s.id=v.size_id JOIN materials m ON m.id=v.material_id JOIN colors cl ON cl.id=v.color_id JOIN soles sole ON sole.id=v.sole_id WHERE 1=1 ";
         List<Object> args=new ArrayList<>();
@@ -184,6 +204,7 @@ public class AdminCatalogQuery {
         return pagination.sql(jdbc,"SELECT l.*,v.code AS variant_code,p.code,p.name,s.size_value,m.name AS material_name,cl.name AS color_name,sole.name AS sole_name"+from+" ORDER BY l.created_at DESC,l.id DESC","SELECT COUNT_BIG(*)"+from,args,page);
     }
 
+    // Xử lý chức năng history actors
     public List<String> distinctHistoryActors() {
         return jdbc.queryForList("SELECT DISTINCT actor FROM inventory_logs WHERE actor IS NOT NULL AND LTRIM(RTRIM(actor)) <> '' ORDER BY actor", String.class);
     }

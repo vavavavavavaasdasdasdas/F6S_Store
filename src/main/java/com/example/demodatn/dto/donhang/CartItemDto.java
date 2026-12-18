@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import java.math.BigDecimal;
 
+// DTO truyền dữ liệu giữa các tầng cho CartItemDto
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -64,6 +65,7 @@ public class CartItemDto {
     @Min(value = 1, message = "Quantity must be at least 1")
     private Integer quantity;
 
+    // Lấy dữ liệu total price
     public BigDecimal getTotalPrice() {
         if (price != null && quantity != null) {
             return price.multiply(new BigDecimal(quantity));
@@ -71,6 +73,7 @@ public class CartItemDto {
         return BigDecimal.ZERO;
     }
 
+    // Lấy dữ liệu original total price
     public BigDecimal getOriginalTotalPrice() {
         BigDecimal base = (originalPrice != null) ? originalPrice : price;
         if (base != null && quantity != null) {
@@ -79,6 +82,7 @@ public class CartItemDto {
         return BigDecimal.ZERO;
     }
 
+    // Lấy dữ liệu promotion discount total
     public BigDecimal getPromotionDiscountTotal() {
         BigDecimal orig = getOriginalTotalPrice();
         BigDecimal fin = getTotalPrice();

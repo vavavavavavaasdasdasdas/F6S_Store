@@ -3,9 +3,11 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import java.time.LocalDateTime;
+// Entity ánh xạ bảng dữ liệu ProductReview (bảng: reviews)
 @org.hibernate.annotations.DynamicUpdate
 @Entity @Table(name="reviews") @Getter @Setter
 public class ProductReview {
+ // Lấy dữ liệu masked customer name
  @Id @GeneratedValue(strategy=GenerationType.IDENTITY) private Integer id;
  @Column(name="code",length=20,nullable=false,insertable=false,updatable=false) @org.hibernate.annotations.Generated(event=org.hibernate.generator.EventType.INSERT) private String code;
  @ManyToOne(optional=false) @JoinColumn(name="product_id",nullable=false) private Product product;

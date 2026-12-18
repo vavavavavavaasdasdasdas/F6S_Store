@@ -4,9 +4,11 @@ import com.example.demodatn.util.MoneyFormat;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+// Service xử lý logic nghiệp vụ cho OrderConfirmationService
 @Service @RequiredArgsConstructor
 public class OrderConfirmationService {
     private final MoneyFormat money;
+    // Xử lý chức năng text
     public String text(Order o){
         StringBuilder s = new StringBuilder("Xác nhận đơn ").append(o.getOrderCode())
             .append("\nNgười nhận: ").append(o.getReceiverName()).append(" - ").append(o.getPhoneNumber())
@@ -20,5 +22,6 @@ public class OrderConfirmationService {
          .append("\nPhương thức: ").append(payment(o.getPaymentMethod()));
         return s.toString();
     }
+    // Xử lý thanh toán payment
     private String payment(String method){return "BANK_TRANSFER".equals(method)||"TRANSFER".equals(method)?"Chuyển khoản ngân hàng":"Thanh toán khi nhận hàng (COD)";}
 }

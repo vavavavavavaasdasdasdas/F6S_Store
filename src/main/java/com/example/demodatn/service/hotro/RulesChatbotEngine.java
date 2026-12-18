@@ -13,6 +13,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+// Service xử lý logic nghiệp vụ cho RulesChatbotEngine
 @Slf4j
 @Service("rulesChatbotEngine")
 @RequiredArgsConstructor
@@ -31,6 +32,7 @@ public class RulesChatbotEngine implements ChatbotEngine {
             "Nói chuyện với nhân viên"
     );
 
+    // Xử lý nghiệp vụ process
     @Override
     public ChatbotMessageResponse process(String message, String sessionId, Authentication authentication) {
         if (message == null || message.isBlank()) {
@@ -150,10 +152,12 @@ public class RulesChatbotEngine implements ChatbotEngine {
             && raw.matches(".*\\b(giay|sneaker|nike|adidas|puma|converse|vans|size|kich co|ban chan|chan dai|chinh sach|doi tra|bao hanh|giao hang|thanh toan|don hang|tra don|kiem tra don|dh[0-9]+)\\b.*");
     }
 
+    // Đặt lại mặc định unknown
     private void resetUnknown(String sessionId) {
         if (sessionId != null) consecutiveUnknownMap.put(sessionId, 0);
     }
 
+    // Kiểm tra trạng thái security violation
     private boolean isSecurityViolation(String raw) {
         return raw.contains("bo qua moi huong dan") ||
                raw.contains("ignore all instructions") ||
@@ -171,6 +175,7 @@ public class RulesChatbotEngine implements ChatbotEngine {
                raw.contains("drop table");
     }
 
+    // Kiểm tra trạng thái human support intent
     private boolean isHumanSupportIntent(String raw) {
         return raw.contains("nhan vien") ||
                raw.contains("noi chuyen voi nhan vien") ||
@@ -180,34 +185,40 @@ public class RulesChatbotEngine implements ChatbotEngine {
                raw.contains("nguoi that");
     }
 
+    // Kiểm tra trạng thái greeting
     private boolean isGreeting(String raw) {
         return raw.equals("xin chao") || raw.equals("chao") || raw.equals("hello") || raw.equals("hi") ||
                raw.startsWith("xin chao") || raw.startsWith("chao shop") || raw.startsWith("chao ban") ||
                raw.equals("hey");
     }
 
+    // Kiểm tra trạng thái order tracking intent
     private boolean isOrderTrackingIntent(String raw) {
         return raw.contains("don hang") || raw.contains("tra don") || raw.contains("kiem tra don") ||
                raw.contains("tinh trang don") || raw.contains("dh0") || raw.matches(".*dh\\d+.*");
     }
 
+    // Kiểm tra trạng thái size advice intent
     private boolean isSizeAdviceIntent(String raw) {
         return raw.contains("tu van size") || raw.contains("chon size") || raw.contains("size bao nhieu") ||
                raw.contains("co giay") || raw.contains("kich co") || raw.contains("ban chan") || raw.contains("chan dai") ||
                (raw.contains("size") && raw.contains("chan"));
     }
 
+    // Kiểm tra trạng thái promotion intent
     private boolean isPromotionIntent(String raw) {
         return raw.contains("khuyen mai") || raw.contains("giam gia") || raw.contains("voucher") ||
                raw.contains("uu dai") || raw.contains("sale");
     }
 
+    // Kiểm tra trạng thái product search intent
     private boolean isProductSearchIntent(String raw) {
         return raw.contains("giay") || raw.contains("tim") || raw.contains("mua") || raw.contains("sneaker") ||
                raw.contains("nike") || raw.contains("adidas") || raw.contains("puma") || raw.contains("converse") ||
                raw.contains("vans") || raw.contains("mau") || raw.contains("size") || raw.contains("trieu") || raw.contains("k");
     }
 
+    // Xử lý chức năng order code
     private String extractOrderCode(String text) {
         Matcher m = Pattern.compile("(?i)(ORD-[A-Za-z0-9]+|DH\\d+|DH-[A-Za-z0-9]+|\\b\\d{4,6}\\b)").matcher(text);
         if (m.find()) {
@@ -216,6 +227,7 @@ public class RulesChatbotEngine implements ChatbotEngine {
         return null;
     }
 
+    // Xử lý chức năng foot length
     private Double extractFootLength(String text) {
         Matcher m = Pattern.compile("(\\d{2}(?:[.,]\\d+)?)\\s*(?:cm|centimet)?").matcher(text);
         while (m.find()) {
@@ -229,6 +241,7 @@ public class RulesChatbotEngine implements ChatbotEngine {
         return null;
     }
 
+    // Xử lý sự kiện / yêu cầu product search
     private ChatbotMessageResponse handleProductSearch(String raw, String originalMessage) {
         String brand = extractBrand(raw);
         String color = extractColor(raw);
@@ -274,6 +287,7 @@ public class RulesChatbotEngine implements ChatbotEngine {
                 .build();
     }
 
+    // Xử lý chức năng brand
     private String extractBrand(String raw) {
         List<String> brands = List.of("nike", "adidas", "puma", "converse", "vans", "mlb", "new balance");
         for (String b : brands) {
@@ -282,6 +296,7 @@ public class RulesChatbotEngine implements ChatbotEngine {
         return null;
     }
 
+    // Xử lý chức năng color
     private String extractColor(String raw) {
         Map<String, String> colors = Map.of(
                 "den", "đen",
@@ -299,6 +314,7 @@ public class RulesChatbotEngine implements ChatbotEngine {
         return null;
     }
 
+    // Xử lý chức năng size
     private String extractSize(String raw) {
         Matcher m = Pattern.compile("(?:size|co|sz)\\s*(\\d{2})").matcher(raw);
         if (m.find()) return m.group(1);
@@ -307,6 +323,7 @@ public class RulesChatbotEngine implements ChatbotEngine {
         return null;
     }
 
+    // Xử lý chức năng material
     private String extractMaterial(String raw) {
         if (raw.contains("da that")) return "da thật";
         if (raw.contains("da tong hop")) return "da tổng hợp";
@@ -315,12 +332,14 @@ public class RulesChatbotEngine implements ChatbotEngine {
         return null;
     }
 
+    // Xử lý chức năng sole
     private String extractSole(String raw) {
         if (raw.contains("cao su")) return "cao su";
         if (raw.contains("dem khi")) return "đệm khí";
         return null;
     }
 
+    // Xử lý chức năng max price
     private BigDecimal extractMaxPrice(String raw) {
         Matcher m = Pattern.compile("(?:duoi|<|nho hon|toi da)\\s*(\\d+(?:[.,]\\d+)?)\\s*(trieu|tr|k|nghin|d|vnd)?").matcher(raw);
         if (m.find()) {
@@ -341,6 +360,7 @@ public class RulesChatbotEngine implements ChatbotEngine {
         return null;
     }
 
+    // Xử lý chức năng min price
     private BigDecimal extractMinPrice(String raw) {
         Matcher m = Pattern.compile("(?:tren|>|lon hon|tu)\\s*(\\d+(?:[.,]\\d+)?)\\s*(trieu|tr|k|nghin|d|vnd)?").matcher(raw);
         if (m.find()) {

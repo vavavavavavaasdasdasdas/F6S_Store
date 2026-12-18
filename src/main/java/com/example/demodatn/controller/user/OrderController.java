@@ -33,6 +33,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+// Controller xử lý yêu cầu web cho OrderController
 @Controller
 public class OrderController {
 
@@ -73,11 +74,13 @@ public class OrderController {
         this.pricingService=pricingService;
     }
 
+    // Lấy dữ liệu customer
     private Customer getCustomer(Principal principal) {
         if (principal == null) return null;
         return customerRepository.findByUser_Username(principal.getName()).orElse(null);
     }
 
+    // Xử lý thanh toán page (URL: /checkout)
     @GetMapping("/checkout")
     public String checkoutPage(Model model, HttpSession session, Principal principal, RedirectAttributes redirectAttributes) {
         List<CartItemDto> cart = (List<CartItemDto>) session.getAttribute("cart");
@@ -170,6 +173,7 @@ public class OrderController {
         return "user/thanh-toan";
     }
 
+    // Xử lý thanh toán vouchers (URL: /checkout/vouchers)
     @GetMapping("/checkout/vouchers")
     @ResponseBody
     public ResponseEntity<?> checkoutVouchers(HttpSession session, Principal principal) {
@@ -179,6 +183,7 @@ public class OrderController {
         catch(IllegalArgumentException ex){return ResponseEntity.badRequest().body(Map.of("message",ex.getMessage()));}
     }
 
+    // Xử lý thanh toán preview (URL: /checkout/preview)
     @PostMapping("/checkout/preview")
     @ResponseBody
     public ResponseEntity<?> checkoutPreview(@ModelAttribute CheckoutRequest request, BindingResult errors,
@@ -193,6 +198,7 @@ public class OrderController {
         } catch(IllegalArgumentException ex){return ResponseEntity.badRequest().body(Map.of("message",ex.getMessage()));}
     }
     
+    // Kiểm tra hợp lệ dữ liệu voucher (URL: /checkout/validate-voucher-ajax)
     @PostMapping("/checkout/validate-voucher-ajax")
     @ResponseBody
     public ResponseEntity<?> validateVoucher(@RequestParam String code,@ModelAttribute com.example.demodatn.dto.donhang.DeliveryAddressForm address,org.springframework.validation.BindingResult errors,HttpSession session,Principal principal) {
@@ -203,6 +209,7 @@ public class OrderController {
         catch(IllegalArgumentException ex){return ResponseEntity.badRequest().body(Map.of("message",ex.getMessage()));}
     }
 
+    // Xử lý chức năng order (URL: /checkout/place)
     @PostMapping("/checkout/place")
     public String placeOrder(@Valid @ModelAttribute("checkoutRequest") CheckoutRequest request, BindingResult result, 
                            HttpSession session, Principal principal, RedirectAttributes redirectAttributes, Model model,
@@ -263,6 +270,7 @@ public class OrderController {
 
     @org.springframework.beans.factory.annotation.Autowired private com.example.demodatn.util.Pagination pagination;
 
+    // Xử lý chức năng history (URL: /orders)
     @GetMapping("/orders")
     public String history(Principal principal,
                           @RequestParam(defaultValue="") String q,
@@ -319,6 +327,7 @@ public class OrderController {
 
     @org.springframework.beans.factory.annotation.Autowired private OrderStatusService statuses;
 
+    // Hủy cancel (URL: /orders/{id}/cancel)
     @PostMapping("/orders/{id}/cancel")
     public String cancel(@PathVariable Integer id,Principal principal,RedirectAttributes flash) {
         try { statuses.cancelByCustomer(id,principal.getName()); flash.addFlashAttribute("message","Đã hủy đơn hàng. Hàng đã trừ được hoàn kho một lần."); }
@@ -326,6 +335,7 @@ public class OrderController {
         return "redirect:/orders/"+id;
     }
 
+    // Xử lý chức năng invoice (URL: /orders/{id}/hoa-don)
     @org.springframework.beans.factory.annotation.Autowired private com.example.demodatn.repository.donhang.InvoiceRepository invoices;
     @GetMapping("/orders/{id}/hoa-don")
     public String invoice(@PathVariable Integer id,Principal principal,Model model) {
@@ -334,6 +344,7 @@ public class OrderController {
         model.addAttribute("order",order);model.addAttribute("invoice",invoice);return "user/hoa-don";
     }
 
+    // Xem chi tiết detail (URL: /orders/{id})
     @GetMapping("/orders/{id}")
     public String detail(@PathVariable Integer id, Principal principal, Model model) {
         Order order = customerOrder(id,principal);
@@ -344,6 +355,7 @@ public class OrderController {
         return "user/chi-tiet-don-hang";
     }
 
+    // Xử lý chức năng order
     private Order customerOrder(Integer id, Principal principal) {
         Order order = orderRepository.findById(id).orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND));
         Customer customer = getCustomer(principal);
@@ -352,6 +364,7 @@ public class OrderController {
         return order;
     }
 
+    // Xử lý chức năng success (URL: /orders/success/{id})
     @GetMapping("/orders/success/{id}")
     public String orderSuccess(@PathVariable Integer id, Principal principal, HttpSession session, Model model) {
         Order order;

@@ -7,6 +7,7 @@ import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.*;
 import org.springframework.data.repository.query.Param;
 
+// Repository truy vấn cơ sở dữ liệu cho PosHeldOrderRepository
 public interface PosHeldOrderRepository extends JpaRepository<PosHeldOrder,Long> {
     long countByStaffUser_IdAndOrderTypeAndExpiresAtAfter(Integer staffId,String orderType,LocalDateTime now);
     long countByStaffUser_IdAndExpiresAtAfter(Integer staffId,LocalDateTime now);

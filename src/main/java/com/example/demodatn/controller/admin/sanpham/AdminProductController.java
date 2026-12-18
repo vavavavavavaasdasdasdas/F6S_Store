@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+// Controller xử lý yêu cầu web cho AdminProductController
 @Controller @RequestMapping("/admin/products-crud") @RequiredArgsConstructor
 public class AdminProductController {
     private final AdminCatalogService catalog;
@@ -33,6 +34,7 @@ public class AdminProductController {
     private final com.example.demodatn.repository.sanpham.ColorRepository colors;
     @org.springframework.beans.factory.annotation.Value("${shop.low-stock-threshold:10}") private int lowStockThreshold;
 
+    // Hiển thị danh sách list
     @GetMapping
     public String list(@RequestParam(defaultValue="") String keyword,@RequestParam(required=false) Integer categoryId,
                        @RequestParam(required=false) Boolean status,@RequestParam(required=false) String stockStatus,
@@ -47,8 +49,10 @@ public class AdminProductController {
         model.addAttribute("activeFilterCount",(keyword.isBlank()?0:1)+(categoryId==null?0:1)+(status==null?0:1)+(hasStockFilter?1:0));
         return "admin/san-pham/danh-sach";
     }
+    // Tạo mới create (URL: /create)
     @GetMapping("/create")
     public String create(Model model) { model.addAttribute("product",new AdminProductForm()); return form(model); }
+    // Mở form chỉnh sửa edit (URL: /edit/{id})
     @GetMapping("/edit/{id}")
     public String edit(@PathVariable Integer id, Model model) {
         Product product=catalog.product(id);
@@ -59,6 +63,7 @@ public class AdminProductController {
         form.setCategoryId(product.getCategory()==null?null:product.getCategory().getId()); form.setStatus(product.getStatus());
         model.addAttribute("product",form); return form(model);
     }
+    // Xem chi tiết view (URL: /view/{id})
     @GetMapping("/view/{id}")
     public String view(@PathVariable Integer id,@RequestParam(defaultValue="0") String page,
                        @RequestParam(required=false) Integer sizeId,@RequestParam(required=false) Integer colorId,
@@ -85,6 +90,7 @@ public class AdminProductController {
         model.addAttribute("stock",stock);model.addAttribute("threshold",lowStockThreshold);
         return "admin/san-pham/chi-tiet";
     }
+    // Xử lý chức năng variants (URL: /{id}/variants)
     @GetMapping("/{id}/variants")
     public String productVariants(@PathVariable Integer id, jakarta.servlet.http.HttpServletRequest request) {
         String qs = request.getQueryString();
@@ -101,6 +107,7 @@ public class AdminProductController {
         });
         return "redirect:" + builder.build().encode().toUriString();
     }
+    // Lưu thông tin save (URL: /save)
     @PostMapping("/save")
     public String save(@Valid @ModelAttribute("product") AdminProductForm product, BindingResult result,
                        jakarta.servlet.http.HttpServletRequest request, Model model, RedirectAttributes flash) {
@@ -157,6 +164,7 @@ public class AdminProductController {
         if(product.getId()!=null) {var stored=catalog.product(product.getId());product.setImageUrl(stored.getImageUrl());product.setCode(stored.getCode());} else product.setCode(null);
         return form(model);
     }
+    // Cập nhật trạng thái status (URL: /status/{id})
     @PostMapping("/status/{id}")
     public Object status(@PathVariable Integer id,@RequestParam boolean selling,
                          jakarta.servlet.http.HttpServletRequest request,RedirectAttributes flash) {
@@ -178,12 +186,14 @@ public class AdminProductController {
         flash.addFlashAttribute("message",msg);
         return "redirect:/admin/products-crud/view/"+id;
     }
+    // Xóa delete (URL: /delete/{id})
     @RequestMapping(value = "/delete/{id}", method = {RequestMethod.GET, RequestMethod.POST, RequestMethod.DELETE})
     public void delete(@PathVariable Integer id) {
         throw new ResponseStatusException(
                 HttpStatus.METHOD_NOT_ALLOWED,
                 "Không được xóa sản phẩm. Hãy dùng công tắc bật/tắt trạng thái bán.");
     }
+    // Xử lý chức năng form
     private String form(Model model) {
         AdminProductForm form=(AdminProductForm)model.getAttribute("product");
         model.addAttribute("productImages", form.getId()==null ? java.util.List.of() : gallery.list(form.getId()));

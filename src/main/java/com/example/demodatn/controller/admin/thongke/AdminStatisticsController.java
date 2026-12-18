@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class AdminStatisticsController {
 
+    // Xử lý chức năng old
     @GetMapping({"/admin/statistics", "/admin/statistics/**", "/admin/reports", "/admin/reports/**"})
     public String redirectOld(HttpServletRequest request) {
         String qs = request.getQueryString();

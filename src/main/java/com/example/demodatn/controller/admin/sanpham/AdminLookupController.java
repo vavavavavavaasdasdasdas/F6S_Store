@@ -27,6 +27,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.util.ArrayList;
 import java.util.List;
 
+// Controller xử lý yêu cầu web cho AdminLookupController
 @Controller
 @RequestMapping("/admin/{kind:categories|sizes|materials|danh-muc|size|chat-lieu}")
 @RequiredArgsConstructor
@@ -38,6 +39,7 @@ public class AdminLookupController {
     private final com.example.demodatn.repository.sanpham.ProductVariantRepository variants;
     private final com.example.demodatn.util.Pagination pagination;
 
+    // Xử lý chức năng kind
     private String normalizeKind(String kind) {
         if ("danh-muc".equals(kind)) return "categories";
         if ("size".equals(kind)) return "sizes";
@@ -45,6 +47,7 @@ public class AdminLookupController {
         return kind;
     }
 
+    // Xử lý chức năng common
     @ModelAttribute
     public void common(@PathVariable String kind, Model model) {
         String k = normalizeKind(kind);
@@ -52,6 +55,7 @@ public class AdminLookupController {
         model.addAttribute("lookupTitle", "sizes".equals(k) ? "Kích cỡ" : ("materials".equals(k) ? "Chất liệu" : "Thương hiệu"));
     }
 
+    // Hiển thị danh sách list
     @GetMapping
     public String list(@PathVariable String kind,
                        @RequestParam(defaultValue = "0") String page,
@@ -132,12 +136,14 @@ public class AdminLookupController {
         return "admin/danh-muc-kich-co/danh-sach";
     }
 
+    // Tạo mới create (URL: /create)
     @GetMapping("/create")
     public String create(@PathVariable String kind, Model model) {
         model.addAttribute("lookup", new LookupForm());
         return "admin/danh-muc-kich-co/bieu-mau";
     }
 
+    // Mở form chỉnh sửa edit (URL: /edit/{id})
     @GetMapping("/edit/{id}")
     public String edit(@PathVariable String kind, @PathVariable Integer id, Model model) {
         String k = normalizeKind(kind);
@@ -161,6 +167,7 @@ public class AdminLookupController {
         return "admin/danh-muc-kich-co/bieu-mau";
     }
 
+    // Lưu thông tin save (URL: /save)
     @PostMapping("/save")
     public String save(@PathVariable String kind,
                        @Valid @ModelAttribute("lookup") LookupForm form,
@@ -184,6 +191,7 @@ public class AdminLookupController {
         return "admin/danh-muc-kich-co/bieu-mau";
     }
 
+    // Bật/tắt trạng thái status (URL: /toggle-status/{id})
     @PostMapping("/toggle-status/{id}")
     public Object toggleStatus(@PathVariable String kind, @PathVariable Integer id,
                                @RequestParam(required = false) Boolean active,
@@ -242,11 +250,13 @@ public class AdminLookupController {
         return "redirect:/admin/" + k;
     }
 
+    // Xử lý chức năng delete method (URL: /delete/{id})
     @RequestMapping(value = "/delete/{id}", method = {RequestMethod.GET, RequestMethod.DELETE})
     public void rejectDeleteMethod(@PathVariable String kind, @PathVariable Integer id) {
         throw new ResponseStatusException(HttpStatus.METHOD_NOT_ALLOWED, "Phương thức xóa không được hỗ trợ.");
     }
 
+    // Xóa delete (URL: /delete/{id})
     @PostMapping("/delete/{id}")
     public void delete(@PathVariable String kind, @PathVariable Integer id) {
         throw new ResponseStatusException(HttpStatus.METHOD_NOT_ALLOWED, "Chức năng xóa đã chuyển thành tắt hoạt động.");

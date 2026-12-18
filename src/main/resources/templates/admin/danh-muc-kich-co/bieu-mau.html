@@ -1,49 +1,96 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/bo-cuc/bo-cuc-quan-tri :: layout(~{::section})}">
-<body>
-<section class="catalog-page">
-    <div class="admin-heading">
+<!-- Liên kết trang: /admin/{kind:categories|sizes|materials|danh-muc|size|chat-lieu}/create, /admin/{kind:categories|sizes|materials|danh-muc|size|chat-lieu}/edit/{id}, /admin/{kind:categories|sizes|materials|danh-muc|size|chat-lieu}/save ... -->
+<!-- Controller: AdminLookupController, AdminSoleController -->
+<html
+  lang="vi"
+  xmlns:th="http://www.thymeleaf.org"
+  th:replace="~{fragments/bo-cuc/bo-cuc-quan-tri :: layout(~{::section})}">
+  <body>
+    <section class="catalog-page">
+      <!-- Tiêu đề trang và nút thao tác chính -->
+      <div class="admin-heading">
         <div>
-
-            <h1 th:text="(${lookup.id == null} ? 'Thêm ' : 'Sửa ') + ${lookupTitle.toLowerCase()}"></h1>
-
+          <h1 th:text="(${lookup.id == null} ? 'Thêm ' : 'Sửa ') + ${lookupTitle.toLowerCase()}">
+          </h1>
         </div>
-    </div>
-    <form class="admin-panel catalog-form catalog-form-narrow" method="post"
-          th:action="@{/admin/{kind}/save(kind=${kind})}" th:object="${lookup}" novalidate data-admin-form>
-        <input type="hidden" th:field="*{id}"><div class="catalog-field"><label for="object-code">Mã</label><input id="object-code" class="form-control" readonly th:value="${lookup.code}" placeholder="Tự động tạo khi lưu"></div>
-        <p class="form-message" role="alert" hidden></p>
-
+      </div>
+      <!-- Biểu mẫu nhập và gửi dữ liệu -->
+      <form
+        class="admin-panel catalog-form catalog-form-narrow"
+        method="post"
+        th:action="@{/admin/{kind}/save(kind=${kind})}"
+        th:object="${lookup}"
+        novalidate
+        data-admin-form>
+        <input type="hidden" th:field="*{id}">
         <div class="catalog-field">
-            <label for="value">
-                <span th:text="${kind == 'sizes' ? 'Kích cỡ' : (kind == 'materials' ? 'Tên chất liệu' : (kind == 'soles' ? 'Tên đế giày' : 'Tên thương hiệu'))}"></span>
-                <span class="text-danger">*</span>
-            </label>
-            <input class="form-control" type="text" id="value" th:field="*{value}" required
-                   th:maxlength="${kind == 'sizes' ? 10 : 100}"
-                   th:attr="inputmode=${kind == 'sizes' ? 'decimal' : null},pattern=${kind == 'sizes' ? '[0-9]+(\.[0-9]+)?' : null},oninput=${kind == 'sizes' ? 'this.value=this.value.replace(/[^0-9.]/g,'''')' : null}"
-                   th:placeholder="${kind == 'sizes' ? 'Ví dụ: 38, 39, 40, 41...' : (kind == 'materials' ? 'Ví dụ: Da thật, Vải canvas...' : (kind == 'soles' ? 'Ví dụ: Cao su, EVA, PU...' : 'Ví dụ: Nike, Adidas...'))}"
-                   aria-describedby="value-error" autofocus>
-            <p class="field-error text-danger small mt-1" id="value-error" aria-live="polite">
-                <span th:if="${#fields.hasErrors('value')}" th:errors="*{value}"></span>
-            </p>
+          <label for="object-code">
+            Mã
+          </label>
+          <input
+            id="object-code"
+            class="form-control"
+            readonly
+            th:value="${lookup.code}"
+            placeholder="Tự động tạo khi lưu">
         </div>
-
+        <p class="form-message" role="alert" hidden>
+        </p>
+        <div class="catalog-field">
+          <label for="value">
+            <span
+              th:text="${kind == 'sizes' ? 'Kích cỡ' : (kind == 'materials' ? 'Tên chất liệu' : (kind == 'soles' ? 'Tên đế giày' : 'Tên thương hiệu'))}">
+            </span>
+            <span class="text-danger">
+              *
+            </span>
+          </label>
+          <input
+            class="form-control"
+            type="text"
+            id="value"
+            th:field="*{value}"
+            required
+            th:maxlength="${kind == 'sizes' ? 10 : 100}"
+            th:attr="inputmode=${kind == 'sizes' ? 'decimal' : null},pattern=${kind == 'sizes' ? '[0-9]+(\.[0-9]+)?' : null},oninput=${kind == 'sizes' ? 'this.value=this.value.replace(/[^0-9.]/g,'''')' : null}"
+            th:placeholder="${kind == 'sizes' ? 'Ví dụ: 38, 39, 40, 41...' : (kind == 'materials' ? 'Ví dụ: Da thật, Vải canvas...' : (kind == 'soles' ? 'Ví dụ: Cao su, EVA, PU...' : 'Ví dụ: Nike, Adidas...'))}"
+            aria-describedby="value-error"
+            autofocus>
+          <p class="field-error text-danger small mt-1" id="value-error" aria-live="polite">
+            <span th:if="${#fields.hasErrors('value')}" th:errors="*{value}">
+            </span>
+          </p>
+        </div>
         <input type="hidden" th:if="${lookup.id == null}" name="status" value="true">
         <div class="catalog-field" th:if="${lookup.id != null}">
-            <label for="status">Trạng thái hiển thị</label>
-            <select class="form-select" id="status" th:field="*{status}">
-                <option value="true">Đang hiển thị (Hoạt động)</option>
-                <option value="false">Đang ẩn (Ngừng hoạt động)</option>
-            </select>
-            <small class="text-muted d-block mt-1">Khi chuyển sang trạng thái Ẩn, mục này không còn trong lựa chọn tạo mới; dữ liệu đang sử dụng vẫn giữ tên.</small>
+          <label for="status">
+            Trạng thái hiển thị
+          </label>
+          <select class="form-select" id="status" th:field="*{status}">
+            <option value="true">
+              Đang hiển thị (Hoạt động)
+            </option>
+            <option value="false">
+              Đang ẩn (Ngừng hoạt động)
+            </option>
+          </select>
+          <small class="text-muted d-block mt-1">
+            Khi chuyển sang trạng thái Ẩn, mục này không còn trong lựa chọn tạo mới; dữ liệu đang sử
+            dụng vẫn giữ tên.
+          </small>
         </div>
-
         <div class="catalog-form-actions mt-4" style="display:flex; gap:12px;">
-            <button type="submit" class="btn btn-primary" th:text="(${lookup.id == null} ? 'Thêm mới' : 'Cập nhật')" data-add-icon></button>
-            <a class="btn btn-outline-secondary" th:href="@{/admin/{kind}(kind=${kind})}">Quay lại danh sách</a>
+          <button
+            type="submit"
+            class="btn btn-primary"
+            th:text="(${lookup.id == null} ? 'Thêm mới' : 'Cập nhật')"
+            data-add-icon>
+          </button>
+          <a class="btn btn-outline-secondary" th:href="@{/admin/{kind}(kind=${kind})}">
+            Quay lại danh sách
+          </a>
         </div>
-    </form>
-</section>
-</body>
+      </form>
+    </section>
+  </body>
 </html>

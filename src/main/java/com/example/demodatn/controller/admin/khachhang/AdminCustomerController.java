@@ -23,6 +23,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+// Controller xử lý yêu cầu web cho AdminCustomerController
 @Controller
 @RequestMapping("/admin/customers")
 @RequiredArgsConstructor
@@ -38,6 +39,7 @@ public class AdminCustomerController {
 
     private final com.example.demodatn.util.Pagination pagination;
 
+    // Hiển thị danh sách list
     @GetMapping
     public String list(@RequestParam(defaultValue="") String keyword,
                        @RequestParam(required=false) Boolean status,
@@ -86,6 +88,7 @@ public class AdminCustomerController {
         model.addAttribute("currentUsername", principal != null ? principal.getName() : "");
         return "admin/khach-hang/danh-sach";
     }
+    // Tạo mới create (URL: /create)
     @GetMapping("/create")
     public String create(Model model) {
         var dto = new CustomerDto();
@@ -95,6 +98,7 @@ public class AdminCustomerController {
         model.addAttribute("customer", dto);
         return "admin/khach-hang/bieu-mau";
     }
+    // Mở form chỉnh sửa edit (URL: /edit/{id})
     @GetMapping("/edit/{id}")
     public String edit(@PathVariable Integer id,Model model) {
         var item=people.customer(id);var form=new CustomerDto();BeanUtils.copyProperties(item,form);
@@ -133,6 +137,7 @@ public class AdminCustomerController {
         form.setDefaultAddressIndex(defaultIdx);
         model.addAttribute("customer",form);return "admin/khach-hang/bieu-mau";
     }
+    // Xem chi tiết detail (URL: /detail/{id})
     @GetMapping("/detail/{id}")
     public String detail(@PathVariable Integer id,@RequestParam(defaultValue="0") String page,Model model) {
         var item=people.customer(id);model.addAttribute("person",item);model.addAttribute("self",people.isSelf(item.getUser()));
@@ -144,6 +149,7 @@ public class AdminCustomerController {
         model.addAttribute("shippingAddresses",shippingAddresses.findByCustomer_IdOrderBySlotAsc(id));
         return "admin/khach-hang/chi-tiet";
     }
+    // Tạo mới address (URL: /{customerId}/addresses/create)
     @GetMapping("/{customerId}/addresses/create")
     public String createAddress(@PathVariable("customerId") Integer id,Model model,RedirectAttributes flash) {
         var person=people.customer(id);
@@ -151,13 +157,16 @@ public class AdminCustomerController {
         var form=new com.example.demodatn.dto.khachhang.ShippingAddressForm();form.setReceiverName(person.getFullName());form.setPhone(person.getPhone());
         model.addAttribute("addressForm",form);return addressForm(id,model);
     }
+    // Mở form chỉnh sửa address (URL: /{customerId}/addresses/{addressId}/edit)
     @GetMapping("/{customerId}/addresses/{addressId}/edit")
     public String editAddress(@PathVariable("customerId") Integer id,@PathVariable Integer addressId,Model model) {
         var address=addressService.ownedForCustomer(id,addressId);var form=new com.example.demodatn.dto.khachhang.ShippingAddressForm();
         form.setId(addressId);form.setReceiverName(address.getReceiverName());form.setPhone(address.getPhone());form.setAddress(address.getAddress());form.setStreetAddress(address.getDisplayStreetAddress());form.setProvinceId(address.getProvince()==null?null:address.getProvince().getId());form.setWardId(address.getWard()==null?null:address.getWard().getId());form.setLatitude(address.getLatitude());form.setLongitude(address.getLongitude());form.setCoordinateSource(address.getCoordinateSource());form.setMakeDefault(address.isDefaultAddress());
         model.addAttribute("addressForm",form);return addressForm(id,model);
     }
+    // Xử lý chức năng form
     private String addressForm(Integer id,Model model){model.addAttribute("person",people.customer(id));return "admin/khach-hang/dia-chi";}
+    // Lưu thông tin address (URL: /{customerId}/addresses/save)
     @PostMapping("/{customerId}/addresses/save")
     public String saveAddress(@PathVariable("customerId") Integer id,@Valid @ModelAttribute("addressForm") com.example.demodatn.dto.khachhang.ShippingAddressForm form,BindingResult errors,Model model,RedirectAttributes flash) {
         if(!errors.hasErrors())try{addressService.saveForCustomer(id,form);flash.addFlashAttribute("message","Đã lưu địa chỉ nhận hàng.");return "redirect:/admin/customers/detail/"+id;}
@@ -165,10 +174,13 @@ public class AdminCustomerController {
         catch(DataIntegrityViolationException ex){errors.rejectValue("address","changed","Địa chỉ vừa thay đổi hoặc đã đủ 3 địa chỉ. Tải lại rồi thử lại.");}
         return addressForm(id,model);
     }
+    // Xử lý chức năng address (URL: /{customerId}/addresses/{addressId}/default)
     @PostMapping("/{customerId}/addresses/{addressId}/default")
     public String defaultAddress(@PathVariable("customerId") Integer id,@PathVariable Integer addressId,RedirectAttributes flash){addressService.makeDefaultForCustomer(id,addressId);flash.addFlashAttribute("message","Đã đặt địa chỉ mặc định.");return "redirect:/admin/customers/detail/"+id;}
+    // Xóa address (URL: /{customerId}/addresses/{addressId}/delete)
     @PostMapping("/{customerId}/addresses/{addressId}/delete")
     public String deleteAddress(@PathVariable("customerId") Integer id,@PathVariable Integer addressId,RedirectAttributes flash){addressService.deleteForCustomer(id,addressId);flash.addFlashAttribute("message","Đã xóa địa chỉ. Địa chỉ mặc định đã được cập nhật nếu cần.");return "redirect:/admin/customers/detail/"+id;}
+    // Lưu thông tin save (URL: /save)
     @PostMapping("/save")
     public String save(@Valid @ModelAttribute("customer") CustomerDto form,BindingResult errors,Model model,RedirectAttributes flash) {
         if (!form.hasAddressBlocks()) {
@@ -205,6 +217,7 @@ public class AdminCustomerController {
         }
         return "admin/khach-hang/bieu-mau";
     }
+    // Cập nhật trạng thái status (URL: /status/{id})
     @PostMapping("/status/{id}")
     public Object status(@PathVariable Integer id,@RequestParam boolean enabled,
                          jakarta.servlet.http.HttpServletRequest request,RedirectAttributes flash) {
@@ -233,12 +246,14 @@ public class AdminCustomerController {
         }
         return "redirect:/admin/customers/detail/"+id;
     }
+    // Xóa delete (URL: /delete/{id})
     @PostMapping("/delete/{id}")
     public void delete(@PathVariable Integer id) {
         throw new org.springframework.web.server.ResponseStatusException(
                 org.springframework.http.HttpStatus.METHOD_NOT_ALLOWED,
                 "Chức năng xóa đã chuyển thành tắt hoạt động.");
     }
+    // Gửi thông báo / dữ liệu account (URL: /{id}/send-account)
     @PostMapping("/{id}/send-account")
     public String sendAccount(@PathVariable Integer id,@RequestParam(defaultValue="false") boolean confirmed,RedirectAttributes flash) {
         try {var result=accounts.resend("customers",id,confirmed);flash.addFlashAttribute(result.sent()?"message":"warning",result.message());}

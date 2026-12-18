@@ -122,6 +122,7 @@ public class PasswordResetService {
         }
     }
 
+    // Xử lý chức năng resolve
     private Optional<ResetTarget> resolve(String identifier) {
         List<User> candidates;
         if (identifier.contains("@")) {
@@ -136,22 +137,26 @@ public class PasswordResetService {
                 .findFirst();
     }
 
+    // Xử lý chức năng of
     private String emailOf(User user) {
         return users.customerEmails(user.getId()).stream().filter(e -> e != null && !e.isBlank()).findFirst()
                 .or(() -> users.employeeEmails(user.getId()).stream().filter(e -> e != null && !e.isBlank()).findFirst())
                 .orElse(user.getEmail() != null && !user.getEmail().isBlank() ? user.getEmail() : null);
     }
 
+    // Xử lý chức năng name
     private String displayName(User user) {
         return user.getFullName() != null && !user.getFullName().isBlank() ? user.getFullName() : user.getUsername();
     }
 
+    // Tạo mới token
     private String createToken(User user, Instant expiry) {
         String payload = user.getId() + ":" + expiry.getEpochSecond() + ":" + fingerprint(user.getPassword());
         String encoded = Base64.getUrlEncoder().withoutPadding().encodeToString(payload.getBytes(StandardCharsets.UTF_8));
         return encoded + "." + Base64.getUrlEncoder().withoutPadding().encodeToString(hmac(encoded));
     }
 
+    // Xử lý chức năng hmac
     private byte[] hmac(String data) {
         try {
             Mac mac = Mac.getInstance("HmacSHA256");
@@ -162,6 +167,7 @@ public class PasswordResetService {
         }
     }
 
+    // Xử lý chức năng fingerprint
     private static String fingerprint(String passwordHash) {
         try {
             byte[] digest = MessageDigest.getInstance("SHA-256").digest(String.valueOf(passwordHash).getBytes(StandardCharsets.UTF_8));

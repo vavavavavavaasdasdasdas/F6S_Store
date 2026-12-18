@@ -2,6 +2,7 @@ package com.example.demodatn.entity.sanpham;
 import jakarta.persistence.*;
 import lombok.*;
 
+// Entity ánh xạ bảng dữ liệu Size (bảng: sizes)
 @Entity
 @Table(name = "sizes")
 @Data

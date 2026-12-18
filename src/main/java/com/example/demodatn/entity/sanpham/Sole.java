@@ -3,6 +3,7 @@ package com.example.demodatn.entity.sanpham;
 import jakarta.persistence.*;
 import lombok.*;
 
+// Entity ánh xạ bảng dữ liệu Sole (bảng: soles)
 @Entity @Table(name="soles")
 @Getter @Setter @NoArgsConstructor
 public class Sole {

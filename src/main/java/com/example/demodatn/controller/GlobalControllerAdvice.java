@@ -9,18 +9,21 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 
 import java.util.List;
 
+// Controller xử lý yêu cầu web cho GlobalControllerAdvice
 @ControllerAdvice(basePackages = "com.example.demodatn")
 @RequiredArgsConstructor
 public class GlobalControllerAdvice {
 
     private final CategoryRepository categoryRepository;
 
+    // Kiểm tra trạng thái api request
     private static boolean isApiRequest(HttpServletRequest request) {
         if (request == null) return false;
         String path = request.getRequestURI().substring(request.getContextPath().length());
         return path.startsWith("/api/") || path.startsWith("/admin/support-chat");
     }
 
+    // Lấy dữ liệu global categories
     @ModelAttribute("globalCategories")
     public Object getGlobalCategories(HttpServletRequest request) {
         if (isApiRequest(request)) return List.of();

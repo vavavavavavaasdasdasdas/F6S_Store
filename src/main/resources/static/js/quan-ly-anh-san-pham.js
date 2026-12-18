@@ -1,3 +1,4 @@
+// File JavaScript xử lý tương tác giao diện: quan-ly-anh-san-pham.js
 (() => {
   const manager = document.querySelector('[data-image-manager]');
   if (!manager) return;
@@ -6,7 +7,9 @@
   const counter = manager.querySelector('[data-image-count]'), form = manager.closest('form');
   let rows = [...list.children].map(el => ({el,id:el.dataset.imageId,main:el.dataset.main==='true'}));
   const removed = new Set();
+  // Xử lý chức năng hidden
   function hidden(name,value) { const field=document.createElement('input');field.type='hidden';field.name=name;field.value=value;fields.append(field); }
+  // Đồng bộ dữ liệu sync
   function sync() {
     const files=new DataTransfer();const uploads=rows.filter(r=>r.file);uploads.forEach(r=>files.items.add(r.file));input.files=files.files;
     if(rows.length && !rows.some(r=>r.main)) rows[0].main=true;

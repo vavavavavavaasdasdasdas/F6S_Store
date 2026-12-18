@@ -10,14 +10,17 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
 
+// Service xử lý logic nghiệp vụ cho ColorService
 @Service @RequiredArgsConstructor
 public class ColorService {
     private final ColorRepository colors;
     private final ProductVariantRepository variants;
 
+    // Lấy dữ liệu get
     public Color get(Integer id) {
         return colors.findById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Không tìm thấy màu sắc."));
     }
+    // Lưu thông tin save
     @Transactional
     public Color save(LookupForm form) {
         String name=com.example.demodatn.util.VietnameseText.clean(form.getValue());
@@ -31,10 +34,12 @@ public class ColorService {
         color.setName(name);color.setStatus(Boolean.TRUE.equals(form.getStatus()));
         return colors.saveAndFlush(color);
     }
+    // Bật/tắt trạng thái toggle
     @Transactional
     public void toggle(Integer id) {
         Color color=get(id);color.setStatus(!Boolean.TRUE.equals(color.getStatus()));colors.saveAndFlush(color);
     }
+    // Xóa delete
     @Transactional
     public String delete(Integer id) {
         Color color=get(id);long count=variants.colorUsage().stream().filter(r->((Number)r.get("colorId")).intValue()==id).mapToLong(r->((Number)r.get("usageCount")).longValue()).sum();

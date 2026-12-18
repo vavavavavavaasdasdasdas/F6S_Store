@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 
+// Service xử lý logic nghiệp vụ cho ChatbotRetentionJob
 @Slf4j
 @Component
 @RequiredArgsConstructor

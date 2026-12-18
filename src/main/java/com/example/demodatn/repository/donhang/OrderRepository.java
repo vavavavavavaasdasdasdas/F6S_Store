@@ -2,6 +2,7 @@ package com.example.demodatn.repository.donhang;
 import com.example.demodatn.entity.donhang.Order;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+// Repository truy vấn cơ sở dữ liệu cho OrderRepository
 public interface OrderRepository extends JpaRepository<Order, Integer>, org.springframework.data.jpa.repository.JpaSpecificationExecutor<Order> {
     java.util.Optional<Order> findByOrderCode(String orderCode);
     java.util.Optional<Order> findByPaymentReference(String paymentReference);

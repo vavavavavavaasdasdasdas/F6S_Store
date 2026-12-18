@@ -9,6 +9,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
+// Repository truy vấn cơ sở dữ liệu cho ChatMessageRepository
 @Repository
 public interface ChatMessageRepository extends JpaRepository<ChatMessage, Long> {
 

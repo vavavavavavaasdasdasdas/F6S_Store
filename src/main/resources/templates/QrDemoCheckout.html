@@ -1,11 +1,19 @@
 <!DOCTYPE html>
+<!-- Giao diện template: QrDemoCheckout -->
 <html lang="vi">
-<head>
+  <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Thanh toán QR</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+    <title>
+      Thanh toán QR
+    </title>
+    <!-- Mã JavaScript xử lý tương tác -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js">
+    </script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Manrope:wght@700;800&display=swap"
+      rel="stylesheet">
+    <!-- Định dạng CSS cho trang -->
     <style>
         :root{
             color-scheme:light;
@@ -459,64 +467,119 @@
             .qr-side{border-right:0;border-bottom:1px solid var(--line);padding:30px 24px}
             .detail-side{padding:28px 24px}
         }
+    
     </style>
-</head>
-<body>
-<main class="payment-shell">
-    <header class="hero">
+  </head>
+  <body>
+    <!-- Nội dung chính của trang -->
+    <main class="payment-shell">
+      <!-- Phần đầu trang -->
+      <header class="hero">
         <div class="brand-block">
-            <div class="brand-row">
-                <div class="brand-icon" id="brandIcon"></div>
-                <div>
-                    <div class="gateway-chip" id="gatewayMark">QR PAYMENT</div>
-                    <h1 id="gatewayTitle">Thanh toán QR</h1>
-                    <p class="order-ref" id="orderRef">Đang tạo mã giao dịch...</p>
-                </div>
+          <div class="brand-row">
+            <div class="brand-icon" id="brandIcon">
             </div>
+            <div>
+              <div class="gateway-chip" id="gatewayMark">
+                QR PAYMENT
+              </div>
+              <h1 id="gatewayTitle">
+                Thanh toán QR
+              </h1>
+              <p class="order-ref" id="orderRef">
+                Đang tạo mã giao dịch...
+              </p>
+            </div>
+          </div>
         </div>
         <div class="amount-block">
-            <span class="amount-label">Số tiền cần thanh toán</span>
-            <div class="amount" id="amount">—</div>
+          <span class="amount-label">
+            Số tiền cần thanh toán
+          </span>
+          <div class="amount" id="amount">
+            —
+          </div>
         </div>
-    </header>
-
-    <section class="body">
+      </header>
+      <section class="body">
         <section class="qr-side">
-            <div class="timer" id="qrTimer">Còn hiệu lực 15:00</div>
-            <div class="qr-frame" id="qrFrame">
-                <div class="scan-line"></div>
-                <div id="qrContent">
-                    <div class="qr-loading"><span class="spinner"></span>Đang tạo mã QR...</div>
-                </div>
+          <div class="timer" id="qrTimer">
+            Còn hiệu lực 15:00
+          </div>
+          <div class="qr-frame" id="qrFrame">
+            <div class="scan-line">
             </div>
-            <div class="qr-error" id="qrError"></div>
-            <div class="qr-caption">
-                Quét mã thanh toán
-                <small>Kiểm tra đúng số tiền, sau đó bấm “Đã thanh toán” để hoàn tất đơn hàng.</small>
+            <div id="qrContent">
+              <div class="qr-loading">
+                <span class="spinner">
+                </span>
+                Đang tạo mã QR...
+              </div>
             </div>
+          </div>
+          <div class="qr-error" id="qrError">
+          </div>
+          <div class="qr-caption">
+            Quét mã thanh toán
+            <small>
+              Kiểm tra đúng số tiền, sau đó bấm “Đã thanh toán” để hoàn tất đơn hàng.
+            </small>
+          </div>
         </section>
-
         <section class="detail-side">
-            <div class="status-card" id="statusCard">
-                <div class="status-pill" id="statusPill">Đang chờ thanh toán</div>
-                <h2 id="statusTitle">Hoàn tất giao dịch</h2>
-                <p id="statusText">Sau khi bạn đã thanh toán trên ứng dụng ngân hàng hoặc ví điện tử, bấm nút xác nhận để hệ thống hoàn thành đơn hàng.</p>
+          <div class="status-card" id="statusCard">
+            <div class="status-pill" id="statusPill">
+              Đang chờ thanh toán
             </div>
-            <div class="gateway-experience" id="gatewayExperience"></div>
-            <div class="steps">
-                <div class="step"><span class="step-index">1</span><span>Mở ứng dụng ngân hàng hoặc ví điện tử.</span></div>
-                <div class="step"><span class="step-index">2</span><span>Quét mã QR và kiểm tra đúng số tiền.</span></div>
-                <div class="step"><span class="step-index">3</span><span>Bấm “Đã thanh toán” để hoàn tất đơn.</span></div>
+            <h2 id="statusTitle">
+              Hoàn tất giao dịch
+            </h2>
+            <p id="statusText">
+              Sau khi bạn đã thanh toán trên ứng dụng ngân hàng hoặc ví điện tử, bấm nút xác nhận để
+              hệ thống hoàn thành đơn hàng.
+            </p>
+          </div>
+          <div class="gateway-experience" id="gatewayExperience">
+          </div>
+          <div class="steps">
+            <div class="step">
+              <span class="step-index">
+                1
+              </span>
+              <span>
+                Mở ứng dụng ngân hàng hoặc ví điện tử.
+              </span>
             </div>
-            <div class="actions">
-                <button class="confirm-button" id="confirmPaymentBtn" type="button">Đã thanh toán</button>
-                <a class="back-link" href="/">Quay lại cửa hàng</a>
+            <div class="step">
+              <span class="step-index">
+                2
+              </span>
+              <span>
+                Quét mã QR và kiểm tra đúng số tiền.
+              </span>
             </div>
+            <div class="step">
+              <span class="step-index">
+                3
+              </span>
+              <span>
+                Bấm “Đã thanh toán” để hoàn tất đơn.
+              </span>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="confirm-button" id="confirmPaymentBtn" type="button">
+              Đã thanh toán
+            </button>
+            <a class="back-link" href="/">
+              Quay lại cửa hàng
+            </a>
+          </div>
         </section>
-    </section>
-</main>
-
-<script>
+      </section>
+    </main>
+    <!-- Mã JavaScript xử lý tương tác -->
+    <script>
     (() => {
         const params = new URLSearchParams(window.location.search);
         const gateway = (params.get('gateway') || '').toUpperCase();
@@ -763,6 +826,6 @@
         });
         start();
     })();
-</script>
-</body>
+    </script>
+  </body>
 </html>

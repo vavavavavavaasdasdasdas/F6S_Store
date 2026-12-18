@@ -9,6 +9,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
+// Lớp xử lý chức năng: UserDetailsServiceImpl
 @Service
 @RequiredArgsConstructor
 public class UserDetailsServiceImpl implements UserDetailsService {
@@ -18,6 +19,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
     private final EmployeeRepository employees;
     @org.springframework.beans.factory.annotation.Value("${shop.employee-role:ROLE_ADMIN}") private String employeeRole;
 
+    // Tải dữ liệu user by username
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         User user = userRepository.findByUsername(username)

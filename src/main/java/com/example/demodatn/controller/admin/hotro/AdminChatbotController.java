@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
+// Controller xử lý yêu cầu web cho AdminChatbotController — Đường dẫn gốc: /admin/chatbot
 @RestController
 @RequestMapping("/admin/chatbot")
 @RequiredArgsConstructor
@@ -19,6 +20,7 @@ public class AdminChatbotController {
 
     private final AdminChatbotService adminChatbotService;
 
+    // Gửi thông báo / dữ liệu message (URL: /message)
     @PostMapping("/message")
     public ResponseEntity<ChatbotMessageResponse> sendMessage(@RequestBody ChatbotMessageRequest request,
                                                               HttpServletRequest httpRequest,
@@ -34,6 +36,7 @@ public class AdminChatbotController {
         return ResponseEntity.ok(response);
     }
 
+    // Xóa sạch dữ liệu conversation (URL: /clear)
     @PostMapping("/clear")
     public ResponseEntity<Map<String, String>> clearConversation(@RequestBody(required = false) Map<String, String> payload) {
         String sessionId = payload != null ? payload.get("sessionId") : null;
@@ -43,6 +46,7 @@ public class AdminChatbotController {
         return ResponseEntity.ok(Map.of("status", "cleared"));
     }
 
+    // Lấy dữ liệu history (URL: /history)
     @GetMapping("/history")
     public ResponseEntity<List<Map<String, Object>>> getHistory(@RequestParam(name = "sessionId", required = false) String sessionId) {
         return ResponseEntity.ok(adminChatbotService.getConversationHistory(sessionId));

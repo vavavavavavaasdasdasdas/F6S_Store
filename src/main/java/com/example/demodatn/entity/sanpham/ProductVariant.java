@@ -3,6 +3,7 @@ import jakarta.persistence.*;
 import lombok.*;
 import java.math.BigDecimal;
 
+// Entity ánh xạ bảng dữ liệu ProductVariant (bảng: product_variants)
 @Entity
 @Table(name = "product_variants")
 @Data
@@ -44,10 +45,16 @@ public class ProductVariant {
     private Integer quantity = 0;
 
     private Boolean status = true;
+    // Lấy dữ liệu ma
     public String getMa() { return code; }
+    // Lấy dữ liệu color name
     public String getColorName() { return color != null ? color.getName() : ""; }
+    // Lấy dữ liệu color hex code
     public String getColorHexCode() { return color != null ? color.getHexCode() : ""; }
+    // Lấy dữ liệu size value
     public String getSizeValue() { return size != null ? size.getSizeValue() : ""; }
+    // Lấy dữ liệu material name
     public String getMaterialName() { return material != null ? material.getName() : ""; }
+    // Lấy dữ liệu sole name
     public String getSoleName() { return sole != null ? sole.getName() : ""; }
 }

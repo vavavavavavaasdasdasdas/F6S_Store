@@ -17,6 +17,7 @@ import org.springframework.data.jpa.domain.Specification;
 import java.time.LocalDate;
 import java.util.*;
 
+// Controller xử lý yêu cầu web cho AdminInvoiceController
 @Controller
 @RequestMapping("/admin/invoices")
 @RequiredArgsConstructor
@@ -38,6 +39,7 @@ public class AdminInvoiceController {
 
     private final com.example.demodatn.util.Pagination pagination;
 
+    // Hiển thị danh sách list
     @GetMapping
     public String list(@RequestParam(defaultValue="") String q,
                        @RequestParam(required=false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
@@ -183,6 +185,7 @@ public class AdminInvoiceController {
         return "admin/hoa-don/danh-sach";
     }
 
+    // Xử lý chức năng order (URL: /order/{orderId})
     @GetMapping("/order/{orderId}")
     public String byOrder(@PathVariable Integer orderId) {
         return "redirect:/admin/invoices/" + invoices.findByOrder_Id(orderId)
@@ -190,6 +193,7 @@ public class AdminInvoiceController {
                 .getId();
     }
 
+    // Xem chi tiết detail
     @GetMapping({"/{id}", "/detail/{id}"})
     public String detail(@PathVariable Integer id, Model model) {
         var invoice = invoice(id);
@@ -221,10 +225,12 @@ public class AdminInvoiceController {
         return "admin/hoa-don/chi-tiet";
     }
 
+    // Xử lý chức năng invoice
     private Invoice invoice(Integer id) {
         return invoices.findById(id).orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND));
     }
 
+    // Cập nhật trạng thái status
     @PostMapping({"/{id}/status", "/update-status/{id}"})
     public String status(@PathVariable Integer id,
                          @RequestParam String status,
@@ -245,6 +251,7 @@ public class AdminInvoiceController {
         return "redirect:/admin/invoices/" + id;
     }
 
+    // Xử lý thanh toán payment (URL: /{id}/confirm-payment)
     @PostMapping("/{id}/confirm-payment")
     public String payment(@PathVariable Integer id,
                           @RequestParam(required=false) String returnTo,
@@ -261,6 +268,7 @@ public class AdminInvoiceController {
         return "redirect:/admin/invoices/" + id;
     }
 
+    // Xử lý chức năng mail (URL: /{id}/resend-mail)
     @PostMapping("/{id}/resend-mail")
     public String resendMail(@PathVariable Integer id,
                              @RequestParam String status,
@@ -278,6 +286,7 @@ public class AdminInvoiceController {
         return "redirect:/admin/invoices/" + id;
     }
 
+    // Xử lý chức năng province (URL: /{id}/province)
     @PostMapping("/{id}/province")
     public String province(@PathVariable Integer id,
                            @RequestParam(defaultValue="") String provinceId,

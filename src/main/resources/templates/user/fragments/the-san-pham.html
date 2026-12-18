@@ -1,72 +1,153 @@
 <!DOCTYPE html>
+<!-- Giao diện template: user/fragments/the-san-pham -->
 <html xmlns:th="http://www.thymeleaf.org">
-<body>
-
-<div th:fragment="card(p)" class="card h-100 shadow-sm border-0 product-card position-relative" th:data-product-card-id="${p.id}">
-    <span class="product-sale-badge position-absolute top-0 start-0 m-2 badge bg-danger rounded-pill px-2 py-1 shadow-sm"
-          data-product-sale-badge
-          th:classappend="${!p.hasPromotion} ? ' d-none' : ''">
-        <i class="bi bi-tag-fill me-1"></i><span data-product-discount-pct th:text="|-${p.discountPercentage}%|">GIẢM</span>
-    </span>
-
-    <div class="position-absolute top-0 end-0 m-2 z-2">
-        <th:block th:replace="~{fragments/yeu-thich-danh-gia :: heart(${p.id})}"></th:block>
-    </div>
-
-    <a th:href="@{/products/{id}(id=${p.id})}" class="text-center d-block bg-light bg-opacity-25 p-2">
-        <img th:with="resolvedImage=${@productImageUrl.source(p.imageUrl)}" th:src="${resolvedImage}"
-             class="product-image card-img-top" th:alt="${p.name}" loading="lazy">
-    </a>
-
-    <div class="card-body d-flex flex-column p-3">
+  <body>
+    <div
+      th:fragment="card(p)"
+      class="card h-100 shadow-sm border-0 product-card position-relative"
+      th:data-product-card-id="${p.id}">
+      <span
+        class="product-sale-badge position-absolute top-0 start-0 m-2 badge bg-danger rounded-pill px-2 py-1 shadow-sm"
+        data-product-sale-badge
+        th:classappend="${!p.hasPromotion} ? ' d-none' : ''">
+        <i class="bi bi-tag-fill me-1">
+        </i>
+        <span data-product-discount-pct th:text="|-${p.discountPercentage}%|">
+          GIẢM
+        </span>
+      </span>
+      <div class="position-absolute top-0 end-0 m-2 z-2">
+        <th:block th:replace="~{fragments/yeu-thich-danh-gia :: heart(${p.id})}">
+        </th:block>
+      </div>
+      <a
+        th:href="@{/products/{id}(id=${p.id})}"
+        class="text-center d-block bg-light bg-opacity-25 p-2">
+        <img
+          th:with="resolvedImage=${@productImageUrl.source(p.imageUrl)}"
+          th:src="${resolvedImage}"
+          class="product-image card-img-top"
+          th:alt="${p.name}"
+          loading="lazy">
+      </a>
+      <div class="card-body d-flex flex-column p-3">
         <div class="d-flex justify-content-between align-items-center mb-1">
-            <small class="text-muted fw-semibold text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.5px;" th:if="${p.categoryName != null}" th:text="${p.categoryName}">Brand</small>
-            <th:block th:replace="~{fragments/yeu-thich-danh-gia :: score(${p.id})}"></th:block>
+          <small
+            class="text-muted fw-semibold text-uppercase"
+            style="font-size: 0.72rem; letter-spacing: 0.5px;"
+            th:if="${p.categoryName != null}"
+            th:text="${p.categoryName}">
+            Brand
+          </small>
+          <th:block th:replace="~{fragments/yeu-thich-danh-gia :: score(${p.id})}">
+          </th:block>
         </div>
-
         <h6 class="card-title text-truncate mb-2" th:title="${p.name}">
-            <a th:href="@{/products/{id}(id=${p.id})}" class="text-decoration-none text-dark" th:text="${p.name}">Tên SP</a>
+          <a
+            th:href="@{/products/{id}(id=${p.id})}"
+            class="text-decoration-none text-dark"
+            th:text="${p.name}">
+            Tên SP
+          </a>
         </h6>
-
-        <p class="small text-muted mb-2 text-truncate" th:if="${!#strings.isEmpty(p.materialNames)}" th:text="'Chất liệu: '+${p.materialNames}"></p>
-
+        <p
+          class="small text-muted mb-2 text-truncate"
+          th:if="${!#strings.isEmpty(p.materialNames)}"
+          th:text="'Chất liệu: '+${p.materialNames}">
+        </p>
         <div class="mb-2 d-flex align-items-baseline gap-2">
-            <span class="price-now" data-product-price-now
-                  th:text="${@money.format(p.minFinalPrice)} + ' ₫'">0 ₫</span>
-            <span class="price-old" data-product-price-old
-                  th:classappend="${!p.hasPromotion} ? ' d-none' : ''"
-                  th:text="${@money.format(p.minOriginalPrice)} + ' ₫'">0 ₫</span>
+          <span
+            class="price-now"
+            data-product-price-now
+            th:text="${@money.format(p.minFinalPrice)} + ' ₫'">
+            0 ₫
+          </span>
+          <span
+            class="price-old"
+            data-product-price-old
+            th:classappend="${!p.hasPromotion} ? ' d-none' : ''"
+            th:text="${@money.format(p.minOriginalPrice)} + ' ₫'">
+            0 ₫
+          </span>
         </div>
-
         <div class="small mb-3" data-product-stock-badge>
-            <span th:if="${p.totalStock > 10}" class="text-success fw-medium"><i class="bi bi-check-circle-fill me-1"></i> Còn hàng</span>
-            <span th:if="${p.totalStock > 0 and p.totalStock <= 10}" class="text-warning fw-medium"><i class="bi bi-exclamation-circle-fill me-1"></i> Sắp hết</span>
-            <span th:if="${p.totalStock <= 0}" class="text-danger fw-medium"><i class="bi bi-x-circle-fill me-1"></i> Hết hàng</span>
+          <span th:if="${p.totalStock > 10}" class="text-success fw-medium">
+            <i class="bi bi-check-circle-fill me-1">
+            </i>
+            Còn hàng
+          </span>
+          <span th:if="${p.totalStock > 0 and p.totalStock <= 10}" class="text-warning fw-medium">
+            <i class="bi bi-exclamation-circle-fill me-1">
+            </i>
+            Sắp hết
+          </span>
+          <span th:if="${p.totalStock <= 0}" class="text-danger fw-medium">
+            <i class="bi bi-x-circle-fill me-1">
+            </i>
+            Hết hàng
+          </span>
         </div>
-
         <div class="mt-auto dropdown">
-            <button class="btn btn-outline-primary btn-sm w-100 rounded-pill fw-bold" type="button" data-bs-toggle="dropdown"
-                    data-bs-auto-close="outside" aria-expanded="false" th:disabled="${p.totalStock <= 0}" data-no-prefix data-quick-add-trigger>
-                <i class="bi bi-bag me-1"></i> Thêm nhanh
-            </button>
-            <div class="quick-add-menu dropdown-menu p-3 shadow-lg border-0 rounded-4">
-                <form class="quick-add-form" th:action="@{/cart/add}" method="post">
-                    <div class="fw-bold small mb-2 text-dark">Chọn phân loại biến thể:</div>
-                    <div class="d-flex flex-wrap gap-2 mb-3" data-material-picker>
-                        <th:block th:each="v : ${p.variants}">
-                            <input type="radio" class="btn-check" name="variantId"
-                                   th:id="|qa-${p.id}-${v.id}|" th:value="${v.id}" th:data-variant-stock="${v.quantity}" th:data-size-id="${v.sizeId}" th:data-size-name="${v.sizeValue}" th:data-material-id="${v.materialId}" th:data-material-name="${v.materialName}" th:data-color-id="${v.colorId}" th:data-color-name="${v.colorName}" th:data-color-hex="${v.colorHexCode}" th:data-sole-id="${v.soleId}" th:data-sole-name="${v.soleName}" th:disabled="${v.quantity <= 0}">
-                            <label class="btn btn-outline-dark btn-sm rounded-pill px-2 py-1" th:for="|qa-${p.id}-${v.id}|"
-                                   th:classappend="${v.quantity <= 0} ? 'opacity-50'" th:text="${v.sizeValue}+' · '+${v.materialName}">39</label>
-                        </th:block>
-                    </div>
-                    <input type="hidden" name="quantity" value="1">
-                    <button type="submit" class="btn btn-primary btn-sm w-100 rounded-pill fw-bold" data-add-icon>Thêm vào giỏ</button>
-                    <div class="quick-add-msg small mt-2 d-none"></div>
-                </form>
-            </div>
+          <button
+            class="btn btn-outline-primary btn-sm w-100 rounded-pill fw-bold"
+            type="button"
+            data-bs-toggle="dropdown"
+            data-bs-auto-close="outside"
+            aria-expanded="false"
+            th:disabled="${p.totalStock <= 0}"
+            data-no-prefix
+            data-quick-add-trigger>
+            <i class="bi bi-bag me-1">
+            </i>
+            Thêm nhanh
+          </button>
+          <div class="quick-add-menu dropdown-menu p-3 shadow-lg border-0 rounded-4">
+            <!-- Biểu mẫu nhập và gửi dữ liệu -->
+            <form class="quick-add-form" th:action="@{/cart/add}" method="post">
+              <div class="fw-bold small mb-2 text-dark">
+                Chọn phân loại biến thể:
+              </div>
+              <div class="d-flex flex-wrap gap-2 mb-3" data-material-picker>
+                <th:block th:each="v : ${p.variants}">
+                  <input
+                    type="radio"
+                    class="btn-check"
+                    name="variantId"
+                    th:id="|qa-${p.id}-${v.id}|"
+                    th:value="${v.id}"
+                    th:data-variant-stock="${v.quantity}"
+                    th:data-size-id="${v.sizeId}"
+                    th:data-size-name="${v.sizeValue}"
+                    th:data-material-id="${v.materialId}"
+                    th:data-material-name="${v.materialName}"
+                    th:data-color-id="${v.colorId}"
+                    th:data-color-name="${v.colorName}"
+                    th:data-color-hex="${v.colorHexCode}"
+                    th:data-sole-id="${v.soleId}"
+                    th:data-sole-name="${v.soleName}"
+                    th:disabled="${v.quantity <= 0}">
+                  <label
+                    class="btn btn-outline-dark btn-sm rounded-pill px-2 py-1"
+                    th:for="|qa-${p.id}-${v.id}|"
+                    th:classappend="${v.quantity <= 0} ? 'opacity-50'"
+                    th:text="${v.sizeValue}+' · '+${v.materialName}">
+                    39
+                  </label>
+                </th:block>
+              </div>
+              <input type="hidden" name="quantity" value="1">
+              <button
+                type="submit"
+                class="btn btn-primary btn-sm w-100 rounded-pill fw-bold"
+                data-add-icon>
+                Thêm vào giỏ
+              </button>
+              <div class="quick-add-msg small mt-2 d-none">
+              </div>
+            </form>
+          </div>
         </div>
+      </div>
     </div>
-</div>
-</body>
+  </body>
 </html>

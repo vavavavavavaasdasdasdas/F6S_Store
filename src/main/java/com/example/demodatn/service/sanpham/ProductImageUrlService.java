@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
+// Service xử lý logic nghiệp vụ cho ProductImageUrlService
 @Service("productImageUrl")
 public class ProductImageUrlService {
     private final Path uploads;
@@ -15,6 +16,7 @@ public class ProductImageUrlService {
         uploads = Path.of(directory).toAbsolutePath().normalize();
     }
 
+    // Xử lý chức năng source
     public String source(String path) {
         String safe = ProductMedia.source(path);
         if (safe.startsWith("/uploads/products/")) {

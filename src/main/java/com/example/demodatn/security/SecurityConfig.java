@@ -11,6 +11,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
+// Lớp xử lý chức năng: SecurityConfig
 @Configuration
 @EnableWebSecurity
 @RequiredArgsConstructor
@@ -19,11 +20,13 @@ public class SecurityConfig {
     private final UserDetailsServiceImpl userDetailsService;
     private final AdminAccess access;
 
+    // Xử lý chức năng encoder
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
+    // Xử lý chức năng provider
     @Bean
     public DaoAuthenticationProvider authenticationProvider() {
         DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider(userDetailsService);
@@ -31,6 +34,7 @@ public class SecurityConfig {
         return authProvider;
     }
 
+    // Xử lý chức năng chain
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
@@ -91,6 +95,7 @@ public class SecurityConfig {
         return http.build();
     }
 
+    // Xử lý chức năng manager
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration authConfig) throws Exception {
         return authConfig.getAuthenticationManager();

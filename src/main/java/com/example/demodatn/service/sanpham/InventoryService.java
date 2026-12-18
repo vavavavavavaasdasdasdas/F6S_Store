@@ -15,6 +15,7 @@ import org.springframework.http.HttpStatus;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 
+// Service xử lý logic nghiệp vụ cho InventoryService
 @Service @RequiredArgsConstructor
 public class InventoryService {
     private final ProductVariantRepository variants;
@@ -24,6 +25,7 @@ public class InventoryService {
     private final com.example.demodatn.service.donhang.PosStockReservationService stockReservations;
     @org.springframework.beans.factory.annotation.Value("${shop.time-zone:Asia/Ho_Chi_Minh}") private String timeZone;
 
+    // Xử lý chức năng lock
     public ProductVariant lock(Integer id) {
         ProductVariant variant = variants.findForUpdate(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Không tìm thấy biến thể."));
         // A request may have read this entity before the sale transaction acquired its lock.
@@ -31,6 +33,7 @@ public class InventoryService {
         entityManager.refresh(variant.getProduct(),jakarta.persistence.LockModeType.PESSIMISTIC_READ);
         return variant;
     }
+    // Xử lý chức năng adjust
     @Transactional
     public void adjust(InventoryForm form) {
         ProductVariant variant = lock(form.getVariantId());
@@ -43,6 +46,7 @@ public class InventoryService {
         if (target == variant.getQuantity()) throw new CatalogValidationException("quantity","Tồn kho không thay đổi. Nhập số lượng khác để ghi nhận điều chỉnh.");
         change(variant, target, form.getReason());
     }
+    // Xử lý chức năng kho cho don
     @Transactional
     public void truKhoChoDon(com.example.demodatn.entity.donhang.Order order) {
         var lockedOrder = lockOrder(order);
@@ -66,6 +70,7 @@ public class InventoryService {
             stockReservations.notifyVariantsChangedAfterCommit(quantities(lockedOrder).keySet());
         }
     }
+    // Xử lý chức năng kho cho don
     @Transactional
     public void hoanKhoChoDon(com.example.demodatn.entity.donhang.Order order) {
         var lockedOrder = lockOrder(order);
@@ -86,6 +91,7 @@ public class InventoryService {
             stockReservations.notifyVariantsChangedAfterCommit(quantities(lockedOrder).keySet());
         }
     }
+    // Xử lý chức năng order
     private com.example.demodatn.entity.donhang.Order lockOrder(com.example.demodatn.entity.donhang.Order order) {
         if(order==null || order.getId()==null)throw new IllegalArgumentException("Đơn hàng chưa được lưu.");
         var locked=orders.findForUpdate(order.getId()).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));
@@ -93,6 +99,7 @@ public class InventoryService {
         Object flag=entityManager.createNativeQuery("SELECT stock_deducted FROM orders WHERE id=:id").setParameter("id",order.getId()).getSingleResult();
         locked.setDaTruKho(Boolean.TRUE.equals(flag));return locked;
     }
+    // Xử lý chức năng quantities
     private java.util.Map<Integer,Integer> quantities(com.example.demodatn.entity.donhang.Order order) {
         java.util.Map<Integer,Integer> result=new java.util.TreeMap<>();
         for(var detail:order.getOrderDetails()) {
@@ -125,6 +132,7 @@ public class InventoryService {
             stockReservations.notifyVariantsChangedAfterCommit(java.util.List.of(variant.getId()));
         }
     }
+    // Xử lý chức năng record
     private void record(ProductVariant variant,int before,int target,String reason) {
         InventoryLog log = new InventoryLog();
         log.setVariant(variant);

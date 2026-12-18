@@ -2,6 +2,7 @@ package com.example.demodatn.dto.sanpham;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
+// DTO truyền dữ liệu giữa các tầng cho LookupForm
 @Data
 public class LookupForm {
     private String code;

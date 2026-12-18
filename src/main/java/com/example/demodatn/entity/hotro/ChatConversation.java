@@ -9,6 +9,7 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 
+// Entity ánh xạ bảng dữ liệu ChatConversation (bảng: chat_conversations)
 @Entity
 @org.hibernate.annotations.DynamicUpdate
 @Table(name = "chat_conversations")

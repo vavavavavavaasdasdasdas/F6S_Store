@@ -26,6 +26,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.Map;
 
+// Controller xử lý yêu cầu web cho AdminVariantController
 @Controller @RequiredArgsConstructor
 public class AdminVariantController {
     private final AdminCatalogService catalog;
@@ -39,6 +40,7 @@ public class AdminVariantController {
     private final CategoryRepository categories;
     @Value("${shop.low-stock-threshold:5}") private int threshold;
 
+    // Hiển thị danh sách list (URL: /admin/variants)
     @GetMapping("/admin/variants")
     public String list(@RequestParam(required=false) Integer productId, @RequestParam(defaultValue="0") String page,
                        @RequestParam(required=false) Integer materialId, @RequestParam(required=false) Integer sizeId,
@@ -50,6 +52,7 @@ public class AdminVariantController {
         return listFor(productId, page, materialId, sizeId, colorId, soleId, categoryId, stock, variantId, status, keyword, model);
     }
 
+    // Hiển thị danh sách for
     private String listFor(Integer productId, String page, Integer materialId, Integer sizeId, Integer colorId, Integer soleId,
                            Integer categoryId, String stock, Integer variantId, Boolean status, String keyword, Model model) {
         String effectiveKeyword = keyword;
@@ -95,6 +98,7 @@ public class AdminVariantController {
         return "admin/bien-the/danh-sach";
     }
 
+    // Tạo mới create (URL: /admin/variants/create)
     @GetMapping("/admin/variants/create")
     public String create(@RequestParam(required=false) Integer productId, Model model) {
         VariantForm form = new VariantForm();
@@ -103,6 +107,7 @@ public class AdminVariantController {
         return form(model);
     }
 
+    // Mở form chỉnh sửa edit (URL: /admin/variants/edit/{id})
     @GetMapping("/admin/variants/edit/{id}")
     public String edit(@PathVariable Integer id, Model model) {
         ProductVariant variant = catalog.variant(id);
@@ -122,6 +127,7 @@ public class AdminVariantController {
         return form(model);
     }
 
+    // Lưu thông tin save (URL: /admin/variants/save)
     @PostMapping("/admin/variants/save")
     public String save(@Valid @ModelAttribute("variant") VariantForm form, BindingResult result, Model model, RedirectAttributes flash) {
         if (!result.hasErrors()) {
@@ -138,6 +144,7 @@ public class AdminVariantController {
         return form(model);
     }
 
+    // Cập nhật trạng thái status
     @PostMapping({"/admin/variants/status/{id}", "/admin/variants/toggle-status/{id}"})
     public Object status(@PathVariable Integer id, @RequestParam boolean selling,
                          jakarta.servlet.http.HttpServletRequest request, RedirectAttributes flash) {
@@ -158,6 +165,7 @@ public class AdminVariantController {
         return "redirect:/admin/products-crud/view/" + productId;
     }
 
+    // Xóa delete (URL: /admin/variants/delete/{id})
     @PostMapping("/admin/variants/delete/{id}")
     public void delete(@PathVariable Integer id) {
         throw new org.springframework.web.server.ResponseStatusException(
@@ -165,6 +173,7 @@ public class AdminVariantController {
                 "Chức năng xóa đã chuyển thành tắt hoạt động.");
     }
 
+    // Xử lý chức năng adjust (URL: /admin/variants/adjust/{id})
     @GetMapping("/admin/variants/adjust/{id}")
     public String adjust(@PathVariable Integer id, Model model) {
         ProductVariant variant = catalog.variant(id);
@@ -176,6 +185,7 @@ public class AdminVariantController {
         return "admin/bien-the/dieu-chinh";
     }
 
+    // Lưu thông tin adjust (URL: /admin/variants/adjust)
     @PostMapping("/admin/variants/adjust")
     public Object saveAdjust(@Valid @ModelAttribute("adjustment") InventoryForm form, BindingResult result,
                              Model model, RedirectAttributes flash, jakarta.servlet.http.HttpServletRequest request) {
@@ -223,6 +233,7 @@ public class AdminVariantController {
         return "admin/bien-the/dieu-chinh";
     }
 
+    // Xử lý chức năng history (URL: /admin/variants/{id}/history)
     @GetMapping("/admin/variants/{id}/history")
     @ResponseBody
     public ResponseEntity<?> history(@PathVariable Integer id,
@@ -240,6 +251,7 @@ public class AdminVariantController {
         ));
     }
 
+    // Xử lý chức năng form
     private String form(Model model) {
         model.addAttribute("products", products.findAll());
         model.addAttribute("sizes", sizes.findAll());

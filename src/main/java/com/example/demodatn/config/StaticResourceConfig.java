@@ -24,6 +24,7 @@ public class StaticResourceConfig implements WebMvcConfigurer {
         Map.entry("voucher-preview.js", "xem-truoc-voucher.js")
     );
 
+    // Thêm mới resource handlers
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         register(registry, "css", "/css/**");
@@ -32,10 +33,12 @@ public class StaticResourceConfig implements WebMvcConfigurer {
         register(registry, "anh", "/anh/**");
     }
 
+    // Xử lý đăng ký register
     private void register(ResourceHandlerRegistry registry, String folder, String... patterns) {
         var handler=registry.addResourceHandler(patterns).addResourceLocations("classpath:/static/" + folder + "/");
         if(folder.equals("images"))handler.addResourceLocations("classpath:/static/anh/");
         handler.resourceChain(true).addResolver(new PathResourceResolver() {
+                // Lấy dữ liệu resource
                 @Override
                 protected Resource getResource(String path, Resource location) throws IOException {
                     return super.getResource(ALIASES.getOrDefault(path, path), location);

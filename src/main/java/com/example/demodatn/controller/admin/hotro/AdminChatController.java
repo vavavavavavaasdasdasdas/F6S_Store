@@ -5,6 +5,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
+// Controller xử lý yêu cầu web cho AdminChatController — Đường dẫn gốc: /admin/chat
 @Controller @RequiredArgsConstructor
 @RequestMapping("/admin/chat")
 public class AdminChatController {

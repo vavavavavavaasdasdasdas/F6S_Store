@@ -3,6 +3,7 @@ package com.example.demodatn.dto.donhang;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
+// DTO truyền dữ liệu giữa các tầng cho CheckoutRequest
 @Data
 public class CheckoutRequest extends com.example.demodatn.dto.donhang.DeliveryAddressForm {
     private Integer shippingAddressId;

@@ -18,6 +18,7 @@ import org.thymeleaf.context.Context;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
+// Service xử lý logic nghiệp vụ cho AccountMailService
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -37,24 +38,29 @@ public class AccountMailService {
 
     public record TestMailResult(boolean success, String message) {}
 
+    // Kiểm tra trạng thái configured
     public boolean isConfigured() {
         return host != null && !host.isBlank() && sender.getIfAvailable() != null;
     }
 
+    // Lấy dữ liệu resolved host
     public String getResolvedHost() {
         return host != null ? host.trim() : "";
     }
 
+    // Lấy dữ liệu resolved port
     public int getResolvedPort() {
         return port > 0 ? port : 587;
     }
 
+    // Lấy dữ liệu resolved from
     public String getResolvedFrom() {
         if (from != null && !from.isBlank()) return from.trim();
         if (username != null && !username.isBlank()) return username.trim();
         return "";
     }
 
+    // Lấy dữ liệu masked username
     public String getMaskedUsername() {
         if (username == null || username.isBlank()) return "";
         String u = username.trim();
@@ -72,6 +78,7 @@ public class AccountMailService {
         return u.substring(0, 3) + "***";
     }
 
+    // Lấy dữ liệu status text
     public String getStatusText() {
         if (isConfigured()) {
             String masked = getMaskedUsername();
@@ -81,6 +88,7 @@ public class AccountMailService {
         return "Email: Chưa cấu hình";
     }
 
+    // Xử lý chức năng email startup status
     @EventListener(ApplicationReadyEvent.class)
     public void logEmailStartupStatus() {
         if (isConfigured()) {
@@ -90,14 +98,17 @@ public class AccountMailService {
         }
     }
 
+    // Gửi thông báo / dữ liệu send
     public boolean send(String email, String name, String username, String password) {
         return sendAccountMail(email, name, username, password, false, null, false);
     }
 
+    // Gửi thông báo / dữ liệu account mail
     public boolean sendAccountMail(String email, String name, String username, String password, boolean isEmployee, String position) {
         return sendAccountMail(email, name, username, password, isEmployee, position, false);
     }
 
+    // Gửi thông báo / dữ liệu account mail
     public boolean sendAccountMail(String email, String name, String username, String password, boolean isEmployee, String position, boolean isResend) {
         if (TransactionSynchronizationManager.isActualTransactionActive()) {
             throw new IllegalStateException("Không được gọi SMTP trong giao dịch database.");
@@ -178,6 +189,7 @@ public class AccountMailService {
         }
     }
 
+    // Gửi thông báo / dữ liệu password reset mail
     public boolean sendPasswordResetMail(String email, String name, String username, String resetLink, long ttlMinutes) {
         String shop = currentShopName();
         String subject = "[" + shop + "] Xác nhận yêu cầu đặt lại mật khẩu";
@@ -194,6 +206,7 @@ public class AccountMailService {
         return sendTemplated(email, subject, "email/quen-mat-khau", ctx, text);
     }
 
+    // Gửi thông báo / dữ liệu password changed mail
     public boolean sendPasswordChangedMail(String email, String name, String username) {
         String shop = currentShopName();
         String subject = "[" + shop + "] Mật khẩu của bạn đã được thay đổi";
@@ -215,10 +228,12 @@ public class AccountMailService {
         return sendTemplated(email, subject, "email/doi-mat-khau-thanh-cong", ctx, text);
     }
 
+    // Xử lý chức năng shop name
     private String currentShopName() {
         return (shopName != null && !shopName.isBlank()) ? shopName.trim() : "F6 Shop";
     }
 
+    // Xử lý chức năng context
     private Context baseContext(String subject, String preheader) {
         Context ctx = new Context(Locale.forLanguageTag("vi"));
         ctx.setVariable("emailSubject", subject);
@@ -231,6 +246,7 @@ public class AccountMailService {
         return ctx;
     }
 
+    // Gửi thông báo / dữ liệu templated
     private boolean sendTemplated(String email, String subject, String template, Context ctx, String text) {
         if (TransactionSynchronizationManager.isActualTransactionActive()) {
             throw new IllegalStateException("Không được gọi SMTP trong giao dịch database.");
@@ -256,6 +272,7 @@ public class AccountMailService {
         }
     }
 
+    // Gửi thông báo / dữ liệu support notice
     public boolean sendSupportNotice(String email, String name, String excerpt) {
         if (TransactionSynchronizationManager.isActualTransactionActive()) {
             throw new IllegalStateException("Không gọi SMTP trong transaction.");
@@ -282,6 +299,7 @@ public class AccountMailService {
         }
     }
 
+    // Gửi thông báo / dữ liệu test mail
     public TestMailResult sendTestMail(String recipientEmail) {
         if (!isConfigured()) {
             return new TestMailResult(false, "Chưa cấu hình thông tin máy chủ email. Vui lòng cấu hình trong application-local.properties hoặc biến môi trường.");

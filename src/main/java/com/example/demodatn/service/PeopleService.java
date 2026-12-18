@@ -24,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import java.util.Locale;
 
+// Service xử lý logic nghiệp vụ cho PeopleService
 @Service
 @RequiredArgsConstructor
 public class PeopleService {
@@ -41,6 +42,7 @@ public class PeopleService {
     private final org.springframework.jdbc.core.JdbcTemplate jdbc;
 
     
+    // Xử lý chức năng employee code
     @Transactional(readOnly = true)
     public synchronized String nextEmployeeCode() {
         Integer maxNum = null;
@@ -60,6 +62,7 @@ public class PeopleService {
         return candidate;
     }
 
+    // Xử lý chức năng customer code
     @Transactional(readOnly = true)
     public synchronized String nextCustomerCode() {
         Integer maxNum = null;
@@ -79,17 +82,22 @@ public class PeopleService {
         return candidate;
     }
 
+    // Xử lý chức năng customer
     public Customer customer(Integer id) {
         return customers.findById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
+    // Xử lý chức năng employee
     public Employee employee(Integer id) {
         return employees.findById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
+    // Xử lý chức năng phone
     public static String phone(String input) {
         String value=input.trim();
         return value.startsWith("+84") ? "0"+value.substring(3) : value;
     }
+    // Xử lý chức năng email
     public static String email(String input) { return input == null ? null : input.trim().toLowerCase(Locale.ROOT); }
+    // Kiểm tra trạng thái self
     public boolean isSelf(User user) {
         if(user==null || user.getId()==null)return false;
         var auth=SecurityContextHolder.getContext().getAuthentication();
@@ -97,6 +105,7 @@ public class PeopleService {
         if(auth.getPrincipal() instanceof CustomUserDetails details) return user.getId().equals(details.getUserId());
         return user.getUsername().equalsIgnoreCase(auth.getName());
     }
+    // Xử lý chức năng self
     private void protectSelf(User user) {
         if(isSelf(user))throw new IllegalArgumentException("Không thể vô hiệu hóa hoặc xóa chính tài khoản đang đăng nhập.");
         if(user != null && user.getRole() != null && "ROLE_ADMIN".equals(user.getRole().getName())) {
@@ -104,6 +113,7 @@ public class PeopleService {
             if(activeAdmins <= 1) throw new IllegalArgumentException("Hệ thống phải có ít nhất 1 quản trị viên (Admin) đang hoạt động.");
         }
     }
+    // Đồng bộ dữ liệu account
     private void syncAccount(User user) {
         if(user==null)return;
         boolean customerEnabled=customers.findByUser_Id(user.getId()).map(c->Boolean.TRUE.equals(c.getStatus())).orElse(true);
@@ -111,6 +121,7 @@ public class PeopleService {
         user.setStatus(customerEnabled && employeeEnabled);
         users.save(user);
     }
+    // Cập nhật profile
     @Transactional
     public void updateProfile(String username,String fullName,String phone,String email) {
         Customer c=customers.findForUpdateByUsername(username).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
@@ -119,6 +130,7 @@ public class PeopleService {
             throw new IllegalArgumentException("Thư điện tử hoặc số điện thoại đã tồn tại.");
         c.setFullName(fullName);c.setPhone(normalizedPhone);c.setEmail(normalizedEmail);customers.saveAndFlush(c);
     }
+    // Lưu thông tin customer
     @Transactional
     public Customer saveCustomer(CustomerDto form) {
         int id=form.getId()==null ? -1 : form.getId();
@@ -145,6 +157,7 @@ public class PeopleService {
         addressService.syncCustomerAddresses(c.getId(),blocks,form.getDefaultAddressIndex(),form.hasAddressBlocks());
         return customers.saveAndFlush(c);
     }
+    // Xử lý chức năng position
     public String resolvePosition(String raw) {
         if(!java.util.Set.of("Admin","Nhân viên").contains(raw==null?"":raw))throw new PeopleValidationException("position","Chỉ chọn Admin hoặc Nhân viên.");
         var auth=SecurityContextHolder.getContext().getAuthentication();
@@ -152,10 +165,13 @@ public class PeopleService {
         return raw;
     }
 
+    // Lưu thông tin employee
     @Transactional
     public Employee saveEmployee(EmployeeDto form) { return persistEmployee(form,null,false); }
+    // Lưu thông tin employee generated
     @Transactional
     public Employee saveEmployeeGenerated(EmployeeDto form,String temporaryHash) { return persistEmployee(form,temporaryHash,true); }
+    // Xử lý chức năng employee
     private Employee persistEmployee(EmployeeDto form,String temporaryHash,boolean generated) {
         int id=form.getId()==null ? -1 : form.getId();
         if(form.getEmployeeCode() == null || form.getEmployeeCode().trim().isEmpty()) {
@@ -201,12 +217,14 @@ public class PeopleService {
         form.setPosition(resolvedPosition);
         return employees.saveAndFlush(e);
     }
+    // Xử lý chức năng status
     @Transactional
     public void customerStatus(Integer id,boolean enabled) {
         Customer c=customers.findForUpdate(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));
         if(!enabled)protectSelf(c.getUser());
         c.setStatus(enabled);customers.saveAndFlush(c);syncAccount(c.getUser());
     }
+    // Xử lý chức năng status
     @Transactional
     public void employeeStatus(Integer id,boolean enabled) {
         Employee e=employees.findForUpdate(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));
@@ -216,6 +234,7 @@ public class PeopleService {
         if(!enabled)protectSelf(e.getUser());
         e.setStatus(enabled);employees.saveAndFlush(e);syncAccount(e.getUser());
     }
+    // Xóa customer
     @Transactional
     public String deleteCustomer(Integer id) {
         Customer c=customers.findForUpdate(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));
@@ -230,6 +249,7 @@ public class PeopleService {
         users.flush();
         return "Đã xóa khách hàng chưa có dữ liệu liên quan và tài khoản đi kèm (nếu có).";
     }
+    // Xóa employee
     @Transactional
     public String deleteEmployee(Integer id) {
         Employee e=employees.findForUpdate(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));

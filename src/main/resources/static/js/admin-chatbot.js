@@ -6,6 +6,7 @@
 
     const STORAGE_KEY = 'f6s_admin_chatbot_session_id';
 
+    // Lấy dữ liệu session id
     function getSessionId() {
         let sid = sessionStorage.getItem(STORAGE_KEY);
         if (!sid) {
@@ -15,6 +16,7 @@
         return sid;
     }
 
+    // Lấy dữ liệu csrf
     function getCsrf() {
         const tokenMeta = document.querySelector('meta[name="_csrf"]');
         const headerMeta = document.querySelector('meta[name="_csrf_header"]');
@@ -24,6 +26,7 @@
         };
     }
 
+    // Xử lý chức năng html
     function escapeHtml(str) {
         if (!str) return '';
         const div = document.createElement('div');
@@ -94,12 +97,18 @@
         return html;
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
+    // Khởi tạo giao diện Trợ lý cửa hàng Admin
+    function initAdminChatbot() {
         const container = document.getElementById('f6s-admin-chatbot-container');
-        if (!container) return;
+        if (!container || container.dataset.chatbotBound) return;
+        container.dataset.chatbotBound = 'true';
 
         const toggleBtn = document.getElementById('admin-chatbot-toggle-btn');
         const windowEl = document.getElementById('admin-chatbot-window');
+        if (windowEl && !windowEl.getAttribute('role')) {
+            windowEl.setAttribute('role', 'dialog');
+            windowEl.setAttribute('aria-label', 'Trợ lý cửa hàng F6S Store');
+        }
         const closeBtn = document.getElementById('admin-chatbot-close-btn');
         const clearBtn = document.getElementById('admin-chatbot-clear-btn');
         const messagesEl = document.getElementById('admin-chatbot-messages');
@@ -270,6 +279,7 @@
             }
         }
 
+        // Xử lý chức năng user message
         function appendUserMessage(text) {
             const msgDiv = document.createElement('div');
             msgDiv.className = 'admin-chat-msg admin-chat-msg-user';
@@ -278,6 +288,7 @@
             messagesEl.insertBefore(msgDiv, currentTyping);
         }
 
+        // Xử lý chức năng bot message
         function appendBotMessage(text, quickReplies) {
             const msgDiv = document.createElement('div');
             msgDiv.className = 'admin-chat-msg admin-chat-msg-bot';
@@ -301,6 +312,7 @@
             }
         }
 
+        // Xử lý chức năng typing
         function showTyping(show) {
             const currentTyping = document.getElementById('admin-chatbot-typing');
             if (currentTyping) {
@@ -312,10 +324,17 @@
             }
         }
 
+        // Xử lý chức năng to bottom
         function scrollToBottom() {
             setTimeout(() => {
                 messagesEl.scrollTop = messagesEl.scrollHeight;
             }, 50);
         }
-    });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initAdminChatbot);
+    } else {
+        initAdminChatbot();
+    }
 })();

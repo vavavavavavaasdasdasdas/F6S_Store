@@ -1,8 +1,10 @@
+// File JavaScript xử lý tương tác giao diện: gio-hang.js
 document.addEventListener('DOMContentLoaded', () => {
   let pending = false;
   let debounceTimers = {};
   const controls = [...document.querySelectorAll('.cart-qty-input,.cart-remove-btn')];
 
+  // Xử lý chức năng change
   const change = async (url, data) => {
     if (pending) return;
     pending = true;
@@ -25,6 +27,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const variantId = input.dataset.variantId;
     input.setAttribute('inputmode', 'numeric');
 
+    // Xử lý chức năng update
     const triggerUpdate = (qty) => {
       clearTimeout(debounceTimers[variantId]);
       debounceTimers[variantId] = setTimeout(() => {

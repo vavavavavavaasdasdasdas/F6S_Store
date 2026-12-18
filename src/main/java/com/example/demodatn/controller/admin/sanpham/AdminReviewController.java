@@ -10,6 +10,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.domain.Sort;
 import org.springframework.format.annotation.DateTimeFormat;
 import java.time.LocalDate;
+// Controller xử lý yêu cầu web cho AdminReviewController
 @Controller @RequestMapping("/admin/reviews") @RequiredArgsConstructor
 public class AdminReviewController {
  private final ProductReviewRepository reviews;private final ProductRepository products;private final ProductFeedbackService feedback;private final com.example.demodatn.util.Pagination pagination;

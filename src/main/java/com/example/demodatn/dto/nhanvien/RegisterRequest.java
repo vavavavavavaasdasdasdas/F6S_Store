@@ -5,6 +5,7 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
+// DTO truyền dữ liệu giữa các tầng cho RegisterRequest
 @Data
 public class RegisterRequest {
     @NotBlank(message = "Tên đăng nhập không được để trống")

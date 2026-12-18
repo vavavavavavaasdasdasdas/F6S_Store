@@ -4,6 +4,7 @@ import com.example.demodatn.util.PasswordPolicy;
 import jakarta.validation.constraints.*;
 import lombok.Data;
 
+// DTO truyền dữ liệu giữa các tầng cho EmployeeDto
 @Data
 public class EmployeeDto {
     private Integer id;

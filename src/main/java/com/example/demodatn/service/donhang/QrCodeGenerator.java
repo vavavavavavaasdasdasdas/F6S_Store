@@ -15,9 +15,11 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
+// Service xử lý logic nghiệp vụ cho QrCodeGenerator
 @Component
 public class QrCodeGenerator {
 
+    // Xử lý chức năng qr png
     public byte[] generateQrPng(String text, int width, int height) {
         if (text == null || text.isBlank()) {
             return new byte[0];

@@ -15,10 +15,13 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import java.time.*;
 import java.util.*;
 
+// Service xử lý logic nghiệp vụ cho ProductFeedbackService
 @Service @RequiredArgsConstructor
 public class ProductFeedbackService {
  private final CustomerRepository customers;private final ProductRepository products;private final ProductReviewRepository reviews;private final FavoriteRepository favorites;private final OrderRepository orders;private final JdbcTemplate jdbc;private final Clock clock;private final jakarta.persistence.EntityManager entityManager;
+ // Xử lý chức năng now
  private LocalDateTime now(){return LocalDateTime.ofInstant(clock.instant(),com.example.demodatn.service.donhang.DeliveryService.SHOP_ZONE);}
+ // Xử lý chức năng customer
  private Customer customer(String username,boolean lock){
   var c=(lock?customers.findForUpdateByUsername(username):customers.findByUser_Username(username)).orElseThrow(()->new ResponseStatusException(HttpStatus.FORBIDDEN,"Cần tài khoản khách hàng đang hoạt động."));
   // Request advice may have loaded this entity before another request acquired the row lock.
@@ -27,6 +30,7 @@ public class ProductFeedbackService {
  }
 
  public record Summary(double average,long count){}
+ // Xử lý chức năng order
  @Transactional(readOnly=true) public Map<Integer,Summary> summaries(){var result=new HashMap<Integer,Summary>();for(var r:reviews.summaries())result.put(((Number)r[0]).intValue(),new Summary(((Number)r[1]).doubleValue(),((Number)r[2]).longValue()));return result;}
  @Transactional(readOnly=true) public Map<Integer,Long> distribution(Integer id){var result=new LinkedHashMap<Integer,Long>();for(int star=5;star>=1;star--)result.put(star,0L);for(var row:reviews.distribution(id))result.put(((Number)row[0]).intValue(),((Number)row[1]).longValue());return result;}
  @Transactional(readOnly=true) public Set<Integer> favoriteIds(String username){return customers.findByUser_Username(username).map(c->favorites.productIds(c.getId())).orElse(Set.of());}
@@ -37,6 +41,7 @@ public class ProductFeedbackService {
   var ids=jdbc.queryForList("SELECT TOP 1 o.id FROM orders o WHERE o.customer_id=? AND o.status='DELIVERED' AND EXISTS(SELECT 1 FROM order_details d JOIN product_variants v ON v.id=d.product_variant_id WHERE d.order_id=o.id AND v.product_id=?)"+condition+" ORDER BY o.id DESC",Integer.class,args.toArray());
   if(ids.isEmpty())throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Chỉ khách đã nhận hàng mới được đánh giá sản phẩm này.");return ids.get(0);
  }
+ // Xử lý chức năng rate
  @Transactional(readOnly=true) public Product eligibleProduct(String username,Integer productId,Integer orderId){var p=products.findById(productId).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));deliveredOrder(customer(username,false),productId,orderId);return p;}
  private void rate(Customer customer){var current=now();if(customer.getReviewWindow()==null||!customer.getReviewWindow().plusMinutes(1).isAfter(current)){customer.setReviewWindow(current);customer.setReviewCount(0);}if(customer.getReviewCount()>=5)throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,"Bạn gửi đánh giá quá nhanh. Vui lòng thử lại sau một phút.");customer.setReviewCount(customer.getReviewCount()+1);jdbc.update("UPDATE customers SET review_window_at=?,review_count=? WHERE id=?",customer.getReviewWindow(),customer.getReviewCount(),customer.getId());}
  @Transactional public ProductReview save(String username,Integer productId,ReviewForm form){

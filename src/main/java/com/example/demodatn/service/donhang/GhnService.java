@@ -21,6 +21,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
+// Service xử lý logic nghiệp vụ cho GhnService
 @Slf4j
 @Service
 public class GhnService {
@@ -73,6 +74,7 @@ public class GhnService {
         this.restTemplate = new RestTemplate(factory);
     }
 
+    // Kiểm tra trạng thái enabled
     public boolean isEnabled() {
         return enabled;
     }
@@ -80,11 +82,13 @@ public class GhnService {
     public record GhnFeeQuote(BigDecimal fee, String serviceName, String description) {}
     private record GhnDestination(int districtId, String wardCode) {}
 
+    // Tính toán fee
     public GhnFeeQuote calculateFee(Ward ward, int quantity, BigDecimal orderValue) {
         Province province = ward != null ? ward.getProvince() : null;
         return calculateFee(province, ward, null, quantity, orderValue);
     }
 
+    // Tính toán fee
     public GhnFeeQuote calculateFee(Province province, Ward ward, BigDecimal distanceKm, int quantity, BigDecimal orderValue) {
         if (!enabled) {
             BigDecimal fallback = defaultFee != null ? defaultFee : BigDecimal.ZERO;
@@ -217,10 +221,12 @@ public class GhnService {
         return BigDecimal.valueOf(baseFee + extraPairs * extraPerPair);
     }
 
+    // Kiểm tra quyền/điều kiện call live api
     private boolean canCallLiveApi() {
         return token != null && !token.isBlank() && !token.equals(unauthorizedToken) && apiUrl != null && !apiUrl.isBlank();
     }
 
+    // Xử lý chức năng headers
     private HttpHeaders ghnHeaders() {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
@@ -231,6 +237,7 @@ public class GhnService {
         return headers;
     }
 
+    // Xử lý chức năng data root
     private String masterDataRoot() {
         if (baseUrl != null && !baseUrl.isBlank()) {
             return baseUrl.endsWith("/") ? baseUrl.substring(0, baseUrl.length() - 1) : baseUrl;
@@ -239,6 +246,7 @@ public class GhnService {
         return idx > 0 ? apiUrl.substring(0, idx) : "https://dev-online-gateway.ghn.vn/shiip/public-api";
     }
 
+    // Xử lý chức năng provinces loaded
     @SuppressWarnings("unchecked")
     private synchronized void ensureProvincesLoaded() {
         if (provincesLoaded) return;
@@ -273,6 +281,7 @@ public class GhnService {
         }
     }
 
+    // Xử lý chức năng destination
     private GhnDestination resolveDestination(Province province, Ward ward) {
         String cacheKey = province.getId() + ":" + (ward != null ? ward.getId() : 0);
         GhnDestination cached = destinationCache.get(cacheKey);

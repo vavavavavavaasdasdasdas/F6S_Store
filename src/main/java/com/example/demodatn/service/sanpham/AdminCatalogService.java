@@ -26,6 +26,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
 
+// Service xử lý logic nghiệp vụ cho AdminCatalogService
 @Service @RequiredArgsConstructor
 public class AdminCatalogService {
     private final ProductRepository products;
@@ -46,6 +47,7 @@ public class AdminCatalogService {
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private com.example.demodatn.service.donhang.PosStockReservationService stockReservations;
 
+    // Xử lý chức năng admin for creation
     private void requireAdminForCreation() {
         var auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || auth.getAuthorities().stream().noneMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()))) {
@@ -53,6 +55,7 @@ public class AdminCatalogService {
         }
     }
 
+    // Tạo mới lookup
     private <T> T createLookup(java.util.function.Supplier<T> save,String field) {
         try { return save.get(); }
         catch(org.springframework.dao.DataIntegrityViolationException ex) {
@@ -60,6 +63,7 @@ public class AdminCatalogService {
         }
     }
 
+    // Xử lý chức năng or create category
     @Transactional
     public Category resolveOrCreateCategory(String raw, String field) {
         requireAdminForCreation();
@@ -79,6 +83,7 @@ public class AdminCatalogService {
         return createLookup(()->categories.saveAndFlush(created),field);
     }
 
+    // Xử lý chức năng or create sole
     @Transactional
     public Sole resolveOrCreateSole(String raw, String field) {
         requireAdminForCreation();
@@ -98,6 +103,7 @@ public class AdminCatalogService {
         return createLookup(()->soles.saveAndFlush(created),field);
     }
 
+    // Xử lý chức năng or create material
     @Transactional
     public Material resolveOrCreateMaterial(String raw, String field) {
         requireAdminForCreation();
@@ -117,6 +123,7 @@ public class AdminCatalogService {
         return createLookup(()->materials.saveAndFlush(created),field);
     }
 
+    // Xử lý chức năng or create size
     @Transactional
     public Size resolveOrCreateSize(String raw, String field) {
         requireAdminForCreation();
@@ -133,6 +140,7 @@ public class AdminCatalogService {
         return createLookup(()->sizes.saveAndFlush(created),field);
     }
 
+    // Xử lý chức năng or create color
     @Transactional
     public com.example.demodatn.entity.sanpham.Color resolveOrCreateColor(String raw,String field) {
         requireAdminForCreation();
@@ -145,12 +153,15 @@ public class AdminCatalogService {
         var color=new com.example.demodatn.entity.sanpham.Color();color.setName(name);return createLookup(()->colors.saveAndFlush(color),field);
     }
 
+    // Xử lý chức năng product
     public Product product(Integer id) {
         return products.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Không tìm thấy sản phẩm."));
     }
+    // Xử lý chức năng variant
     public ProductVariant variant(Integer id) {
         return variants.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Không tìm thấy biến thể."));
     }
+    // Lưu thông tin product
     @Transactional
     public Product saveProduct(AdminProductForm form) {
         if (form.getNewCategoryName() != null && !form.getNewCategoryName().isBlank()) {
@@ -229,16 +240,19 @@ public class AdminCatalogService {
         }
         return products.saveAndFlush(product);
     }
+    // Xử lý chức năng status
     @Transactional
     public void productStatus(Integer id,boolean selling) {
         Product product=products.lockById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));
         product.setStatus(selling);
     }
+    // Xử lý chức năng status
     @Transactional
     public Integer variantStatus(Integer id,boolean selling) {
         ProductVariant variant=variants.findForUpdate(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));
         variant.setStatus(selling);return variant.getProduct().getId();
     }
+    // Xóa product
     @Transactional
     public String deleteProduct(Integer id) {
         Product product = product(id);
@@ -255,6 +269,7 @@ public class AdminCatalogService {
         products.flush();
         return "Đã xóa sản phẩm chưa có dữ liệu liên quan.";
     }
+    // Lưu thông tin variant
     @Transactional
     public ProductVariant saveVariant(VariantForm form) {
         if(form.getPrice()==null || form.getPrice().signum()<=0 || form.getPrice().stripTrailingZeros().scale()>0 || form.getPrice().compareTo(new java.math.BigDecimal("9999999999999999"))>0)
@@ -320,6 +335,7 @@ public class AdminCatalogService {
         }
         return variant;
     }
+    // Tạo mới variants
     @Transactional
     public java.util.List<ProductVariant> createVariants(com.example.demodatn.dto.sanpham.VariantBatchForm batch) {
         Product lockedProduct = products.lockById(batch.getProductId()).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));
@@ -348,7 +364,9 @@ public class AdminCatalogService {
         }
         return saved;
     }
+    // Kiểm tra quyền/điều kiện delete variant
     public boolean canDeleteVariant(Integer id) {return !details.existsByProductVariant_Id(id) && !heldItems.existsByVariant_Id(id);}
+    // Xóa variant
     @Transactional
     public void deleteVariant(Integer productId,Integer id) {
         ProductVariant variant=inventory.lock(id);
@@ -357,6 +375,7 @@ public class AdminCatalogService {
             throw new CatalogValidationException("id","Biến thể đã có trong đơn hoặc hóa đơn chờ. Hãy dùng Ngừng bán.");
         inventoryLogs.deleteByVariant_Id(id);inventoryLogs.flush();variants.delete(variant);variants.flush();
     }
+    // Lưu thông tin lookup
     @Transactional
     public void saveLookup(String kind, LookupForm form) {
         String value = form.getValue() != null ? form.getValue().trim() : "";
@@ -388,6 +407,7 @@ public class AdminCatalogService {
             category.setName(value); category.setStatus(Boolean.TRUE.equals(form.getStatus())); categories.saveAndFlush(category);
         }
     }
+    // Xóa lookup
     @Transactional
     public String deleteLookup(String kind, Integer id) {
         if ("sizes".equals(kind)) {

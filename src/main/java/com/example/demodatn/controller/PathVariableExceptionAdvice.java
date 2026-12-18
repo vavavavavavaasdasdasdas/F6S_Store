@@ -9,8 +9,10 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.servlet.ModelAndView;
 import java.io.IOException;
 
+// Controller xử lý yêu cầu web cho PathVariableExceptionAdvice
 @ControllerAdvice
 public class PathVariableExceptionAdvice {
+    // Xử lý chức năng identifier
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ModelAndView invalidIdentifier(MethodArgumentTypeMismatchException error,
             HttpServletResponse response) throws IOException {

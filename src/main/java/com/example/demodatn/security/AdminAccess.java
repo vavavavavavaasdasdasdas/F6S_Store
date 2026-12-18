@@ -6,9 +6,13 @@ import org.springframework.stereotype.Component;
 /** One policy for URL authorization, menu entries and individual commands. */
 @Component
 public class AdminAccess {
+    // Kiểm tra có tồn tại role
     public boolean hasRole(Authentication auth,String role){return auth!=null&&auth.isAuthenticated()&&auth.getAuthorities().stream().anyMatch(a->role.equals(a.getAuthority()));}
+    // Kiểm tra trạng thái admin
     public boolean isAdmin(Authentication auth){return hasRole(auth,"ROLE_ADMIN");}
+    // Xử lý chức năng under
     private boolean under(String path,String root){return path.equals(root)||path.startsWith(root+"/");}
+    // Xử lý chức năng allowed
     public boolean allowed(Authentication auth,String method,String path){
         if(isAdmin(auth))return true;
         if(!hasRole(auth,"ROLE_EMPLOYEE"))return false;
@@ -22,8 +26,10 @@ public class AdminAccess {
         }
         return false;
     }
+    // Xử lý chức năng account
     public boolean customerAccount(Authentication auth,com.example.demodatn.entity.nhanvien.User user){
         return isAdmin(auth)||hasRole(auth,"ROLE_EMPLOYEE")&&(user==null||user.getRole()!=null&&"ROLE_USER".equals(user.getRole().getName()));
     }
+    // Hiển thị trang chủ home
     public String home(Authentication auth){return isAdmin(auth)?"/admin":hasRole(auth,"ROLE_EMPLOYEE")?"/admin/pos":"/";}
 }

@@ -13,8 +13,10 @@ public class AdminOrderController {
  public static final String LEGACY_PATH="/admin/orders";
  private final InvoiceRepository invoices;
  public static final java.util.Map<String,String> STATUS_LABELS=com.example.demodatn.service.donhang.OrderStatusService.LABELS;
+ // Xử lý chức năng target
  @GetMapping public ResponseEntity<Void> list(HttpServletRequest request){return ResponseEntity.status(HttpStatus.FOUND).location(URI.create("/admin/invoices"+(request.getQueryString()==null?"":"?"+request.getQueryString()))).build();}
  private String target(Integer id){return "/admin/invoices/"+invoices.findByOrder_Id(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND)).getId();}
+ // Xử lý chức năng forward (URL: /{id}/province)
  @GetMapping({"/{id}","/detail/{id}"}) public ResponseEntity<Void> detail(@PathVariable Integer id){return ResponseEntity.status(HttpStatus.FOUND).location(URI.create(target(id))).build();}
  @PostMapping({"/update-status/{id}","/{id}/status"}) public ResponseEntity<Void> status(@PathVariable Integer id){return forward(id,"status");}
  @PostMapping("/{id}/confirm-payment") public ResponseEntity<Void> payment(@PathVariable Integer id){return forward(id,"confirm-payment");}

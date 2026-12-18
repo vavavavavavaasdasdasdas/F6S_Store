@@ -3,6 +3,7 @@ import jakarta.validation.constraints.*;
 import lombok.Data;
 import java.math.BigDecimal;
 
+// DTO truyền dữ liệu giữa các tầng cho VariantForm
 @Data
 public class VariantForm {
     private String code;

@@ -9,9 +9,11 @@ import org.springframework.mail.javamail.JavaMailSenderImpl;
 
 import java.util.Properties;
 
+// Cấu hình hệ thống: MailConfig
 @Configuration
 public class MailConfig {
 
+    // Xử lý chức năng mail sender
     @Bean
     @ConditionalOnMissingBean(JavaMailSender.class)
     public JavaMailSender javaMailSender(

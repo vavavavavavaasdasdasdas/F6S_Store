@@ -1,68 +1,140 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/bo-cuc/bo-cuc-nguoi-dung :: html}">
-<head>
-    <title>Đăng ký - F6S Store</title>
-</head>
-<body>
+<!-- Liên kết trang: /register | Controller: AuthController -->
+<html
+  xmlns:th="http://www.thymeleaf.org"
+  th:replace="~{fragments/bo-cuc/bo-cuc-nguoi-dung :: html}">
+  <head>
+    <title>
+      Đăng ký - F6S Store
+    </title>
+  </head>
+  <body>
     <div th:fragment="content">
-        <div class="row justify-content-center">
-            <div class="col-md-6 col-lg-5 mt-4">
-                <div class="card p-4 shadow-sm border-0">
-                    <div class="text-center mb-4">
-                        <i class="bi bi-person-plus-fill fs-1 text-primary"></i>
-                        <h4 class="mt-2">Đăng ký tài khoản</h4>
-                    </div>
-
-                    <img class="shop-logo shop-logo-auth" src="/images/logo.png" alt="Biểu trưng F6S Store"><form th:action="@{/register}" th:object="${registerRequest}" method="post" data-user-form novalidate>
-
-                        <div class="mb-3">
-                            <label for="username" class="form-label">Tên đăng nhập *</label>
-                            <input type="text" class="form-control" id="username" required th:field="*{username}">
-                            <div class="text-danger small" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="fullName" class="form-label">Họ và tên *</label>
-                            <input type="text" class="form-control" id="fullName" required th:field="*{fullName}">
-                            <div class="text-danger small" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="email" class="form-label">Thư điện tử</label>
-                            <input type="email" class="form-control" id="email" th:field="*{email}">
-                            <div class="text-danger small" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="phone" class="form-label">Số điện thoại *</label>
-                            <input type="text" class="form-control" id="phone" required th:field="*{phone}">
-                            <div class="text-danger small" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="password" class="form-label">Mật khẩu *</label>
-                            <input type="password" class="form-control" id="password" required minlength="8" maxlength="72" autocomplete="new-password" th:field="*{password}">
-                            <div class="text-danger small" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="confirmPassword" class="form-label">Xác nhận mật khẩu *</label>
-                            <input type="password" class="form-control" id="confirmPassword" autocomplete="new-password" required th:field="*{confirmPassword}">
-                            <div class="text-danger small" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></div>
-                        </div>
-
-                        <div class="d-grid gap-2 mt-4">
-                            <button type="submit" class="btn btn-primary">Đăng ký</button>
-                        </div>
-                    </form>
-
-                    <div class="text-center mt-3">
-                        <span class="text-muted">Đã có tài khoản?</span>
-                        <a th:href="@{/login}" class="text-decoration-none">Đăng nhập</a>
-                    </div>
-                </div>
+      <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5 mt-4">
+          <div class="card p-4 shadow-sm border-0">
+            <div class="text-center mb-4">
+              <i class="bi bi-person-plus-fill fs-1 text-primary">
+              </i>
+              <h4 class="mt-2">
+                Đăng ký tài khoản
+              </h4>
             </div>
+            <img class="shop-logo shop-logo-auth" src="/images/logo.png" alt="Biểu trưng F6S Store">
+            <!-- Biểu mẫu nhập và gửi dữ liệu -->
+            <form
+              th:action="@{/register}"
+              th:object="${registerRequest}"
+              method="post"
+              data-user-form
+              novalidate>
+              <div class="mb-3">
+                <label for="username" class="form-label">
+                  Tên đăng nhập *
+                </label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="username"
+                  required
+                  th:field="*{username}">
+                <div
+                  class="text-danger small"
+                  th:if="${#fields.hasErrors('username')}"
+                  th:errors="*{username}">
+                </div>
+              </div>
+              <div class="mb-3">
+                <label for="fullName" class="form-label">
+                  Họ và tên *
+                </label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="fullName"
+                  required
+                  th:field="*{fullName}">
+                <div
+                  class="text-danger small"
+                  th:if="${#fields.hasErrors('fullName')}"
+                  th:errors="*{fullName}">
+                </div>
+              </div>
+              <div class="mb-3">
+                <label for="email" class="form-label">
+                  Thư điện tử
+                </label>
+                <input type="email" class="form-control" id="email" th:field="*{email}">
+                <div
+                  class="text-danger small"
+                  th:if="${#fields.hasErrors('email')}"
+                  th:errors="*{email}">
+                </div>
+              </div>
+              <div class="mb-3">
+                <label for="phone" class="form-label">
+                  Số điện thoại *
+                </label>
+                <input type="text" class="form-control" id="phone" required th:field="*{phone}">
+                <div
+                  class="text-danger small"
+                  th:if="${#fields.hasErrors('phone')}"
+                  th:errors="*{phone}">
+                </div>
+              </div>
+              <div class="mb-3">
+                <label for="password" class="form-label">
+                  Mật khẩu *
+                </label>
+                <input
+                  type="password"
+                  class="form-control"
+                  id="password"
+                  required
+                  minlength="8"
+                  maxlength="72"
+                  autocomplete="new-password"
+                  th:field="*{password}">
+                <div
+                  class="text-danger small"
+                  th:if="${#fields.hasErrors('password')}"
+                  th:errors="*{password}">
+                </div>
+              </div>
+              <div class="mb-3">
+                <label for="confirmPassword" class="form-label">
+                  Xác nhận mật khẩu *
+                </label>
+                <input
+                  type="password"
+                  class="form-control"
+                  id="confirmPassword"
+                  autocomplete="new-password"
+                  required
+                  th:field="*{confirmPassword}">
+                <div
+                  class="text-danger small"
+                  th:if="${#fields.hasErrors('confirmPassword')}"
+                  th:errors="*{confirmPassword}">
+                </div>
+              </div>
+              <div class="d-grid gap-2 mt-4">
+                <button type="submit" class="btn btn-primary">
+                  Đăng ký
+                </button>
+              </div>
+            </form>
+            <div class="text-center mt-3">
+              <span class="text-muted">
+                Đã có tài khoản?
+              </span>
+              <a th:href="@{/login}" class="text-decoration-none">
+                Đăng nhập
+              </a>
+            </div>
+          </div>
         </div>
+      </div>
     </div>
-</body>
+  </body>
 </html>

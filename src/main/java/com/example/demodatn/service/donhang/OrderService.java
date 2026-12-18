@@ -19,6 +19,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
+// Service xử lý logic nghiệp vụ cho OrderService
 @Service
 @RequiredArgsConstructor
 public class OrderService {
@@ -32,11 +33,13 @@ public class OrderService {
     private final com.example.demodatn.repository.donhang.OrderRepository orders;
     private final org.springframework.context.ApplicationEventPublisher eventPublisher;
 
+    // Xử lý chức năng order
     @Transactional(rollbackFor = Exception.class)
     public Order placeOrder(CheckoutRequest request, List<CartItemDto> items, Customer customer, BigDecimal ignoredShippingFee) {
         return saveSale(online(request, items, customer), items, request.getVoucherCode(), null);
     }
 
+    // Xử lý chức năng online
     private Order online(CheckoutRequest request, List<CartItemDto> items, Customer customer) {
         var order = new Order();
         order.setCustomer(customer);
@@ -49,6 +52,7 @@ public class OrderService {
         return order;
     }
 
+    // Tạo mới assisted online
     @Transactional(rollbackFor = Exception.class)
     public Order createAssistedOnline(CheckoutRequest request, List<CartItemDto> items, Customer customer, Employee employee, String source, String note) {
         if (employee == null || !Boolean.TRUE.equals(employee.getStatus()) || employee.getUser() == null || !Boolean.TRUE.equals(employee.getUser().getStatus()))
@@ -62,18 +66,21 @@ public class OrderService {
         return saveSale(order, items, request.getVoucherCode(), null);
     }
 
+    // Tạo mới pos order
     @Transactional(rollbackFor = Exception.class)
     public Order createPosOrder(List<CartItemDto> items, Customer customer, Employee employee,
                                 String voucherCode, String paymentMethod, String address, BigDecimal cashReceived) {
         return createPosOrder(items, customer, employee, voucherCode, paymentMethod, address, cashReceived, null);
     }
 
+    // Tạo mới pos order
     @Transactional(rollbackFor = Exception.class)
     public Order createPosOrder(List<CartItemDto> items, Customer customer, Employee employee,
                                 String voucherCode, String paymentMethod, String address, BigDecimal cashReceived, String reference) {
         return createPosOrder(items, customer, employee, voucherCode, paymentMethod, address, cashReceived, null, reference, null);
     }
 
+    // Tạo mới pos order
     @Transactional(rollbackFor = Exception.class)
     public Order createPosOrder(List<CartItemDto> items, Customer customer, Employee employee,
                                 String voucherCode, String paymentMethod, String address, BigDecimal cashReceived, BigDecimal transferAmount, String reference, String paymentNote) {
@@ -102,6 +109,7 @@ public class OrderService {
         return saveSale(order, items, voucherCode, cashReceived, transferAmount);
     }
 
+    // Tạo mới pos delivery order
     @Transactional(rollbackFor = Exception.class)
     public Order createPosDeliveryOrder(List<CartItemDto> items, Customer customer, Employee employee,
                                         String voucherCode, String paymentMethod,
@@ -173,10 +181,12 @@ public class OrderService {
         return order;
     }
 
+    // Lưu thông tin sale
     private Order saveSale(Order order, List<CartItemDto> items, String voucherCode, BigDecimal cashReceived) {
         return saveSale(order, items, voucherCode, cashReceived, null);
     }
 
+    // Lưu thông tin sale
     private Order saveSale(Order order, List<CartItemDto> items, String voucherCode, BigDecimal cashReceived, BigDecimal transferAmount) {
         var sorted = sortedItems(items);
         BigDecimal subtotal = BigDecimal.ZERO;
@@ -276,10 +286,14 @@ public class OrderService {
         return order;
     }
 
+    // Xử lý chức năng statuses
     public List<String> allowedStatuses(Order order) { return statuses.allowedStatuses(order); }
+    // Xác nhận payment
     public void confirmPayment(Integer id) { statuses.confirmPayment(id); }
+    // Cập nhật status
     public void updateStatus(Integer id, String status) { statuses.updateStatus(id, status); }
 
+    // Xử lý chức năng items
     private List<CartItemDto> sortedItems(List<CartItemDto> items) {
         if (items == null || items.isEmpty() || items.stream().anyMatch(i -> i == null || i.getVariantId() == null || i.getQuantity() == null || i.getQuantity() <= 0))
             throw new IllegalArgumentException("Giỏ hàng hoặc số lượng không hợp lệ.");

@@ -9,17 +9,20 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+// Controller xử lý yêu cầu web cho PasswordResetController
 @Controller
 @RequiredArgsConstructor
 public class PasswordResetController {
 
     private final PasswordResetService resetService;
 
+    // Xử lý chức năng form (URL: /forgot-password)
     @GetMapping("/forgot-password")
     public String forgotForm() {
         return "auth/quen-mat-khau";
     }
 
+    // Xử lý chức năng submit (URL: /forgot-password)
     @PostMapping("/forgot-password")
     public String forgotSubmit(@RequestParam(defaultValue = "") String identifier, Model model) {
         String value = identifier.trim();
@@ -49,6 +52,7 @@ public class PasswordResetController {
         return "auth/quen-mat-khau";
     }
 
+    // Đặt lại mặc định form (URL: /reset-password)
     @GetMapping("/reset-password")
     public String resetForm(@RequestParam(defaultValue = "") String token, Model model) {
         model.addAttribute("token", token);
@@ -61,6 +65,7 @@ public class PasswordResetController {
         return "auth/dat-lai-mat-khau";
     }
 
+    // Đặt lại mặc định submit (URL: /reset-password)
     @PostMapping("/reset-password")
     public String resetSubmit(@RequestParam(defaultValue = "") String token,
                               @RequestParam(defaultValue = "") String newPassword,

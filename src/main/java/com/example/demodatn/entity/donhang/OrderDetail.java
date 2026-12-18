@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 import java.math.BigDecimal;
 
+// Entity ánh xạ bảng dữ liệu OrderDetail (bảng: order_details)
 @Entity
 @Table(name = "order_details")
 @Getter
@@ -33,13 +34,16 @@ public class OrderDetail {
     @Column(name = "material_name", columnDefinition = "nvarchar(100)")
     @org.hibernate.annotations.Nationalized private String materialName;
 
+    // Lấy dữ liệu display color name
     @Column(name="color_name",columnDefinition="nvarchar(100)")
     @org.hibernate.annotations.Nationalized private String colorName;
     @Column(name="sole_name",columnDefinition="nvarchar(100)")
     @org.hibernate.annotations.Nationalized private String soleName;
     public String getDisplayColorName() { return colorName == null || colorName.isBlank() ? "—" : colorName; }
+    // Lấy dữ liệu display sole name
     public String getDisplaySoleName() { return soleName == null || soleName.isBlank() ? "—" : soleName; }
 
+    // Lấy dữ liệu display material name
     public String getDisplayMaterialName() { return materialName == null || materialName.isBlank() ? "—" : materialName; }
 
     @Column(nullable = false)

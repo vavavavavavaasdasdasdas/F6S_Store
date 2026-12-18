@@ -6,10 +6,12 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.util.List;
+// Service xử lý logic nghiệp vụ cho ShippingPreviewService
 @Service @RequiredArgsConstructor
 public class ShippingPreviewService {
     private final PricingService prices;private final VoucherService vouchers;private final ShippingFeeService shipping;
     public record Preview(boolean valid,String message,BigDecimal discountAmount,BigDecimal subtotal,BigDecimal shippingFee,BigDecimal total,ShippingFeeService.Quote shipping) {}
+    // Xử lý chức năng preview
     public Preview preview(List<CartItemDto> cart,DeliveryAddressForm address,Customer customer,String code,boolean geocode,String client){
         var subtotal=prices.refreshCart(cart);
         BigDecimal discount=BigDecimal.ZERO;boolean valid=true;String message="";

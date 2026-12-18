@@ -10,12 +10,15 @@ import jakarta.persistence.criteria.Predicate;
 public final class ProductSalePolicy {
     public static final String STOPPED = "Sản phẩm đã ngừng bán";
     private ProductSalePolicy() {}
+    // Kiểm tra trạng thái selling
     public static boolean isSelling(Product product) {
         return product != null && Boolean.TRUE.equals(product.getStatus());
     }
+    // Kiểm tra trạng thái selling
     public static boolean isSelling(ProductVariant variant) {
         return variant != null && isSelling(variant.getProduct()) && Boolean.TRUE.equals(variant.getStatus());
     }
+    // Xử lý chức năng selling
     public static Predicate selling(Path<?> product, CriteriaBuilder cb) {
         return cb.isTrue(product.get("status"));
     }

@@ -1,13 +1,203 @@
-<!DOCTYPE html><html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/bo-cuc/bo-cuc-quan-tri :: layout(~{::section})}"><body><section class="catalog-page"><div class="admin-heading"><div><h1 th:text="${voucher.id==null ? 'Tạo phiếu giảm giá' : 'Sửa phiếu giảm giá'}"></h1></div></div><form class="admin-panel catalog-form" data-admin-form data-discount-form="voucher" novalidate method="post" th:action="@{/admin/vouchers/save}" th:object="${voucher}"><input type="hidden" th:field="*{id}"><p class="form-message" hidden role="alert"></p><div class="catalog-form-grid"><div class="catalog-field"><label for="code">Mã phiếu giảm giá</label><input class="form-control" id="code" type="text" th:field="*{code}" readonly placeholder="Tự động tạo khi lưu (VD: PGG00001)" aria-describedby="code-error"><p class="field-error" id="code-error" aria-live="polite"><span th:if="${#fields.hasErrors('code')}" th:errors="*{code}"></span></p></div>
-<div class="catalog-field"><label for="name">Tên phiếu giảm giá *</label><input class="form-control" id="name" type="text" th:field="*{name}" required maxlength="100" aria-describedby="name-error"><p class="field-error" id="name-error" aria-live="polite"><span th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span></p></div>
-<div class="catalog-field"><label for="discountType">Loại giảm *</label><select class="form-select" id="discountType" th:field="*{discountType}" required aria-describedby="discountType-error"><option value="PERCENT">Phần trăm (%)</option><option value="FIXED">Số tiền cố định (đ)</option></select><p class="field-error" id="discountType-error" aria-live="polite"><span th:if="${#fields.hasErrors('discountType')}" th:errors="*{discountType}"></span></p></div>
-<div class="catalog-field"><label for="discountValue">Giá trị giảm *</label><input class="form-control" id="discountValue" type="number" th:field="*{discountValue}" required min="0.01" step="0.01" aria-describedby="discountValue-error"><p class="field-error" id="discountValue-error" aria-live="polite"><span th:if="${#fields.hasErrors('discountValue')}" th:errors="*{discountValue}"></span></p></div>
-<div class="catalog-field"><label for="minOrderValue">Giá trị đơn tối thiểu (đ)</label><input class="form-control" id="minOrderValue" type="number" th:field="*{minOrderValue}" min="0" step="0.01" aria-describedby="minOrderValue-error"><p class="field-error" id="minOrderValue-error" aria-live="polite"><span th:if="${#fields.hasErrors('minOrderValue')}" th:errors="*{minOrderValue}"></span></p></div>
-<div data-percent-only><div class="catalog-field"><label for="maxDiscount">Giảm tối đa (đ)</label><input class="form-control" id="maxDiscount" type="number" th:field="*{maxDiscount}" min="0.01" step="0.01" aria-describedby="maxDiscount-error"><p class="field-error" id="maxDiscount-error" aria-live="polite"><span th:if="${#fields.hasErrors('maxDiscount')}" th:errors="*{maxDiscount}"></span></p></div>
-</div><div class="catalog-field"><label for="startDate">Bắt đầu *</label><input class="form-control" id="startDate" type="datetime-local" step="any" th:field="*{startDate}" required aria-describedby="startDate-error"><p class="field-error" id="startDate-error" aria-live="polite"><span th:if="${#fields.hasErrors('startDate')}" th:errors="*{startDate}"></span></p></div>
-<div class="catalog-field"><label for="endDate">Kết thúc *</label><input class="form-control" id="endDate" type="datetime-local" step="any" th:field="*{endDate}" required aria-describedby="endDate-error"><p class="field-error" id="endDate-error" aria-live="polite"><span th:if="${#fields.hasErrors('endDate')}" th:errors="*{endDate}"></span></p></div>
-
-<div><p th:if="${usedCount!=null}" th:text="'Đã dùng: '+${usedCount}"></p></div>
-<input type="hidden" th:if="${voucher.id == null}" name="status" value="true">
-<div class="catalog-field" th:if="${voucher.id != null}"><label class="discount-switch" for="status"><input type="checkbox" role="switch" id="status" th:field="*{status}"><span class="discount-switch-track" aria-hidden="true"></span><span>Hoạt động</span></label></div>
-</div><div class="catalog-form-actions"><button type="submit" class="btn btn-primary">Lưu phiếu giảm giá</button><a class="btn btn-outline-secondary" href="/admin/vouchers">Quay lại danh sách</a></div></form><script src="/js/quan-tri-giam-gia.js" defer></script></section></body></html>
+<!DOCTYPE html>
+<!-- Liên kết trang: /admin/vouchers | Controller: AdminVoucherController -->
+<html
+  lang="vi"
+  xmlns:th="http://www.thymeleaf.org"
+  th:replace="~{fragments/bo-cuc/bo-cuc-quan-tri :: layout(~{::section})}">
+  <body>
+    <section class="catalog-page">
+      <!-- Tiêu đề trang và nút thao tác chính -->
+      <div class="admin-heading">
+        <div>
+          <h1 th:text="${voucher.id==null ? 'Tạo phiếu giảm giá' : 'Sửa phiếu giảm giá'}">
+          </h1>
+        </div>
+      </div>
+      <!-- Biểu mẫu nhập và gửi dữ liệu -->
+      <form
+        class="admin-panel catalog-form"
+        data-admin-form
+        data-discount-form="voucher"
+        novalidate
+        method="post"
+        th:action="@{/admin/vouchers/save}"
+        th:object="${voucher}">
+        <input type="hidden" th:field="*{id}">
+        <p class="form-message" hidden role="alert">
+        </p>
+        <div class="catalog-form-grid">
+          <div class="catalog-field">
+            <label for="code">
+              Mã phiếu giảm giá
+            </label>
+            <input
+              class="form-control"
+              id="code"
+              type="text"
+              th:field="*{code}"
+              readonly
+              placeholder="Tự động tạo khi lưu (VD: PGG00001)"
+              aria-describedby="code-error">
+            <p class="field-error" id="code-error" aria-live="polite">
+              <span th:if="${#fields.hasErrors('code')}" th:errors="*{code}">
+              </span>
+            </p>
+          </div>
+          <div class="catalog-field">
+            <label for="name">
+              Tên phiếu giảm giá *
+            </label>
+            <input
+              class="form-control"
+              id="name"
+              type="text"
+              th:field="*{name}"
+              required
+              maxlength="100"
+              aria-describedby="name-error">
+            <p class="field-error" id="name-error" aria-live="polite">
+              <span th:if="${#fields.hasErrors('name')}" th:errors="*{name}">
+              </span>
+            </p>
+          </div>
+          <div class="catalog-field">
+            <label for="discountType">
+              Loại giảm *
+            </label>
+            <select
+              class="form-select"
+              id="discountType"
+              th:field="*{discountType}"
+              required
+              aria-describedby="discountType-error">
+              <option value="PERCENT">
+                Phần trăm (%)
+              </option>
+              <option value="FIXED">
+                Số tiền cố định (đ)
+              </option>
+            </select>
+            <p class="field-error" id="discountType-error" aria-live="polite">
+              <span th:if="${#fields.hasErrors('discountType')}" th:errors="*{discountType}">
+              </span>
+            </p>
+          </div>
+          <div class="catalog-field">
+            <label for="discountValue">
+              Giá trị giảm *
+            </label>
+            <input
+              class="form-control"
+              id="discountValue"
+              type="number"
+              th:field="*{discountValue}"
+              required
+              min="0.01"
+              step="0.01"
+              aria-describedby="discountValue-error">
+            <p class="field-error" id="discountValue-error" aria-live="polite">
+              <span th:if="${#fields.hasErrors('discountValue')}" th:errors="*{discountValue}">
+              </span>
+            </p>
+          </div>
+          <div class="catalog-field">
+            <label for="minOrderValue">
+              Giá trị đơn tối thiểu (đ)
+            </label>
+            <input
+              class="form-control"
+              id="minOrderValue"
+              type="number"
+              th:field="*{minOrderValue}"
+              min="0"
+              step="0.01"
+              aria-describedby="minOrderValue-error">
+            <p class="field-error" id="minOrderValue-error" aria-live="polite">
+              <span th:if="${#fields.hasErrors('minOrderValue')}" th:errors="*{minOrderValue}">
+              </span>
+            </p>
+          </div>
+          <div data-percent-only>
+            <div class="catalog-field">
+              <label for="maxDiscount">
+                Giảm tối đa (đ)
+              </label>
+              <input
+                class="form-control"
+                id="maxDiscount"
+                type="number"
+                th:field="*{maxDiscount}"
+                min="0.01"
+                step="0.01"
+                aria-describedby="maxDiscount-error">
+              <p class="field-error" id="maxDiscount-error" aria-live="polite">
+                <span th:if="${#fields.hasErrors('maxDiscount')}" th:errors="*{maxDiscount}">
+                </span>
+              </p>
+            </div>
+          </div>
+          <div class="catalog-field">
+            <label for="startDate">
+              Bắt đầu *
+            </label>
+            <input
+              class="form-control"
+              id="startDate"
+              type="datetime-local"
+              step="any"
+              th:field="*{startDate}"
+              required
+              aria-describedby="startDate-error">
+            <p class="field-error" id="startDate-error" aria-live="polite">
+              <span th:if="${#fields.hasErrors('startDate')}" th:errors="*{startDate}">
+              </span>
+            </p>
+          </div>
+          <div class="catalog-field">
+            <label for="endDate">
+              Kết thúc *
+            </label>
+            <input
+              class="form-control"
+              id="endDate"
+              type="datetime-local"
+              step="any"
+              th:field="*{endDate}"
+              required
+              aria-describedby="endDate-error">
+            <p class="field-error" id="endDate-error" aria-live="polite">
+              <span th:if="${#fields.hasErrors('endDate')}" th:errors="*{endDate}">
+              </span>
+            </p>
+          </div>
+          <div>
+            <p th:if="${usedCount!=null}" th:text="'Đã dùng: '+${usedCount}">
+            </p>
+          </div>
+          <input type="hidden" th:if="${voucher.id == null}" name="status" value="true">
+          <div class="catalog-field" th:if="${voucher.id != null}">
+            <label class="discount-switch" for="status">
+              <input type="checkbox" role="switch" id="status" th:field="*{status}">
+              <span class="discount-switch-track" aria-hidden="true">
+              </span>
+              <span>
+                Hoạt động
+              </span>
+            </label>
+          </div>
+        </div>
+        <div class="catalog-form-actions">
+          <button type="submit" class="btn btn-primary">
+            Lưu phiếu giảm giá
+          </button>
+          <a class="btn btn-outline-secondary" href="/admin/vouchers">
+            Quay lại danh sách
+          </a>
+        </div>
+      </form>
+      <!-- Mã JavaScript xử lý tương tác -->
+      <script src="/js/quan-tri-giam-gia.js" defer>
+      </script>
+    </section>
+  </body>
+</html>

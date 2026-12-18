@@ -1,57 +1,153 @@
 <!DOCTYPE html>
+<!-- Fragment/Layout dùng chung: fragments/bo-cuc/bo-cuc-quan-tri (được gắn vào 32 trang) -->
 <html lang="vi" xmlns:th="http://www.thymeleaf.org" th:fragment="layout(content)">
-<head>
+  <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="_csrf" th:content="${_csrf.token}"/>
     <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
-    <title th:text="${adminTitle} + ' | F6S Store'">F6S Store</title>
+    <title th:text="${adminTitle} + ' | F6S Store'">
+      F6S Store
+    </title>
     <link rel="icon" type="image/png" th:href="@{/images/favicon-32.png}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap"
+      rel="stylesheet">
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
     <link rel="stylesheet" th:href="@{/css/he-thong-thiet-ke.css}">
     <link rel="stylesheet" th:href="@{/css/quan-tri.css}">
     <link rel="stylesheet" th:href="@{/css/admin-chatbot.css}">
-    <script th:src="@{/js/combo-box.js}" defer></script>
-    <script th:src="@{/js/quan-tri.js}" defer></script>
-    <script th:src="@{/js/quan-tri-danh-muc.js}" defer></script>
-    <script th:src="@{/js/o-nhap-so.js}" defer></script>
-    <script src="/js/vendor/sockjs-1.6.1.min.js" defer></script><script src="/js/vendor/stomp-7.2.1.min.js" defer></script><script src="/js/support-chat-view.js" defer></script><script src="/js/staff-chat-connection.js" defer></script>
-    <script th:src="@{/js/admin-chatbot.js}" defer></script>
-<link rel="apple-touch-icon" href="/images/favicon-180.png">
-<th:block th:replace="~{fragments/nut-hanh-dong :: library}"></th:block><script src="/js/nut-hanh-dong.js" defer></script></head>
-<body class="admin-body" th:classappend="${adminActive=='dashboard' ? ' is-dashboard' : ' not-dashboard'}">
-<dialog id="admin-confirm" class="catalog-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-description">
-    <h2 id="confirm-title">Xác nhận thao tác</h2><p id="confirm-description"></p>
-    <div class="catalog-form-actions"><button type="button" class="btn btn-outline-secondary" data-dialog-cancel autofocus>Hủy</button><button type="button" class="btn btn-danger" data-dialog-accept>Xác nhận</button></div>
-</dialog>
-<dialog th:if="${welcomeAdminName != null}" id="admin-login-welcome" class="catalog-dialog" aria-labelledby="admin-welcome-title" style="max-width:420px;text-align:center;">
-    <div style="font-size:2rem;margin-bottom:0.5rem;">👋</div>
-    <h2 id="admin-welcome-title" class="h5 fw-bold mb-2">Chào mừng trở lại!</h2>
-    <p class="text-muted mb-3">Xin chào <strong th:text="${welcomeAdminName}">Quản trị viên</strong>, chúc bạn một ngày làm việc hiệu quả tại F6S Store.</p>
-    <div class="d-flex justify-content-center"><button type="button" class="btn btn-primary px-4" onclick="document.getElementById('admin-login-welcome').close()">Bắt đầu làm việc</button></div>
-</dialog>
-<script th:if="${welcomeAdminName != null}">
+    <!-- Mã JavaScript xử lý tương tác -->
+    <script th:src="@{/js/combo-box.js}" defer>
+    </script>
+    <!-- Mã JavaScript xử lý tương tác -->
+    <script th:src="@{/js/quan-tri.js}" defer>
+    </script>
+    <!-- Mã JavaScript xử lý tương tác -->
+    <script th:src="@{/js/quan-tri-danh-muc.js}" defer>
+    </script>
+    <!-- Mã JavaScript xử lý tương tác -->
+    <script th:src="@{/js/o-nhap-so.js}" defer>
+    </script>
+    <!-- Mã JavaScript xử lý tương tác -->
+    <script src="/js/vendor/sockjs-1.6.1.min.js" defer>
+    </script>
+    <!-- Mã JavaScript xử lý tương tác -->
+    <script src="/js/vendor/stomp-7.2.1.min.js" defer>
+    </script>
+    <!-- Mã JavaScript xử lý tương tác -->
+    <script src="/js/support-chat-view.js" defer>
+    </script>
+    <!-- Mã JavaScript xử lý tương tác -->
+    <script src="/js/staff-chat-connection.js" defer>
+    </script>
+    <!-- Mã JavaScript xử lý tương tác -->
+    <script th:src="@{/js/admin-chatbot.js}" defer>
+    </script>
+    <link rel="apple-touch-icon" href="/images/favicon-180.png">
+    <th:block th:replace="~{fragments/nut-hanh-dong :: library}">
+    </th:block>
+    <!-- Mã JavaScript xử lý tương tác -->
+    <script src="/js/nut-hanh-dong.js" defer>
+    </script>
+  </head>
+  <body
+    class="admin-body"
+    th:classappend="${adminActive=='dashboard' ? ' is-dashboard' : ' not-dashboard'}">
+    <!-- Hộp thoại xác nhận / thông báo -->
+    <dialog
+      id="admin-confirm"
+      class="catalog-dialog"
+      aria-labelledby="confirm-title"
+      aria-describedby="confirm-description">
+      <h2 id="confirm-title">
+        Xác nhận thao tác
+      </h2>
+      <p id="confirm-description">
+      </p>
+      <div class="catalog-form-actions">
+        <button type="button" class="btn btn-outline-secondary" data-dialog-cancel autofocus>
+          Hủy
+        </button>
+        <button type="button" class="btn btn-danger" data-dialog-accept>
+          Xác nhận
+        </button>
+      </div>
+    </dialog>
+    <!-- Hộp thoại xác nhận / thông báo -->
+    <dialog
+      th:if="${welcomeAdminName != null}"
+      id="admin-login-welcome"
+      class="catalog-dialog"
+      aria-labelledby="admin-welcome-title"
+      style="max-width:420px;text-align:center;">
+      <div style="font-size:2rem;margin-bottom:0.5rem;">
+        👋
+      </div>
+      <h2 id="admin-welcome-title" class="h5 fw-bold mb-2">
+        Chào mừng trở lại!
+      </h2>
+      <p class="text-muted mb-3">
+        Xin chào
+        <strong th:text="${welcomeAdminName}">
+          Quản trị viên
+        </strong>
+        , chúc bạn một ngày làm việc hiệu quả tại F6S Store.
+      </p>
+      <div class="d-flex justify-content-center">
+        <button
+          type="button"
+          class="btn btn-primary px-4"
+          onclick="document.getElementById('admin-login-welcome').close()">
+          Bắt đầu làm việc
+        </button>
+      </div>
+    </dialog>
+    <!-- Mã JavaScript xử lý tương tác -->
+    <script th:if="${welcomeAdminName != null}">
 document.addEventListener('DOMContentLoaded', () => {
     const dlg = document.getElementById('admin-login-welcome');
     if (dlg && typeof dlg.showModal === 'function') dlg.showModal();
 });
-</script>
-<a class="admin-skip" href="#admin-content">Đến nội dung chính</a>
-<aside th:replace="~{fragments/thanh-ben-quan-tri :: sidebar}"></aside>
-<button class="admin-backdrop" aria-label="Đóng menu" tabindex="-1" hidden></button>
-<button th:unless="${adminActive=='dashboard'}" id="admin-menu-toggle-fixed" class="admin-menu-toggle-fixed" type="button" aria-label="Mở menu quản trị" aria-controls="admin-sidebar" aria-expanded="false" data-admin-menu-toggle>☰</button>
-<div class="admin-shell">
-    <th:block th:if="${adminActive=='dashboard'}">
-        <header th:replace="~{fragments/thanh-dau-quan-tri :: topbar}"></header>
+    </script>
+    <a class="admin-skip" href="#admin-content">
+      Đến nội dung chính
+    </a>
+    <!-- Thanh điều hướng bên (Sidebar) -->
+    <aside th:replace="~{fragments/thanh-ben-quan-tri :: sidebar}">
+    </aside>
+    <button class="admin-backdrop" aria-label="Đóng menu" tabindex="-1" hidden>
+    </button>
+    <button
+      th:unless="${adminActive=='dashboard'}"
+      id="admin-menu-toggle-fixed"
+      class="admin-menu-toggle-fixed"
+      type="button"
+      aria-label="Mở menu quản trị"
+      aria-controls="admin-sidebar"
+      aria-expanded="false"
+      data-admin-menu-toggle>
+      ☰
+    </button>
+    <div class="admin-shell">
+      <th:block th:if="${adminActive=='dashboard'}">
+        <!-- Phần đầu trang -->
+        <header th:replace="~{fragments/thanh-dau-quan-tri :: topbar}">
+        </header>
+      </th:block>
+      <!-- Nội dung chính của trang -->
+      <main id="admin-content" class="admin-content" tabindex="-1">
+        <div th:replace="~{fragments/thong-bao-quan-tri :: flash}">
+        </div>
+        <th:block th:replace="${content}">
+        </th:block>
+      </main>
+    </div>
+    <th:block th:replace="~{fragments/admin-chatbot :: widget}">
     </th:block>
-    <main id="admin-content" class="admin-content" tabindex="-1">
-        <div th:replace="~{fragments/thong-bao-quan-tri :: flash}"></div>
-        <th:block th:replace="${content}"></th:block>
-    </main>
-</div>
-<th:block th:replace="~{fragments/admin-chatbot :: widget}"></th:block>
-</body>
+  </body>
 </html>

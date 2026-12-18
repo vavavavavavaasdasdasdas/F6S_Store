@@ -24,6 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+// Controller xử lý yêu cầu web cho AdminVoucherController
 @Controller @RequestMapping("/admin/vouchers") @RequiredArgsConstructor
 public class AdminVoucherController {
     private final VoucherRepository vouchers;
@@ -32,11 +33,13 @@ public class AdminVoucherController {
     private final com.example.demodatn.service.khuyenmai.DiscountEffectivity effectivity;
     private final com.example.demodatn.util.Pagination pagination;
 
+    // Xử lý chức năng bind
     @InitBinder("voucher")
     public void bind(org.springframework.web.bind.WebDataBinder binder) {
         binder.setDisallowedFields("usageLimit","isPublic","customerId","usedCount");
     }
 
+    // Cập nhật trạng thái status (URL: /status/{id})
     @PostMapping("/status/{id}") @ResponseBody
     public org.springframework.http.ResponseEntity<java.util.Map<String,Object>> status(@PathVariable Integer id,@RequestParam boolean active){
         try {
@@ -46,6 +49,7 @@ public class AdminVoucherController {
             return org.springframework.http.ResponseEntity.badRequest().body(java.util.Map.of("active",false,"stateLabel","Hết hạn","message",ex.getMessage()));
         }
     }
+    // Hiển thị danh sách list
     @GetMapping
     public String list(@RequestParam(defaultValue="") String keyword,
                        @RequestParam(required=false) String discountType,
@@ -101,7 +105,9 @@ public class AdminVoucherController {
         return "admin/voucher/danh-sach";
     }
 
+    // Xử lý chức năng form
     private String form(Model model) { return "admin/voucher/bieu-mau"; }
+    // Tạo mới create (URL: /create)
     @GetMapping("/create")
     public String create(Model model) {
         VoucherDto f = new VoucherDto();

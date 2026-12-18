@@ -2,6 +2,7 @@ package com.example.demodatn.repository.khachhang;
 import com.example.demodatn.entity.khachhang.Customer;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+// Repository truy vấn cơ sở dữ liệu cho CustomerRepository
 public interface CustomerRepository extends JpaRepository<Customer, Integer>, org.springframework.data.jpa.repository.JpaSpecificationExecutor<Customer> {
     java.util.Optional<Customer> findByUser_Id(Integer userId);
     java.util.Optional<Customer> findByUser_Username(String username);

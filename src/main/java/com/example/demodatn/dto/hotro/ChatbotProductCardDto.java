@@ -6,6 +6,7 @@ import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 
+// DTO truyền dữ liệu giữa các tầng cho ChatbotProductCardDto
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

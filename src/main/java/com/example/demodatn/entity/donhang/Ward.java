@@ -4,6 +4,7 @@ import lombok.Getter;
 import lombok.Setter;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+// Entity ánh xạ bảng dữ liệu Ward (bảng: wards)
 @Entity @Table(name="wards") @Getter @Setter
 public class Ward {
     @Id @GeneratedValue(strategy=GenerationType.IDENTITY) private Integer id;

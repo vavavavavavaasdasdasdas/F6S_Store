@@ -11,6 +11,7 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
 
+// Repository truy vấn cơ sở dữ liệu cho AdminChatAuditRepository
 @Repository
 public interface AdminChatAuditRepository extends JpaRepository<AdminChatAudit, Long> {
 

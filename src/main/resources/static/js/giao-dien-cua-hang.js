@@ -1,7 +1,11 @@
+// File JavaScript xử lý tương tác giao diện: giao-dien-cua-hang.js
 (() => {
  const dialog=document.getElementById('store-confirm');
+ // Xử lý chức năng message
  const message=(text)=>{const slot=document.getElementById('store-message');slot.textContent=text;};
+ // Xử lý chức năng busy
  const busy=(form,value)=>{form.setAttribute('aria-busy',String(value));form.querySelectorAll('button[type=submit]').forEach(b=>b.disabled=value);};
+ // Xử lý chức năng post
  const post=async(url,data)=>{
   const csrf=document.querySelector('meta[name=_csrf]')?.content;if(csrf)data._csrf=csrf;
   let response;
@@ -9,9 +13,11 @@
   catch { throw new Error('Không thể kết nối. Giỏ hàng được giữ nguyên; vui lòng thử lại.'); }
   const result=await response.json();if(!response.ok)throw new Error(result.error||result.message||'Không thể thực hiện thao tác.');return result;
  };
+ // Xử lý chức năng ask
  const ask=(text,trigger,title='Xóa khỏi giỏ hàng?',accept='Xóa')=>new Promise(resolve=>{
   document.getElementById('store-confirm-title').textContent=title;dialog.querySelector('[data-store-accept]').textContent=accept;
   document.getElementById('store-confirm-description').textContent=text;let accepted=false;
+  // Xử lý chức năng yes
   const yes=()=>{accepted=true;dialog.close();};const no=()=>dialog.close();
   dialog.querySelector('[data-store-accept]').addEventListener('click',yes,{once:true});
   dialog.querySelector('[data-store-cancel]').addEventListener('click',no,{once:true});

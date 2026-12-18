@@ -19,6 +19,7 @@ import java.util.*;
 public class SchemaCheck implements BeanPostProcessor {
     private final ObjectProvider<DataSource> dataSource;
 
+    // Xử lý chức năng process before initialization
     @Override
     public Object postProcessBeforeInitialization(Object bean, String name) {
         if (!(bean instanceof LocalContainerEntityManagerFactoryBean)) return bean;
@@ -79,6 +80,7 @@ public class SchemaCheck implements BeanPostProcessor {
         return missing;
     }
 
+    // Xử lý chức năng migration
     private static String migration(String table, String column) {
         if ((table.equals("shipping_settings") && java.util.Set.of("province_id", "ward_id", "updated_by_user_id").contains(column))
                 || (table.equals("admin_chat_conversations") && column.equals("user_id"))
@@ -110,6 +112,7 @@ public class SchemaCheck implements BeanPostProcessor {
         return "shopgiay.sql (schema gốc)";
     }
 
+    // Xử lý chức năng snake
     private static String snake(String name) {
         return name.replaceAll("([a-z0-9])([A-Z])", "$1_$2").toLowerCase(Locale.ROOT);
     }

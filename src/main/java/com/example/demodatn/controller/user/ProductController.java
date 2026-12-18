@@ -30,6 +30,7 @@ import java.util.Objects;
 import java.util.LinkedHashMap;
 import java.util.stream.Collectors;
 
+// Controller xử lý yêu cầu web cho ProductController
 @Controller
 @RequestMapping
 @RequiredArgsConstructor
@@ -50,6 +51,7 @@ public class ProductController {
     private final com.example.demodatn.service.donhang.PosStockReservationService stockReservations;
 
     private final com.example.demodatn.repository.sanpham.ColorRepository colors;
+    // Hiển thị danh sách list
     @GetMapping({"/products", "/search"})
     public String list(
             @RequestParam(required = false) String keyword,
@@ -93,12 +95,14 @@ public class ProductController {
         return "user/san-pham";
     }
     
+    // Xử lý chức năng list (URL: /category/{id})
     @GetMapping("/category/{id}")
     public String categoryList(@PathVariable Integer id,@RequestParam(required=false) String keyword,@RequestParam(required=false) Integer sizeId,@RequestParam(required=false) Integer materialId,@RequestParam(required=false) BigDecimal minPrice,@RequestParam(required=false) BigDecimal maxPrice,@RequestParam(required=false) Boolean promotion,@RequestParam(defaultValue="newest") String sort,@RequestParam(defaultValue="0") String page,Model model,jakarta.servlet.http.HttpServletResponse response) {
         if(!categoryRepository.existsById(id)){response.setStatus(404);return "loi/404";}
         return list(keyword,id,sizeId,materialId,minPrice,maxPrice,promotion,sort,page,null,null,model);
     }
 
+    // Xem chi tiết detail (URL: /products/{id})
     @GetMapping("/products/{id}")
     public String detail(@PathVariable Integer id,@RequestParam(defaultValue="0") String reviewPage,java.security.Principal principal,Model model,jakarta.servlet.http.HttpServletResponse response) {
         Product product = productService.getProductById(id);

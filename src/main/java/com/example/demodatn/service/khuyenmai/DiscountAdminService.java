@@ -27,6 +27,7 @@ import java.util.stream.Collectors;
 import java.util.HashSet;
 import java.util.Locale;
 
+// Service xử lý logic nghiệp vụ cho DiscountAdminService
 @Service @RequiredArgsConstructor
 public class DiscountAdminService {
     private final VoucherRepository vouchers;
@@ -41,6 +42,7 @@ public class DiscountAdminService {
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private com.example.demodatn.service.donhang.PosStockReservationService stockReservations;
 
+    // Gửi thông báo promotion variants
     private void notifyPromotionVariants(Integer promotionId) {
         if (stockReservations == null || promotionId == null) return;
         var rows = details.findByPromotion_Id(promotionId);
@@ -58,6 +60,7 @@ public class DiscountAdminService {
         }
     }
 
+    // Xử lý chức năng expired
     @Transactional
     public int deactivateExpired() {
         LocalDateTime now = effectivity.now();
@@ -66,6 +69,7 @@ public class DiscountAdminService {
         return vCount + pCount;
     }
 
+    // Xử lý chức năng voucher code
     @Transactional(readOnly = true)
     public synchronized String nextVoucherCode() {
         Integer maxNum = null;
@@ -85,6 +89,7 @@ public class DiscountAdminService {
         return candidate;
     }
 
+    // Xử lý chức năng promotion code
     @Transactional(readOnly = true)
     public synchronized String nextPromotionCode() {
         Integer maxNum = null;
@@ -99,11 +104,15 @@ public class DiscountAdminService {
         return String.format(Locale.ROOT, "KM%03d", next);
     }
 
+    // Xử lý chức năng voucher
     public Voucher voucher(Integer id) { return vouchers.findById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND)); }
+    // Xử lý chức năng promotion
     public Promotion promotion(Integer id) { return promotions.findById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND)); }
+    // Xử lý chức năng dates
     private void dates(LocalDateTime start,LocalDateTime end) {
         if(start==null || end==null || !end.isAfter(start)) throw new DiscountValidationException("endDate","Kết thúc phải sau thời điểm bắt đầu.");
     }
+    // Lưu thông tin voucher
     @Transactional
     public Voucher saveVoucher(VoucherDto f) {
         if(f.getStartDate()==null||f.getEndDate()==null||f.getEndDate().toLocalDate().isBefore(f.getStartDate().toLocalDate()))throw new DiscountValidationException("endDate","Ngày kết thúc không được trước ngày bắt đầu.");
@@ -129,10 +138,12 @@ public class DiscountAdminService {
         // usedCount is deliberately not bindable from the Admin form.
         return vouchers.saveAndFlush(v);
     }
+    // Xóa voucher
     @Transactional
     public String deleteVoucher(Integer id) {
         throw new ResponseStatusException(HttpStatus.METHOD_NOT_ALLOWED,"Không được xóa phiếu giảm giá. Hãy tạm dừng hoạt động.");
     }
+    // Lưu thông tin promotion
     @Transactional
     public Promotion savePromotion(PromotionDto f) {
         dates(f.getStartDate(),f.getEndDate());
@@ -164,6 +175,7 @@ public class DiscountAdminService {
         notifyPromotionVariants(saved.getId());
         return saved;
     }
+    // Xử lý chức năng products
     @Transactional
     public void selectProducts(Integer id,List<Integer> ids) {
         Promotion p=promotions.findForUpdate(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));
@@ -173,6 +185,7 @@ public class DiscountAdminService {
         details.deleteByPromotion_Id(id);details.flush();
         for(var product:chosen) { var d=new PromotionDetail();d.setPromotion(p);d.setProduct(product);details.save(d); }
     }
+    // Xử lý chức năng variant page
     @Transactional
     public void selectVariantPage(Integer id, List<Integer> visible, List<Integer> chosen) {
         Promotion promotion = promotions.findForUpdate(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
@@ -203,6 +216,7 @@ public class DiscountAdminService {
         }
     }
 
+    // Xử lý chức năng product page
     @Transactional
     public void selectProductPage(Integer id,List<Integer> visible,List<Integer> chosen) {
         Promotion promotion=promotions.findForUpdate(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));
@@ -212,6 +226,7 @@ public class DiscountAdminService {
         details.deleteAll(details.findByPromotion_IdAndProduct_IdIn(id,visible));details.flush();
         for(var product:selected){var row=new PromotionDetail();row.setPromotion(promotion);row.setProduct(product);details.save(row);}
     }
+    // Xử lý chức năng status
     @Transactional
     public Voucher voucherStatus(Integer id,boolean active){
         var v=vouchers.findForUpdate(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));
@@ -223,6 +238,7 @@ public class DiscountAdminService {
         v.setStatus(active);
         return v;
     }
+    // Xử lý chức năng status
     @Transactional
     public Promotion promotionStatus(Integer id,boolean active){
         var p=promotions.findForUpdate(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));
@@ -235,6 +251,7 @@ public class DiscountAdminService {
         notifyPromotionVariants(p.getId());
         return p;
     }
+    // Xóa promotion
     @Transactional
     public void deletePromotion(Integer id) {
         Promotion p=promotions.findForUpdate(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));

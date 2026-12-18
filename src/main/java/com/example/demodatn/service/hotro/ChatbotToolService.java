@@ -31,6 +31,7 @@ import java.util.*;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+// Service xử lý logic nghiệp vụ cho ChatbotToolService
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -53,6 +54,7 @@ public class ChatbotToolService {
     private static final DecimalFormat CURRENCY_FMT = new DecimalFormat("#,###");
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
+    // Xóa bỏ accents
     public static String removeAccents(String text) {
         if (text == null) return "";
         String normalized = Normalizer.normalize(text, Normalizer.Form.NFD);
@@ -314,6 +316,7 @@ public class ChatbotToolService {
         return null;
     }
 
+    // Xử lý chức năng size id
     private Integer resolveSizeId(String size) {
         if (size == null || size.isBlank()) return null;
         String val = size.trim();
@@ -326,6 +329,7 @@ public class ChatbotToolService {
         return null;
     }
 
+    // Xử lý chức năng color id
     private Integer resolveColorId(String color) {
         if (color == null || color.isBlank()) return null;
         String raw = removeAccents(color);
@@ -338,6 +342,7 @@ public class ChatbotToolService {
         return null;
     }
 
+    // Xử lý chức năng material id
     private Integer resolveMaterialId(String material) {
         if (material == null || material.isBlank()) return null;
         String raw = removeAccents(material);
@@ -350,6 +355,7 @@ public class ChatbotToolService {
         return null;
     }
 
+    // Xử lý chức năng sole id
     private Integer resolveSoleId(String sole) {
         if (sole == null || sole.isBlank()) return null;
         String raw = removeAccents(sole);

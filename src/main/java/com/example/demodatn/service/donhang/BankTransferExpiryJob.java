@@ -9,11 +9,13 @@ import org.springframework.stereotype.Component;
 import java.time.Clock;
 import java.time.LocalDateTime;
 
+// Service xử lý logic nghiệp vụ cho BankTransferExpiryJob
 @Component @RequiredArgsConstructor @Slf4j
 public class BankTransferExpiryJob {
     private final JdbcTemplate jdbc;
     private final OrderStatusService statuses;
     private final Clock clock;
+    // Hủy expired orders
     @Value("${shop.order.bank-transfer-timeout-hours:24}") private long timeoutHours;
     @Scheduled(fixedDelayString="${shop.order.bank-transfer-cleanup-interval:PT5M}",initialDelayString="${shop.order.bank-transfer-cleanup-interval:PT5M}")
     public void cancelExpiredOrders() {

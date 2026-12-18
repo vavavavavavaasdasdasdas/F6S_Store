@@ -25,6 +25,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+// Service xử lý logic nghiệp vụ cho AdminChatbotService
 @Slf4j
 @Service
 public class AdminChatbotService {
@@ -59,14 +60,17 @@ public class AdminChatbotService {
         this.userRepository = userRepository;
     }
 
+    // Xử lý chức năng configured provider
     public void setConfiguredProvider(String provider) {
         this.configuredProvider = provider;
     }
 
+    // Lấy dữ liệu configured provider
     public String getConfiguredProvider() {
         return configuredProvider;
     }
 
+    // Xử lý sự kiện / yêu cầu message
     @Transactional
     public ChatbotMessageResponse handleMessage(ChatbotMessageRequest request, String ipAddress, Authentication authentication) {
         String msg = request.getMessage() != null ? request.getMessage().trim() : "";
@@ -156,6 +160,7 @@ public class AdminChatbotService {
         return result.getResponse();
     }
 
+    // Xóa sạch dữ liệu conversation
     @Transactional
     public void clearConversation(String sessionId) {
         if (sessionId == null || sessionId.isBlank()) return;
@@ -166,6 +171,7 @@ public class AdminChatbotService {
         });
     }
 
+    // Lấy dữ liệu conversation history
     @Transactional(readOnly = true)
     public List<Map<String, Object>> getConversationHistory(String sessionId) {
         if (sessionId == null || sessionId.isBlank()) return Collections.emptyList();
@@ -181,6 +187,7 @@ public class AdminChatbotService {
         return history;
     }
 
+    // Kiểm tra điều kiện rate limit
     private boolean checkRateLimit(String sessionId) {
         int currentMinute = (int) (System.currentTimeMillis() / 60000L);
         int[] rate = sessionRateMap.computeIfAbsent(sessionId, k -> new int[]{currentMinute, 0});
@@ -197,6 +204,7 @@ public class AdminChatbotService {
         }
     }
 
+    // Xử lý chức năng sensitive info
     private String maskSensitiveInfo(String input) {
         if (input == null) return "";
         String masked = CARD_PATTERN.matcher(input).replaceAll("****-****-****-****");

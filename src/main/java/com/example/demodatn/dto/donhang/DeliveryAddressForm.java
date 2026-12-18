@@ -3,6 +3,7 @@ import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
 import java.math.BigDecimal;
+// DTO truyền dữ liệu giữa các tầng cho DeliveryAddressForm
 @Getter @Setter
 public class DeliveryAddressForm {
     @NotNull(message="Vui lòng chọn Tỉnh/Thành phố.") private Integer provinceId;

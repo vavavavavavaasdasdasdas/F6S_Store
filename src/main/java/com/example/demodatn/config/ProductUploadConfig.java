@@ -4,8 +4,10 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.*;
 import java.nio.file.Path;
 
+// Cấu hình hệ thống: ProductUploadConfig
 @Configuration
 public class ProductUploadConfig implements WebMvcConfigurer {
+    // Xử lý chức năng multipart config
     @org.springframework.context.annotation.Bean
     public jakarta.servlet.MultipartConfigElement productMultipartConfig() {
         // 8 ảnh × 5 MB và phần multipart. Service vẫn kiểm tra 5 MB/ảnh.

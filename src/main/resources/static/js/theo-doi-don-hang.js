@@ -1,3 +1,4 @@
+// File JavaScript xử lý tương tác giao diện: theo-doi-don-hang.js
 (() => {
  const dialog=document.querySelector('#order-transition-dialog');if(!dialog)return;
  const form=dialog.querySelector('form'),submit=form.querySelector('[type=submit]');let trigger;

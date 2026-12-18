@@ -6,6 +6,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
+// DTO truyền dữ liệu giữa các tầng cho VariantBatchForm
 @Data
 public class VariantBatchForm {
     private Integer productId;

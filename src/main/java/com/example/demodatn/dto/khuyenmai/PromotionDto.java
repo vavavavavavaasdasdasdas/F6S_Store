@@ -4,6 +4,7 @@ import lombok.Data;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import org.springframework.format.annotation.DateTimeFormat;
+// DTO truyền dữ liệu giữa các tầng cho PromotionDto
 @Data
 public class PromotionDto {
     private String code;

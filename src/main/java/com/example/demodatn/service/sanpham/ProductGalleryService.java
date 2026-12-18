@@ -10,12 +10,14 @@ import org.springframework.transaction.support.*;
 import org.springframework.web.multipart.MultipartFile;
 import java.util.*;
 
+// Service xử lý logic nghiệp vụ cho ProductGalleryService
 @Service @RequiredArgsConstructor
 public class ProductGalleryService {
     public static final String PLACEHOLDER="/anh/anh-san-pham-thay-the.svg";
     private final ProductImageRepository repository;
     private final ProductImageStorage storage;
 
+    // Hiển thị danh sách list
     public List<ProductImage> list(Integer id) {
         return repository.findByProduct_IdOrderByPositionAscIdAsc(id);
     }
@@ -63,16 +65,19 @@ public class ProductGalleryService {
         removeAfterCommit(deleted.stream().map(ProductImage::getPath).toList());
     }
 
+    // Xóa bỏ for product
     public void removeForProduct(Integer id) {
         List<ProductImage> rows=list(id);
         repository.deleteAll(rows); repository.flush();
         removeAfterCommit(rows.stream().map(ProductImage::getPath).toList());
     }
 
+    // Xóa bỏ after commit
     private void removeAfterCommit(List<String> paths) {
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
             @Override public void afterCommit() { paths.stream().filter(path->!repository.existsByPath(path)).forEach(storage::removeNewFile); }
         });
     }
+    // Xử lý chức năng invalid
     private CatalogValidationException invalid(String message) { return new CatalogValidationException("image",message); }
 }

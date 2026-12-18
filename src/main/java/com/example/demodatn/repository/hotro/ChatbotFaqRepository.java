@@ -11,6 +11,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.Optional;
 
+// Repository truy vấn cơ sở dữ liệu cho ChatbotFaqRepository
 @Repository
 public interface ChatbotFaqRepository extends JpaRepository<ChatbotFaq, Integer> {
 

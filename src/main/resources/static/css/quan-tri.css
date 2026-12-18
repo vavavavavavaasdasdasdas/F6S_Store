@@ -230,8 +230,13 @@ html { scrollbar-color:var(--admin-scroll-thumb) var(--admin-scroll-track); scro
 /* ==========================================================================
    GIAI ĐOẠN 21: GIAO DIỆN BÁN HÀNG TẠI QUẦY (POS) MỚI
    ========================================================================== */
-.pos-v2-container { width: 100%; max-width: 1440px; margin: 0 auto; }
-.pos-v2-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; align-items: start; }
+.pos-v2-container { width: 100%; max-width: 1440px; margin: 0 auto; overflow-x: hidden; }
+.pos-v2-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr); gap: 16px; align-items: start; }
+.pos-v2-main, .pos-v2-sidebar { min-width: 0; }
+.pos-modal-dialog { width: min(960px, 95vw); max-width: 95vw; }
+.pos-modal-dialog .table-wrap { overflow-x: auto; max-width: 100%; }
+table[data-table-key="admin-nhan-vien-danh-sach-1"] th,
+table[data-table-key="admin-nhan-vien-danh-sach-1"] td { white-space: nowrap; }
 @media(max-width: 992px) {
   .pos-v2-grid { display: flex; flex-direction: column; gap: 14px; }
   .pos-v2-main, .pos-v2-sidebar { display: contents; }

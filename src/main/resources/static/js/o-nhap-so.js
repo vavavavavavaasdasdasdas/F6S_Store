@@ -6,15 +6,18 @@
 (() => {
   'use strict';
 
+  // Xử lý chức năng digits
   function sanitizeDigits(str) {
     return (str || '').replace(/[^0-9]/g, '');
   }
 
+  // Định dạng hiển thị thousand
   function formatThousand(val) {
     if (val === '' || val == null || isNaN(val)) return '';
     return new Intl.NumberFormat('vi-VN').format(val);
   }
 
+  // Khởi tạo numeric inputs
   function initNumericInputs(root = document) {
     const inputs = root.querySelectorAll(
       'input[type="number"], input[inputmode="numeric"], input[data-numeric], .cart-qty-input, #quantity, #pos-quantity, #cashReceived, input[name="quantity"], input[name="price"], #initialPrice, #initialQuantity, #discountValue, #minOrderValue, #maxDiscount'
@@ -144,6 +147,7 @@
     });
   }
 
+  // Xử lý chức năng stock warning
   function showStockWarning(input, max) {
     let msgEl = input.parentElement?.querySelector('.field-error, .stock-warning');
     if (!msgEl) {

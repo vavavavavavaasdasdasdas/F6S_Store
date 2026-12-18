@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+// Entity ánh xạ bảng dữ liệu ProductImage (bảng: product_images)
 @Entity
 @Table(name="product_images")
 @Getter @Setter
@@ -19,5 +20,6 @@ public class ProductImage {
     private int position;
     @Column(name="is_main", nullable=false)
     private boolean main;
+    // Lấy dữ liệu display path
     public String getDisplayPath() { return ProductMedia.source(path); }
 }

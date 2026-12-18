@@ -5,6 +5,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.ui.Model;
 import java.util.List;
 
+// Controller xử lý yêu cầu web cho AdminPageAdvice
 @ControllerAdvice(basePackages = "com.example.demodatn")
 @lombok.RequiredArgsConstructor
 public class AdminPageAdvice {
@@ -14,7 +15,7 @@ public class AdminPageAdvice {
     public static final List<NavItem> NAV = List.of(
         new NavItem("", "Dashboard", "/admin/dashboard", "dashboard"),
         new NavItem("BÁN HÀNG", "Bán hàng tại quầy", "/admin/pos", "pos"),
-        new NavItem("", "Quản lý hóa đơn", "/admin/invoices", "invoices"),
+        new NavItem("HÓA ĐƠN", "Quản lý hóa đơn", "/admin/invoices", "invoices"),
         new NavItem("QUẢN LÝ SẢN PHẨM", "Chi tiết sản phẩm", "/admin/products-crud", "products"),
         new NavItem("", "Thương hiệu", "/admin/categories", "categories"),
         new NavItem("", "Danh sách biến thể", "/admin/variants", "variants"),
@@ -29,6 +30,7 @@ public class AdminPageAdvice {
         new NavItem("HỖ TRỢ KHÁCH HÀNG", "Chat với khách", "/admin/chat", "chat"),
         new NavItem("", "Đánh giá", "/admin/reviews", "reviews")
     );
+    // Xử lý chức năng navigation
     @ModelAttribute
     public void navigation(HttpServletRequest request, Model model) {
         String path = request.getRequestURI().substring(request.getContextPath().length());
@@ -46,7 +48,8 @@ public class AdminPageAdvice {
         model.addAttribute("adminTitle", path.startsWith("/admin/account") ? "Hồ sơ của tôi" : active.title());
 
         // Group active checks for initial open state
-        model.addAttribute("isBanHangActive", List.of("pos", "invoices").contains(adminActive));
+        model.addAttribute("isBanHangActive", List.of("pos").contains(adminActive));
+        model.addAttribute("isHoaDonActive", List.of("invoices").contains(adminActive));
         model.addAttribute("isSanPhamActive", List.of("products", "categories", "variants", "sizes", "soles", "materials", "colors").contains(adminActive));
         model.addAttribute("isSubSanPhamActive", List.of("products", "categories").contains(adminActive));
         model.addAttribute("isSubBienTheActive", List.of("variants", "sizes", "soles", "materials", "colors").contains(adminActive));
@@ -89,7 +92,8 @@ public class AdminPageAdvice {
         model.addAttribute("canChat", canChat);
         model.addAttribute("canReviews", canReviews);
 
-        model.addAttribute("hasGroupBanHang", canPos || canInvoices);
+        model.addAttribute("hasGroupBanHang", canPos);
+        model.addAttribute("hasGroupHoaDon", canInvoices);
         model.addAttribute("hasGroupSanPham", canProducts || canCategories || canVariants || canSizes || canSoles || canMaterials || canColors);
         model.addAttribute("hasGroupTaiKhoan", canCustomers || canEmployees);
         model.addAttribute("hasGroupKhuyenMai", canVouchers || canPromotions);

@@ -1,28 +1,57 @@
-
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/bo-cuc/bo-cuc-nguoi-dung :: html}">
-<head>
-    <title>Trang Chủ | F6S Store - Giày Thể Thao Chính Hãng</title>
-</head>
-<body>
-<div th:fragment="content" class="px-0">
-    <!-- Cửa sổ nhỏ chào mừng khách hàng khi đăng nhập -->
-    <div th:if="${welcomeCustomerName != null}" id="customer-welcome-popup" class="welcome-popup-backdrop" role="dialog" aria-modal="true" aria-labelledby="welcome-popup-title">
+<!-- Liên kết trang: / | Controller: HomeController -->
+<html
+  xmlns:th="http://www.thymeleaf.org"
+  th:replace="~{fragments/bo-cuc/bo-cuc-nguoi-dung :: html}">
+  <head>
+    <title>
+      Trang Chủ | F6S Store - Giày Thể Thao Chính Hãng
+    </title>
+  </head>
+  <body>
+    <div th:fragment="content" class="px-0">
+      <!-- Cửa sổ nhỏ chào mừng khách hàng khi đăng nhập -->
+      <div
+        th:if="${welcomeCustomerName != null}"
+        id="customer-welcome-popup"
+        class="welcome-popup-backdrop"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="welcome-popup-title">
         <div class="welcome-popup-card">
-            <button type="button" class="welcome-popup-close" id="btn-close-welcome-popup" aria-label="Đóng">&times;</button>
-            <div class="welcome-popup-icon">
-                <i class="bi bi-stars"></i>
-            </div>
-            <h4 id="welcome-popup-title" class="fw-bold mb-2">
-                Chào mừng <span class="text-primary" th:text="${welcomeCustomerName}">Khách hàng</span> đã quay trở lại!
-            </h4>
-            <p class="text-muted small mb-3">
-                Cảm ơn bạn đã tin tưởng và đồng hành cùng <strong>F6S Store</strong>. Chúc bạn có trải nghiệm mua sắm thật tuyệt vời!
-            </p>
-            <button type="button" class="btn btn-primary rounded-pill px-4 fw-semibold" id="btn-accept-welcome-popup">
-                Tiếp tục mua sắm
-            </button>
+          <button
+            type="button"
+            class="welcome-popup-close"
+            id="btn-close-welcome-popup"
+            aria-label="Đóng">
+            &times;
+          </button>
+          <div class="welcome-popup-icon">
+            <i class="bi bi-stars">
+            </i>
+          </div>
+          <h4 id="welcome-popup-title" class="fw-bold mb-2">
+            Chào mừng
+            <span class="text-primary" th:text="${welcomeCustomerName}">
+              Khách hàng
+            </span>
+            đã quay trở lại!
+          </h4>
+          <p class="text-muted small mb-3">
+            Cảm ơn bạn đã tin tưởng và đồng hành cùng
+            <strong>
+              F6S Store
+            </strong>
+            . Chúc bạn có trải nghiệm mua sắm thật tuyệt vời!
+          </p>
+          <button
+            type="button"
+            class="btn btn-primary rounded-pill px-4 fw-semibold"
+            id="btn-accept-welcome-popup">
+            Tiếp tục mua sắm
+          </button>
         </div>
+        <!-- Mã JavaScript xử lý tương tác -->
         <script>
             (() => {
                 const popup = document.getElementById('customer-welcome-popup');
@@ -43,102 +72,172 @@
                     if (document.body.contains(popup)) closePopup();
                 }, 6000);
             })();
+        
         </script>
-    </div>
-
-    <!-- Hero Banner Section -->
-    <section class="store-hero text-white mb-5">
+      </div>
+      <!-- Hero Banner Section -->
+      <section class="store-hero text-white mb-5">
         <div class="container py-5 px-4 px-md-5">
-            <div class="row align-items-center gy-4">
-                <div class="col-lg-6 text-lg-start text-center">
-                    <span class="hero-tag mb-3">
-                        <i class="bi bi-lightning-charge-fill text-warning"></i> BST SNEAKER 2026
-                    </span>
-                    <h1 class="display-4 fw-bolder mt-2 mb-3 lh-sm text-uppercase">
-                        Nâng Tầm Phong Cách<br><span style="color: #ff9d66;">Bước Chân Của Bạn</span>
-                    </h1>
-                    <p class="lead mb-4 text-white-50" style="max-width: 520px;">
-                        Khám phá các mẫu giày thể thao chính hãng, thiết kế thời thượng, đệm êm ái bứt phá mọi hành trình.
-                    </p>
-                    <div class="d-flex flex-wrap justify-content-center justify-content-lg-start gap-3 mb-4">
-                        <a th:href="@{/products}" class="btn btn-light btn-lg px-4 py-2 fw-bold text-primary rounded-pill shadow">
-                            <i class="bi bi-bag-check me-1"></i> Khám phá ngay
-                        </a>
-                        <a th:href="@{/products(promotion=true)}" class="btn btn-outline-light btn-lg px-4 py-2 fw-bold rounded-pill">
-                            <i class="bi bi-fire text-warning me-1"></i> Săn Deal Hot
-                        </a>
-                    </div>
-                    <div class="d-flex flex-wrap justify-content-center justify-content-lg-start gap-3 small text-white-50">
-                        <span><i class="bi bi-check2-circle text-success me-1"></i> 100% Chính Hãng</span>
-                        <span>•</span>
-                        <span><i class="bi bi-truck text-warning me-1"></i> Freeship đơn trên 3 triệu</span>
-                    </div>
-                </div>
-                <div class="col-lg-6 text-center">
-                    <img th:if="${heroProduct != null and heroProduct.imageUrl != null}"
-                         th:with="resolvedImage=${@productImageUrl.source(heroProduct.imageUrl)}" th:src="${resolvedImage}" alt="Hero Sneaker"
-                         class="hero-image img-fluid">
-                    <img th:if="${heroProduct == null or heroProduct.imageUrl == null}"
-                         src="/anh/anh-thay-the.svg" alt="Hero Sneaker"
-                         class="hero-image img-fluid bg-white rounded-4 p-3">
-                </div>
+          <div class="row align-items-center gy-4">
+            <div class="col-lg-6 text-lg-start text-center">
+              <span class="hero-tag mb-3">
+                <i class="bi bi-lightning-charge-fill text-warning">
+                </i>
+                BST SNEAKER 2026
+              </span>
+              <h1 class="display-4 fw-bolder mt-2 mb-3 lh-sm text-uppercase">
+                Nâng Tầm Phong Cách
+                <br>
+                <span style="color: #ff9d66;">
+                  Bước Chân Của Bạn
+                </span>
+              </h1>
+              <p class="lead mb-4 text-white-50" style="max-width: 520px;">
+                Khám phá các mẫu giày thể thao chính hãng, thiết kế thời thượng, đệm êm ái bứt phá
+                mọi hành trình.
+              </p>
+              <div
+                class="d-flex flex-wrap justify-content-center justify-content-lg-start gap-3 mb-4">
+                <a
+                  th:href="@{/products}"
+                  class="btn btn-light btn-lg px-4 py-2 fw-bold text-primary rounded-pill shadow">
+                  <i class="bi bi-bag-check me-1">
+                  </i>
+                  Khám phá ngay
+                </a>
+                <a
+                  th:href="@{/products(promotion=true)}"
+                  class="btn btn-outline-light btn-lg px-4 py-2 fw-bold rounded-pill">
+                  <i class="bi bi-fire text-warning me-1">
+                  </i>
+                  Săn Deal Hot
+                </a>
+              </div>
+              <div
+                class="d-flex flex-wrap justify-content-center justify-content-lg-start gap-3 small text-white-50">
+                <span>
+                  <i class="bi bi-check2-circle text-success me-1">
+                  </i>
+                  100% Chính Hãng
+                </span>
+                <span>
+                  •
+                </span>
+                <span>
+                  <i class="bi bi-truck text-warning me-1">
+                  </i>
+                  Freeship đơn trên 3 triệu
+                </span>
+              </div>
             </div>
+            <div class="col-lg-6 text-center">
+              <img
+                th:if="${heroProduct != null and heroProduct.imageUrl != null}"
+                th:with="resolvedImage=${@productImageUrl.source(heroProduct.imageUrl)}"
+                th:src="${resolvedImage}"
+                alt="Hero Sneaker"
+                class="hero-image img-fluid">
+              <img
+                th:if="${heroProduct == null or heroProduct.imageUrl == null}"
+                src="/anh/anh-thay-the.svg"
+                alt="Hero Sneaker"
+                class="hero-image img-fluid bg-white rounded-4 p-3">
+            </div>
+          </div>
         </div>
-    </section>
-
-    <!-- Flash Sale / Đang khuyến mãi -->
-    <section class="mb-5" th:if="${promotions != null and !promotions.isEmpty()}">
-        <div class="store-section-heading d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
-            <h3 class="fw-bold m-0 text-danger">
-                <i class="bi bi-fire me-1"></i> Đang Khuyến Mãi Hot
-                <span class="badge bg-danger ms-2 fs-6 fw-normal rounded-pill">Ưu đãi có hạn</span>
-            </h3>
-            <a th:href="@{/products(promotion=true)}" class="text-decoration-none text-danger fw-semibold">Xem tất cả deal <i class="bi bi-arrow-right"></i></a>
+      </section>
+      <!-- Flash Sale / Đang khuyến mãi -->
+      <section class="mb-5" th:if="${promotions != null and !promotions.isEmpty()}">
+        <div
+          class="store-section-heading d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
+          <h3 class="fw-bold m-0 text-danger">
+            <i class="bi bi-fire me-1">
+            </i>
+            Đang Khuyến Mãi Hot
+            <span class="badge bg-danger ms-2 fs-6 fw-normal rounded-pill">
+              Ưu đãi có hạn
+            </span>
+          </h3>
+          <a
+            th:href="@{/products(promotion=true)}"
+            class="text-decoration-none text-danger fw-semibold">
+            Xem tất cả deal
+            <i class="bi bi-arrow-right">
+            </i>
+          </a>
         </div>
         <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-4">
-            <div class="col" th:each="p : ${promotions}">
-                <div th:replace="~{user/fragments/the-san-pham :: card(${p})}"></div>
+          <div class="col" th:each="p : ${promotions}">
+            <div th:replace="~{user/fragments/the-san-pham :: card(${p})}">
             </div>
+          </div>
         </div>
-    </section>
-
-    <!-- Sản phẩm bán chạy -->
-    <section class="mb-5" th:if="${bestSellers != null and !bestSellers.isEmpty()}">
-        <div class="store-section-heading d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
-            <h3 class="fw-bold m-0">
-                <i class="bi bi-stars text-warning me-2"></i> Sản phẩm bán chạy
-            </h3>
-            <a th:href="@{/products(sort='best_seller')}" class="text-decoration-none fw-semibold">Xem tất cả <i class="bi bi-arrow-right"></i></a>
+      </section>
+      <!-- Sản phẩm bán chạy -->
+      <section class="mb-5" th:if="${bestSellers != null and !bestSellers.isEmpty()}">
+        <div
+          class="store-section-heading d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
+          <h3 class="fw-bold m-0">
+            <i class="bi bi-stars text-warning me-2">
+            </i>
+            Sản phẩm bán chạy
+          </h3>
+          <a th:href="@{/products(sort='best_seller')}" class="text-decoration-none fw-semibold">
+            Xem tất cả
+            <i class="bi bi-arrow-right">
+            </i>
+          </a>
         </div>
         <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-4">
-            <div class="col" th:each="p : ${bestSellers}">
-                <div th:replace="~{user/fragments/the-san-pham :: card(${p})}"></div>
+          <div class="col" th:each="p : ${bestSellers}">
+            <div th:replace="~{user/fragments/the-san-pham :: card(${p})}">
             </div>
+          </div>
         </div>
-    </section>
-
-    <!-- Empty state nếu không có sản phẩm nào -->
-    <section class="empty-state mb-5 card border-0 shadow-sm p-5" th:if="${#lists.isEmpty(newest)}" role="status">
-        <div class="empty-icon text-muted mb-3"><i class="bi bi-inbox"></i></div>
-        <h3 class="fw-bold">Cửa hàng đang chuẩn bị sản phẩm mới</h3>
-        <p class="text-muted">Bộ sưu tập giày thể thao mới sẽ được cập nhật sớm nhất. Vui lòng quay lại sau!</p>
+      </section>
+      <!-- Empty state nếu không có sản phẩm nào -->
+      <section
+        class="empty-state mb-5 card border-0 shadow-sm p-5"
+        th:if="${#lists.isEmpty(newest)}"
+        role="status">
+        <div class="empty-icon text-muted mb-3">
+          <i class="bi bi-inbox">
+          </i>
+        </div>
+        <h3 class="fw-bold">
+          Cửa hàng đang chuẩn bị sản phẩm mới
+        </h3>
+        <p class="text-muted">
+          Bộ sưu tập giày thể thao mới sẽ được cập nhật sớm nhất. Vui lòng quay lại sau!
+        </p>
         <div>
-            <a class="btn btn-primary rounded-pill px-4" href="/products">Xem danh sách sản phẩm</a>
+          <a class="btn btn-primary rounded-pill px-4" href="/products">
+            Xem danh sách sản phẩm
+          </a>
         </div>
-    </section>
-
-    <!-- Sản phẩm mới nhất -->
-    <section class="mb-5" th:if="${newest != null and !newest.isEmpty()}">
-        <div class="store-section-heading d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
-            <h3 class="fw-bold m-0"><i class="bi bi-sparkles text-primary me-2"></i> Hàng mới về</h3>
-            <a th:href="@{/products(sort='newest')}" class="text-decoration-none fw-semibold">Xem tất cả <i class="bi bi-arrow-right"></i></a>
+      </section>
+      <!-- Sản phẩm mới nhất -->
+      <section class="mb-5" th:if="${newest != null and !newest.isEmpty()}">
+        <div
+          class="store-section-heading d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
+          <h3 class="fw-bold m-0">
+            <i class="bi bi-sparkles text-primary me-2">
+            </i>
+            Hàng mới về
+          </h3>
+          <a th:href="@{/products(sort='newest')}" class="text-decoration-none fw-semibold">
+            Xem tất cả
+            <i class="bi bi-arrow-right">
+            </i>
+          </a>
         </div>
         <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-4">
-            <div class="col" th:each="p : ${newest}">
-                <div th:replace="~{user/fragments/the-san-pham :: card(${p})}"></div>
+          <div class="col" th:each="p : ${newest}">
+            <div th:replace="~{user/fragments/the-san-pham :: card(${p})}">
             </div>
+          </div>
         </div>
-    </section>
-</div>
-</body>
+      </section>
+    </div>
+  </body>
 </html>

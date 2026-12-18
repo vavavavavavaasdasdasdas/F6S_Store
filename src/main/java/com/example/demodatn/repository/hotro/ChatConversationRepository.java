@@ -10,6 +10,7 @@ import org.springframework.stereotype.Repository;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
+// Repository truy vấn cơ sở dữ liệu cho ChatConversationRepository
 @Repository
 public interface ChatConversationRepository extends JpaRepository<ChatConversation, Long> {
 

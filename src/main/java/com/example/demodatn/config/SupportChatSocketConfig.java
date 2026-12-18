@@ -21,6 +21,7 @@ import org.springframework.web.socket.messaging.StompSubProtocolErrorHandler;
 import java.util.*;
 import java.util.concurrent.*;
 
+// Cấu hình hệ thống: SupportChatSocketConfig
 @Configuration @EnableWebSocketMessageBroker @RequiredArgsConstructor
 public class SupportChatSocketConfig implements WebSocketMessageBrokerConfigurer {
     private final SupportChatService chat;
@@ -69,6 +70,7 @@ public class SupportChatSocketConfig implements WebSocketMessageBrokerConfigurer
             }return message;
         }});
     }
+    // Kiểm tra hợp lệ dữ liệu session
     @org.springframework.context.event.EventListener public void disconnected(org.springframework.web.socket.messaging.SessionDisconnectEvent event){actors.remove(event.getSessionId());sessions.remove(event.getSessionId());chat.socketDisconnected(event.getSessionId());}
     private void validateSession(jakarta.servlet.http.HttpSession session,SupportChatService.Actor actor){
         try{

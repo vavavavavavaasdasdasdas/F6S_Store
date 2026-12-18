@@ -5,6 +5,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import java.math.BigDecimal;
 
+// DTO truyền dữ liệu giữa các tầng cho PriceInfo
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

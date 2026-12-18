@@ -1,9 +1,11 @@
+// File JavaScript xử lý tương tác giao diện: combo-box.js
 (() => {
   if (window.__comboBoxInitialized) return;
   window.__comboBoxInitialized = true;
 
   let instanceCounter = 0;
 
+  // Xử lý chức năng vi
   function foldVi(str) {
     if (!str) return '';
     return String(str)
@@ -16,10 +18,12 @@
       .trim();
   }
 
+  // Xử lý chức năng spaces
   function cleanSpaces(str) {
     return String(str || '').replace(/\s+/g, ' ').trim();
   }
 
+  // Xử lý chức năng select
   function enhanceSelect(select) {
     if (!select || select.dataset.comboEnhanced === 'true' || select.multiple) return;
     select.dataset.comboEnhanced = 'true';
@@ -121,11 +125,13 @@
     let currentItems = [];
     let internalMutation = false;
 
+    // Lấy dữ liệu companion input
     function getCompanionInput() {
       if (!createInputSelector) return null;
       return (select.form || document).querySelector(createInputSelector);
     }
 
+    // Lấy dữ liệu default option
     function getDefaultOption() {
       const opts = [...select.options].filter(o => !o.dataset.createdOption);
       const emptyOpt = opts.find(o => o.value === '');
@@ -136,11 +142,13 @@
       return null;
     }
 
+    // Lấy dữ liệu default empty value
     function getDefaultEmptyValue() {
       const def = getDefaultOption();
       return def ? def.value : '';
     }
 
+    // Xử lý chức năng invalid choice
     function setInvalidChoice(invalid, msg) {
       const message = invalid ? (msg || 'Không có lựa chọn này') : '';
       if (invalid) {
@@ -165,6 +173,7 @@
       }
     }
 
+    // Đồng bộ dữ liệu from select
     function syncFromSelect() {
       input.disabled = select.disabled;
       toggleBtn.disabled = select.disabled;
@@ -190,6 +199,7 @@
       }
     }
 
+    // Xử lý chức năng listbox
     function closeListbox() {
       listbox.hidden = true;
       input.setAttribute('aria-expanded', 'false');
@@ -198,6 +208,7 @@
       isFiltering = false;
     }
 
+    // Xử lý chức năng active
     function setActive(index) {
       if (!currentItems.length) {
         activeIndex = -1;
@@ -217,6 +228,7 @@
       });
     }
 
+    // Xử lý chức năng existing option
     function selectExistingOption(opt) {
       if (!opt || opt.disabled) return;
       internalMutation = true;
@@ -241,6 +253,7 @@
       select.dispatchEvent(new Event('input', { bubbles: true }));
     }
 
+    // Xử lý chức năng created value
     function selectCreatedValue(rawValue) {
       const cleaned = cleanSpaces(rawValue);
       if (!cleaned) return;
@@ -289,6 +302,7 @@
       select.dispatchEvent(new Event('input', { bubbles: true }));
     }
 
+    // Xóa sạch dữ liệu selection
     function clearSelection() {
       internalMutation = true;
       const companion = getCompanionInput();
@@ -307,6 +321,7 @@
       select.dispatchEvent(new Event('input', { bubbles: true }));
     }
 
+    // Hiển thị giao diện listbox
     function renderListbox(filterText) {
       const query = isFiltering ? cleanSpaces(filterText) : '';
       const foldedQuery = foldVi(query);
@@ -387,6 +402,7 @@
       }
     }
 
+    // Xử lý chức năng input on blur or submit
     function commitInputOnBlurOrSubmit() {
       if (!isFiltering && select.dataset.invalidChoice !== 'true') return;
       const raw = cleanSpaces(input.value);
@@ -548,6 +564,7 @@
     syncFromSelect();
   }
 
+  // Xử lý chức năng all
   function enhanceAll(root = document) {
     root.querySelectorAll('select').forEach(enhanceSelect);
   }

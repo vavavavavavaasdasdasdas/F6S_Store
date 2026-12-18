@@ -2,6 +2,7 @@ package com.example.demodatn.repository.sanpham;
 import com.example.demodatn.entity.sanpham.ProductVariant;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+// Repository truy vấn cơ sở dữ liệu cho ProductVariantRepository
 public interface ProductVariantRepository extends JpaRepository<ProductVariant, Integer>, org.springframework.data.jpa.repository.JpaSpecificationExecutor<ProductVariant> {
     @org.springframework.data.jpa.repository.EntityGraph(attributePaths={"product","product.category","size","material","color","sole"})
     java.util.List<ProductVariant> findByProduct_IdInAndStatusTrueAndProduct_StatusTrue(java.util.Collection<Integer> ids);

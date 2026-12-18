@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import java.math.BigDecimal;
+// Entity ánh xạ bảng dữ liệu ShippingSettings (bảng: shipping_settings)
 @Entity @Table(name="shipping_settings") @Getter @Setter
 public class ShippingSettings {
     @Id private Integer id;

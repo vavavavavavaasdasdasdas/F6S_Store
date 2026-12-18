@@ -8,6 +8,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
+// DTO truyền dữ liệu giữa các tầng cho CustomerDto
 @Data
 public class CustomerDto {
     @Data
@@ -46,10 +47,12 @@ public class CustomerDto {
     private List<AddressBlock> addresses = new ArrayList<>();
     private Integer defaultAddressIndex = 0;
 
+    // Kiểm tra có tồn tại address blocks
     public boolean hasAddressBlocks() {
         return addresses != null && !addresses.isEmpty();
     }
 
+    // Xử lý chức năng addresses
     public List<AddressBlock> resolvedAddresses() {
         if (hasAddressBlocks()) return addresses;
         var b = new AddressBlock();

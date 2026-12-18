@@ -3,6 +3,7 @@ import lombok.Getter;
 import lombok.Setter;
 import org.springframework.stereotype.Component;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+// Cấu hình hệ thống: GeocodingProperties
 @Component @ConfigurationProperties(prefix="shop.geocoding") @Getter @Setter
 public class GeocodingProperties {
     private boolean enabled;

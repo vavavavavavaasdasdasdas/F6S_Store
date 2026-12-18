@@ -13,6 +13,7 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class TomcatConfig {
 
+    // Xử lý chức năng session persistence customizer
     @Bean
     public WebServerFactoryCustomizer<TomcatServletWebServerFactory> tomcatSessionPersistenceCustomizer() {
         return factory -> factory.addContextCustomizers(context -> {

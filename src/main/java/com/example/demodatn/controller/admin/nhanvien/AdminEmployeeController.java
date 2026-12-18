@@ -23,6 +23,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+// Controller xử lý yêu cầu web cho AdminEmployeeController
 @Controller
 @RequestMapping("/admin/employees")
 @RequiredArgsConstructor
@@ -34,11 +35,13 @@ public class AdminEmployeeController {
 
     private final com.example.demodatn.util.Pagination pagination;
 
+    // Xử lý chức năng positions
     @ModelAttribute("positions")
     public List<String> positions() {
         return java.util.List.of("Admin","Nhân viên");
     }
 
+    // Hiển thị danh sách list
     @GetMapping
     public String list(@RequestParam(defaultValue="") String keyword,
                        @RequestParam(required=false) String position,
@@ -97,8 +100,10 @@ public class AdminEmployeeController {
         model.addAttribute("activeAdminCount", users.countByRole_NameAndStatusTrue("ROLE_ADMIN"));
         return "admin/nhan-vien/danh-sach";
     }
+    // Tạo mới create (URL: /create)
     @GetMapping("/create")
     public String create(Model model) { var dto = new EmployeeDto(); dto.setEmployeeCode(people.nextEmployeeCode()); model.addAttribute("employee", dto); return "admin/nhan-vien/bieu-mau"; }
+    // Mở form chỉnh sửa edit (URL: /edit/{id})
     @GetMapping("/edit/{id}")
     public String edit(@PathVariable Integer id,Model model,RedirectAttributes flash) {
         var item=people.employee(id);
@@ -113,6 +118,7 @@ public class AdminEmployeeController {
         form.setUsername(item.getUser().getUsername());
         model.addAttribute("employee",form);return "admin/nhan-vien/bieu-mau";
     }
+    // Xem chi tiết detail (URL: /detail/{id})
     @GetMapping("/detail/{id}")
     public String detail(@PathVariable Integer id,@RequestParam(defaultValue="0") String page,Model model) {
         var item=people.employee(id);
@@ -125,6 +131,7 @@ public class AdminEmployeeController {
         model.addAttribute("canEdit",!isOtherAdmin);
         return "admin/nhan-vien/chi-tiet";
     }
+    // Lưu thông tin save (URL: /save)
     @PostMapping("/save")
     public String save(@Valid @ModelAttribute("employee") EmployeeDto form,BindingResult errors,Model model,RedirectAttributes flash) {
         if (form.getId() != null) {
@@ -149,6 +156,7 @@ public class AdminEmployeeController {
         form.setPassword(null);
         return "admin/nhan-vien/bieu-mau";
     }
+    // Cập nhật trạng thái status (URL: /status/{id})
     @PostMapping("/status/{id}")
     public Object status(@PathVariable Integer id,@RequestParam boolean enabled,
                          jakarta.servlet.http.HttpServletRequest request,RedirectAttributes flash) {
@@ -177,12 +185,14 @@ public class AdminEmployeeController {
         }
         return "redirect:/admin/employees/detail/"+id;
     }
+    // Xóa delete (URL: /delete/{id})
     @PostMapping("/delete/{id}")
     public void delete(@PathVariable Integer id) {
         throw new org.springframework.web.server.ResponseStatusException(
                 org.springframework.http.HttpStatus.METHOD_NOT_ALLOWED,
                 "Chức năng xóa đã chuyển thành tắt hoạt động.");
     }
+    // Gửi thông báo / dữ liệu account (URL: /{id}/send-account)
     @PostMapping("/{id}/send-account")
     public String sendAccount(@PathVariable Integer id,@RequestParam(defaultValue="false") boolean confirmed,RedirectAttributes flash) {
         var item = people.employee(id);

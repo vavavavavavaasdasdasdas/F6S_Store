@@ -6,6 +6,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+// Repository truy vấn cơ sở dữ liệu cho WardRepository
 public interface WardRepository extends JpaRepository<Ward,Integer> {
     @EntityGraph(attributePaths={"province","province.region"}) List<Ward> findByProvince_IdOrderByNameAsc(Integer provinceId);
     @Modifying @Transactional @Query("update Ward w set w.latitude=:lat,w.longitude=:lng,w.geocodedAt=:at,w.geocodeRetryAfter=null where w.id=:id and w.latitude is null")

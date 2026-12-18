@@ -2,6 +2,7 @@ package com.example.demodatn.entity.sanpham;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;
+// Entity ánh xạ bảng dữ liệu Favorite (bảng: favorites)
 @Entity @Table(name="favorites") @IdClass(Favorite.Key.class) @Getter @Setter
 public class Favorite {
  @Data @NoArgsConstructor @AllArgsConstructor public static class Key implements java.io.Serializable {private Integer customerId;private Integer productId;}

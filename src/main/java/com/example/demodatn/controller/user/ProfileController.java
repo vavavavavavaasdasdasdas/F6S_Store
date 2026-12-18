@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+// Controller xử lý yêu cầu web cho ProfileController
 @Controller
 @RequestMapping("/profile")
 @RequiredArgsConstructor
@@ -24,6 +25,7 @@ public class ProfileController {
     private final com.example.demodatn.service.PeopleService people;
     private final com.example.demodatn.service.khachhang.ShippingAddressService shippingAddresses;
 
+    // Xem chi tiết profile
     @GetMapping
     public String viewProfile(Authentication auth,@RequestParam(required=false) Integer addressId,
             @RequestParam(defaultValue="false") boolean newAddress,Model model) {
@@ -38,6 +40,7 @@ public class ProfileController {
         model.addAttribute("shippingAddress",form);
         return profile(auth,model);
     }
+    // Xử lý chức năng profile
     private String profile(Authentication auth,Model model) {
         var customer=customerRepository.findByUser_Username(auth.getName()).orElse(null);
         model.addAttribute("customer",customer);
@@ -45,6 +48,7 @@ public class ProfileController {
         model.addAttribute("addressLimit",com.example.demodatn.service.khachhang.ShippingAddressService.LIMIT_MESSAGE);
         return "user/ho-so";
     }
+    // Cập nhật profile (URL: /update)
     @PostMapping("/update")
     public String updateProfile(@RequestParam String fullName,@RequestParam String phone,@RequestParam String email,
             Authentication auth,RedirectAttributes ra) {
@@ -53,6 +57,7 @@ public class ProfileController {
         catch(org.springframework.dao.DataIntegrityViolationException ex){ra.addFlashAttribute("error","Thư điện tử hoặc số điện thoại vừa được sử dụng. Vui lòng thử lại.");}
         return "redirect:/profile";
     }
+    // Lưu thông tin address (URL: /addresses/save)
     @PostMapping("/addresses/save")
     public String saveAddress(@jakarta.validation.Valid @org.springframework.web.bind.annotation.ModelAttribute("shippingAddress") com.example.demodatn.dto.khachhang.ShippingAddressForm form,
             org.springframework.validation.BindingResult errors,Authentication auth,Model model,RedirectAttributes flash) {
@@ -66,15 +71,18 @@ public class ProfileController {
         }
         return profile(auth,model);
     }
+    // Xóa address (URL: /addresses/{id}/delete)
     @PostMapping("/addresses/{id}/delete")
     public String deleteAddress(@org.springframework.web.bind.annotation.PathVariable Integer id,Authentication auth,RedirectAttributes flash) {
         shippingAddresses.delete(auth.getName(),id);flash.addFlashAttribute("message","Đã xóa địa chỉ nhận hàng.");return "redirect:/profile";
     }
+    // Xử lý chức năng address (URL: /addresses/{id}/default)
     @PostMapping("/addresses/{id}/default")
     public String defaultAddress(@org.springframework.web.bind.annotation.PathVariable Integer id,Authentication auth,RedirectAttributes flash) {
         shippingAddresses.makeDefault(auth.getName(),id);flash.addFlashAttribute("message","Đã đặt địa chỉ mặc định.");return "redirect:/profile?addressId="+id;
     }
 
+    // Xử lý chức năng password (URL: /change-password)
     @PostMapping("/change-password")
     public String changePassword(@RequestParam String oldPassword,
                                  @RequestParam String newPassword,

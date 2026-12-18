@@ -3,6 +3,7 @@ import jakarta.validation.constraints.*;
 import lombok.Data;
 import org.springframework.web.multipart.MultipartFile;
 
+// DTO truyền dữ liệu giữa các tầng cho AdminProductForm
 @Data
 public class AdminProductForm {
     private Integer id;

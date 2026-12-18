@@ -1,9 +1,13 @@
 <!DOCTYPE html>
+<!-- Giao diện template: VnPayScanResult -->
 <html lang="vi">
-<head>
+  <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kết quả quét QR Demo</title>
+    <title>
+      Kết quả quét QR Demo
+    </title>
+    <!-- Định dạng CSS cho trang -->
     <style>
         :root {
             color-scheme: light;
@@ -50,17 +54,27 @@
 
         .result-card.invalid .result-icon { background: #d9485f; }
         .result-card.invalid .demo-note { color: #d9485f; }
+    
     </style>
-</head>
-<body>
-<main class="result-card" id="resultCard">
-    <div class="result-icon" id="resultIcon" aria-hidden="true">✓</div>
-    <h1 id="resultTitle">Đã xác nhận thanh toán</h1>
-    <p id="resultMessage">Đơn hàng trên máy tính sẽ tự động cập nhật. Bạn có thể đóng trang này.</p>
-    <p class="demo-note" id="demoNote">Giao dịch mô phỏng — không phát sinh tiền thật</p>
-</main>
-
-<script>
+  </head>
+  <body>
+    <!-- Nội dung chính của trang -->
+    <main class="result-card" id="resultCard">
+      <div class="result-icon" id="resultIcon" aria-hidden="true">
+        ✓
+      </div>
+      <h1 id="resultTitle">
+        Đã xác nhận thanh toán
+      </h1>
+      <p id="resultMessage">
+        Đơn hàng trên máy tính sẽ tự động cập nhật. Bạn có thể đóng trang này.
+      </p>
+      <p class="demo-note" id="demoNote">
+        Giao dịch mô phỏng — không phát sinh tiền thật
+      </p>
+    </main>
+    <!-- Mã JavaScript xử lý tương tác -->
+    <script>
     (() => {
         const success = new URLSearchParams(window.location.search).get('result') === 'success';
         if (success) return;
@@ -72,6 +86,6 @@
             'Mã QR không hợp lệ hoặc đã hết hạn. Hãy tạo lại giao dịch trên máy tính.';
         document.getElementById('demoNote').textContent = 'Không có khoản thanh toán nào được ghi nhận';
     })();
-</script>
-</body>
+    </script>
+  </body>
 </html>

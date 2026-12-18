@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 import java.util.ArrayList;
 import java.util.List;
 
+// DTO truyền dữ liệu giữa các tầng cho ChatbotMessageResponse
 @Data
 @Builder
 @NoArgsConstructor

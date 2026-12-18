@@ -1,3 +1,4 @@
+// File JavaScript xử lý tương tác giao diện: bo-anh-san-pham.js
 (() => {
   document.querySelectorAll('[data-product-gallery]').forEach(gallery=>{
     const large=gallery.querySelector('[data-gallery-large]');
@@ -5,6 +6,7 @@
     if(buttons.length<2)return;
     const status=gallery.querySelector('[data-gallery-status]');
     let index=Math.max(0,buttons.findIndex(b=>b.dataset.main==='true'));
+    // Xử lý chức năng show
     function show(next,scroll=false) {
       index=(next+buttons.length)%buttons.length;
       const image=buttons[index].querySelector('img');large.src=image.src;large.alt=image.alt;

@@ -11,6 +11,7 @@ import org.springframework.stereotype.Repository;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
+// Repository truy vấn cơ sở dữ liệu cho SupportTicketRepository
 @Repository
 public interface SupportTicketRepository extends JpaRepository<SupportTicket, Integer> {
 

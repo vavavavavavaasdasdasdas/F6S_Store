@@ -1,3 +1,4 @@
+// File JavaScript xử lý tương tác giao diện: thong-ke.js
 (() => {
     const data = window.adminStatistics;
     if (!data) return;

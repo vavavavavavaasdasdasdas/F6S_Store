@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.*;
 import java.util.*;
 
+// Service xử lý logic nghiệp vụ cho ShippingFeeService
 @Service
 public class ShippingFeeService {
     private final ShippingSettingsRepository settings;
@@ -34,38 +35,48 @@ public class ShippingFeeService {
     public static final BigDecimal FREE_SHIP_THRESHOLD = new BigDecimal("3000000");
     public static final String FREE_SHIP_NOTE = "Miễn phí vận chuyển (đơn trên 3.000.000 đ)";
 
+    // Kiểm tra trạng thái free ship eligible
     public static boolean isFreeShipEligible(BigDecimal orderValue) {
         return orderValue != null && orderValue.compareTo(FREE_SHIP_THRESHOLD) > 0;
     }
 
     public record Quote(BigDecimal shippingFee,BigDecimal distanceKm,BigDecimal latitude,BigDecimal longitude,String coordinateSource,boolean freeShip,String note,String hint,String fullAddress,String provinceCode,String wardCode,String wardName) {}
+    // Xử lý chức năng settings
     public ShippingSettings settings(){return settings.findById(1).orElseThrow(()->new IllegalStateException("Thiếu cấu hình phí vận chuyển. Chạy migration016."));}
+    // Xử lý chức năng quantity
     public static int quantity(List<CartItemDto> items){int n=0;for(var item:items){if(item.getQuantity()==null || item.getQuantity()<1)throw new IllegalArgumentException("Số lượng sản phẩm không hợp lệ.");n=Math.addExact(n,item.getQuantity());}return n;}
+    // Xử lý chức năng haversine
     public static BigDecimal haversine(BigDecimal lat1,BigDecimal lng1,BigDecimal lat2,BigDecimal lng2){
         var a=GeocodingService.point(lat1,lng1);var b=GeocodingService.point(lat2,lng2);double x=Math.toRadians(a.latitude().doubleValue()),y=Math.toRadians(b.latitude().doubleValue()),dl=Math.toRadians(b.latitude().subtract(a.latitude()).doubleValue()),dn=Math.toRadians(b.longitude().subtract(a.longitude()).doubleValue());
         double h=Math.sin(dl/2)*Math.sin(dl/2)+Math.cos(x)*Math.cos(y)*Math.sin(dn/2)*Math.sin(dn/2);
         return BigDecimal.valueOf(2*EARTH_RADIUS_KM*Math.asin(Math.sqrt(Math.max(0,Math.min(1,h))))).setScale(2,RoundingMode.HALF_UP);
     }
+    // Xử lý chức năng tier
     public static BigDecimal tier(ShippingSettings s,BigDecimal distance){
         if(distance==null)return s.getFallbackFee();if(distance.signum()<0)throw new IllegalArgumentException("Khoảng cách không hợp lệ.");
         return distance.compareTo(s.getFirstLimitKm())<=0?s.getFirstFee():distance.compareTo(s.getSecondLimitKm())<=0?s.getSecondFee():s.getFallbackFee();
     }
+    // Kiểm tra hợp lệ dữ liệu address
     public Ward validateAddress(DeliveryAddressForm form){
         var ward=directory.requireWard(form.getProvinceId(),form.getWardId());
         if(form.getStreetAddress()==null || form.getStreetAddress().isBlank())throw new IllegalArgumentException("Vui lòng nhập số nhà, tên đường.");
         if(form.getStreetAddress().trim().length()>255)throw new IllegalArgumentException("Số nhà, tên đường tối đa 255 ký tự.");
         validatePoint(form);return ward;
     }
+    // Kiểm tra hợp lệ dữ liệu point
     private void validatePoint(DeliveryAddressForm form){
         String source=form.getCoordinateSource();
         if(source!=null && !source.isBlank() && !Set.of("GPS","GHIM_TAY","TAM_PHUONG_XA").contains(source))throw new IllegalArgumentException("Nguồn tọa độ không hợp lệ.");
         if((form.getLatitude()==null)!=(form.getLongitude()==null))throw new IllegalArgumentException("Vui lòng chọn đủ tọa độ hoặc bỏ ghim.");
         if(form.getLatitude()!=null)GeocodingService.point(form.getLatitude(),form.getLongitude());
     }
+    // Xử lý chức năng prepare
     public void prepare(DeliveryAddressForm form,String client){var w=validateAddress(form);if(form.getLatitude()==null || "TAM_PHUONG_XA".equals(form.getCoordinateSource()))geocoding.wardCenter(w,client);}
+    // Xử lý chức năng quote
     public Quote quote(DeliveryAddressForm form,int quantity,boolean allowGeocoding,String client){
         return quote(form, quantity, BigDecimal.ZERO, allowGeocoding, client);
     }
+    // Xử lý chức năng quote
     public Quote quote(DeliveryAddressForm form,int quantity,BigDecimal orderValue,boolean allowGeocoding,String client){
         var s=settings();validatePoint(form);
         Ward ward=form.getWardId()==null?null:directory.requireWard(form.getProvinceId(),form.getWardId());
@@ -84,6 +95,7 @@ public class ShippingFeeService {
 
         return new Quote(fee,distance,point==null?null:point.latitude(),point==null?null:point.longitude(),source,free,note,"",address,province==null?null:province.getAdministrativeCode(),ward==null?null:ward.getCode(),ward==null?null:ward.getName());
     }
+    // Áp dụng apply
     public void apply(Order order,DeliveryAddressForm form,int quantity){
         var ward=validateAddress(form);
         String fullAddress=form.getStreetAddress().trim()+", "+ward.getName()+", "+ward.getProvince().getName();
@@ -108,6 +120,7 @@ public class ShippingFeeService {
         order.setShippingNote(free ? FREE_SHIP_NOTE : ghnQuote.serviceName());
         order.setShippingPolicyVersion(1);
     }
+    // Xử lý chức năng order value
     public void reconcileOrderValue(Order order, int quantity, BigDecimal netOrderValue) {
         if (order == null || "POS".equals(order.getOrderType())) return;
         BigDecimal safeVal = netOrderValue != null ? netOrderValue : BigDecimal.ZERO;

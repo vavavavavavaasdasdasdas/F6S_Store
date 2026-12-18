@@ -9,6 +9,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
+// Repository truy vấn cơ sở dữ liệu cho PosHeldItemRepository
 public interface PosHeldItemRepository extends JpaRepository<PosHeldItem,Long> {
     boolean existsByVariant_Id(Integer variantId);
 

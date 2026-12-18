@@ -18,7 +18,7 @@ public class DeliveryAddressController {
     private final AddressDirectory directory;private final ShippingFeeService shipping;private final ShippingPreviewService preview;private final GeocodingService geocoding;private final GeocodingProperties config;private final CustomerRepository customers;private final PosOnlineOrderService online;
     private final com.example.demodatn.service.khachhang.ShippingAddressService shippingAddressesService;
     @GetMapping("/config") public Object config(){var s=shipping.settings();return Map.of("originLatitude",s.getOriginLatitude(),"originLongitude",s.getOriginLongitude(),"originAddress",s.getOriginAddress(),"freeQuantity",s.getFreeQuantity(),"tileUrl",config.getTileUrl());}
-    @GetMapping("/wards") public ResponseEntity<?> wards(@RequestParam(defaultValue="") String provinceId){try{return ResponseEntity.ok(directory.wards(Integer.valueOf(provinceId)).stream().map(w->Map.of("id",w.getId(),"code",w.getCode(),"name",w.getName())).toList());}catch(NumberFormatException ex){return ResponseEntity.badRequest().body(Map.of("message","Tỉnh/Thành phố không hợp lệ."));}}
+    @GetMapping("/wards") public ResponseEntity<?> wards(@RequestParam(defaultValue="") String provinceId){try{return ResponseEntity.ok(directory.wards(Integer.valueOf(provinceId)).stream().map(w->{var m=new LinkedHashMap<String,Object>();m.put("id",w.getId());m.put("code",w.getCode());m.put("name",w.getName());m.put("latitude",w.getLatitude());m.put("longitude",w.getLongitude());return m;}).toList());}catch(NumberFormatException ex){return ResponseEntity.badRequest().body(Map.of("message","Tỉnh/Thành phố không hợp lệ."));}}
     @PostMapping("/reverse") public ResponseEntity<?> reverse(@ModelAttribute DeliveryAddressForm point,BindingResult errors,HttpServletRequest request){
         if(errors.hasErrors())return ResponseEntity.badRequest().body(Map.of("message","Tọa độ không hợp lệ."));
         try{return ResponseEntity.ok(geocoding.reverse(point.getLatitude(),point.getLongitude(),request.getRemoteAddr()));}
@@ -38,6 +38,7 @@ public class DeliveryAddressController {
         }catch(IllegalArgumentException ex){return ResponseEntity.badRequest().body(Map.of("message",ex.getMessage()));}}
     }
 
+    // Xử lý chức năng save address (URL: /addresses/quick-save)
     @PostMapping("/addresses/quick-save")
     public ResponseEntity<?> quickSaveAddress(
             @RequestParam String receiverName,

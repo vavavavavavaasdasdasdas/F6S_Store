@@ -22,6 +22,7 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+// Service xử lý logic nghiệp vụ cho PosStockReservationService
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -41,10 +42,12 @@ public class PosStockReservationService implements HttpSessionListener {
     private final Map<String, Map<Integer, Integer>> standaloneSessionCarts = new ConcurrentHashMap<>();
     private final List<SseEmitter> emitters = new CopyOnWriteArrayList<>();
 
+    // Xử lý chức năng now
     public LocalDateTime now() {
         return LocalDateTime.now(clock);
     }
 
+    // Đồng bộ dữ liệu session
     @SuppressWarnings("unchecked")
     public void syncSession(HttpSession session) {
         if (session == null) return;
@@ -73,6 +76,7 @@ public class PosStockReservationService implements HttpSessionListener {
         }
     }
 
+    // Xóa sạch dữ liệu session
     public void clearSession(HttpSession session) {
         if (session == null) return;
         Map<Integer, Integer> removed = standaloneSessionCarts.remove(session.getId());
@@ -81,6 +85,7 @@ public class PosStockReservationService implements HttpSessionListener {
         }
     }
 
+    // Xử lý chức năng destroyed
     @Override
     public void sessionDestroyed(HttpSessionEvent se) {
         if (se == null || se.getSession() == null) return;
@@ -90,6 +95,7 @@ public class PosStockReservationService implements HttpSessionListener {
         }
     }
 
+    // Xử lý chức năng map
     public Map<Integer, Integer> reservedMap() {
         Map<Integer, Integer> map = new HashMap<>();
         for (Map<String, Object> row : heldItems.sumActiveReservedByVariant(now())) {
@@ -109,6 +115,7 @@ public class PosStockReservationService implements HttpSessionListener {
         return map;
     }
 
+    // Xử lý chức năng for variant
     public int reservedForVariant(Integer variantId) {
         if (variantId == null) return 0;
         int dbReserved = heldItems.sumActiveReservedForVariant(variantId, now());
@@ -119,6 +126,7 @@ public class PosStockReservationService implements HttpSessionListener {
         return dbReserved + memReserved;
     }
 
+    // Xử lý chức năng by others in pos
     public int reservedByOthersInPos(Integer variantId, HttpSession currentPosSession) {
         if (variantId == null) return 0;
         Long currentHoldId = currentPosSession != null ? (Long) currentPosSession.getAttribute("posLoadedHold") : null;
@@ -135,18 +143,21 @@ public class PosStockReservationService implements HttpSessionListener {
         return dbOther + memOther;
     }
 
+    // Xử lý chức năng quantity for pos session
     public int maxQuantityForPosSession(ProductVariant variant, HttpSession currentPosSession) {
         if (variant == null || variant.getId() == null) return 0;
         int physical = variant.getQuantity() != null ? variant.getQuantity() : 0;
         return Math.max(0, physical - reservedByOthersInPos(variant.getId(), currentPosSession));
     }
 
+    // Xử lý chức năng online
     public int availableOnline(ProductVariant variant) {
         if (variant == null || variant.getId() == null) return 0;
         int physical = variant.getQuantity() != null ? variant.getQuantity() : 0;
         return Math.max(0, physical - reservedForVariant(variant.getId()));
     }
 
+    // Xử lý chức năng map for variants
     public Map<Integer, Integer> availableMapForVariants(Collection<ProductVariant> variantList) {
         if (variantList == null || variantList.isEmpty()) return Map.of();
         Map<Integer, Integer> reserved = reservedMap();
@@ -159,6 +170,7 @@ public class PosStockReservationService implements HttpSessionListener {
         return result;
     }
 
+    // Xử lý chức năng stock snapshot
     public Map<String, Object> productStockSnapshot(Integer productId) {
         if (productId == null) return Map.of();
         List<ProductVariant> active = variants.findByProduct_IdAndStatusTrue(productId);
@@ -181,6 +193,7 @@ public class PosStockReservationService implements HttpSessionListener {
     private static final int MAX_SSE_EMITTERS = 60;
     private static final long SSE_TIMEOUT_MS = 300_000L;
 
+    // Xử lý chức năng subscribe
     public SseEmitter subscribe() {
         while (emitters.size() >= MAX_SSE_EMITTERS) {
             SseEmitter oldest = emitters.remove(0);
@@ -205,6 +218,7 @@ public class PosStockReservationService implements HttpSessionListener {
         return emitter;
     }
 
+    // Xử lý chức năng heartbeat
     @Scheduled(fixedDelay = 25_000L)
     public void heartbeat() {
         if (emitters.isEmpty()) return;
@@ -221,11 +235,13 @@ public class PosStockReservationService implements HttpSessionListener {
         }
     }
 
+    // Gửi thông báo variants changed after commit
     public void notifyVariantsChangedAfterCommit(Collection<Integer> variantIds) {
         if (variantIds == null || variantIds.isEmpty()) return;
         Set<Integer> idsCopy = new LinkedHashSet<>(variantIds);
         if (TransactionSynchronizationManager.isActualTransactionActive()) {
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                // Xử lý chức năng commit
                 @Override
                 public void afterCommit() {
                     notifyVariantsChanged(idsCopy);
@@ -236,6 +252,7 @@ public class PosStockReservationService implements HttpSessionListener {
         }
     }
 
+    // Gửi thông báo variants changed
     public void notifyVariantsChanged(Collection<Integer> variantIds) {
         if (variantIds == null || variantIds.isEmpty() || emitters.isEmpty()) return;
         try {

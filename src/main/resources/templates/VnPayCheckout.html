@@ -1,10 +1,14 @@
 <!doctype html>
+<!-- Giao diện template: VnPayCheckout -->
 <html lang="vi">
-<head>
+  <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f3f5f9">
-    <title>Thanh toán VNPay</title>
+    <title>
+      Thanh toán VNPay
+    </title>
+    <!-- Định dạng CSS cho trang -->
     <style>
         * { box-sizing: border-box; }
 
@@ -653,188 +657,375 @@
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
         }
+    
     </style>
-</head>
-<body>
-<div class="language-bar">
-    <button class="language-button" id="languageButton" type="button" aria-label="Đổi ngôn ngữ">
+  </head>
+  <body>
+    <div class="language-bar">
+      <button class="language-button" id="languageButton" type="button" aria-label="Đổi ngôn ngữ">
         <svg viewBox="0 0 60 36" aria-hidden="true">
-            <rect width="60" height="36" fill="#17365d"/>
-            <path d="M0 0 60 36M60 0 0 36" stroke="#fff" stroke-width="8"/>
-            <path d="M0 0 60 36M60 0 0 36" stroke="#c8102e" stroke-width="4"/>
-            <path d="M30 0v36M0 18h60" stroke="#fff" stroke-width="12"/>
-            <path d="M30 0v36M0 18h60" stroke="#c8102e" stroke-width="7"/>
+          <rect width="60" height="36" fill="#17365d"/>
+          <path d="M0 0 60 36M60 0 0 36" stroke="#fff" stroke-width="8"/>
+          <path d="M0 0 60 36M60 0 0 36" stroke="#c8102e" stroke-width="4"/>
+          <path d="M30 0v36M0 18h60" stroke="#fff" stroke-width="12"/>
+          <path d="M30 0v36M0 18h60" stroke="#c8102e" stroke-width="7"/>
         </svg>
-        <span id="languageLabel">En</span>
-    </button>
-</div>
-
-<main class="payment-shell">
-    <header class="payment-header">
+        <span id="languageLabel">
+          En
+        </span>
+      </button>
+    </div>
+    <!-- Nội dung chính của trang -->
+    <main class="payment-shell">
+      <!-- Phần đầu trang -->
+      <header class="payment-header">
         <svg class="vnpay-logo" viewBox="0 0 236 74" role="img" aria-label="VNPay">
-            <path fill="#0066a4" d="M22 11 43 32 24 51 3 30z"/>
-            <path fill="#ed1b2f" d="M34 20 55 41 35 61 15 40z" opacity=".96"/>
-            <path fill="#0066a4" d="m51 24 12 12-8 8-12-12z"/>
-            <text x="70" y="24" fill="#507086" font-family="Arial,sans-serif" font-size="9" font-weight="700">CỔNG THANH TOÁN</text>
-            <text x="70" y="50" fill="#d71933" font-family="Arial,sans-serif" font-size="28" font-weight="900">VN</text>
-            <text x="110" y="50" fill="#0069a7" font-family="Arial,sans-serif" font-size="28" font-weight="900">PAY</text>
-            <text x="166" y="37" fill="#d71933" font-family="Arial,sans-serif" font-size="8" font-weight="800">QR</text>
+          <path fill="#0066a4" d="M22 11 43 32 24 51 3 30z"/>
+          <path fill="#ed1b2f" d="M34 20 55 41 35 61 15 40z" opacity=".96"/>
+          <path fill="#0066a4" d="m51 24 12 12-8 8-12-12z"/>
+          <text
+            x="70"
+            y="24"
+            fill="#507086"
+            font-family="Arial,sans-serif"
+            font-size="9"
+            font-weight="700">
+            CỔNG THANH TOÁN
+          </text>
+          <text
+            x="70"
+            y="50"
+            fill="#d71933"
+            font-family="Arial,sans-serif"
+            font-size="28"
+            font-weight="900">
+            VN
+          </text>
+          <text
+            x="110"
+            y="50"
+            fill="#0069a7"
+            font-family="Arial,sans-serif"
+            font-size="28"
+            font-weight="900">
+            PAY
+          </text>
+          <text
+            x="166"
+            y="37"
+            fill="#d71933"
+            font-family="Arial,sans-serif"
+            font-size="8"
+            font-weight="800">
+            QR
+          </text>
         </svg>
-
         <div class="countdown" aria-label="Thời gian giao dịch còn lại">
-            <span id="expiryLabel">Giao dịch hết hạn sau</span>
-            <strong id="minutes">15</strong><i>:</i><strong id="seconds">00</strong>
+          <span id="expiryLabel">
+            Giao dịch hết hạn sau
+          </span>
+          <strong id="minutes">
+            15
+          </strong>
+          <i>
+            :
+          </i>
+          <strong id="seconds">
+            00
+          </strong>
         </div>
-    </header>
-
-    <div class="payment-body">
+      </header>
+      <div class="payment-body">
+        <!-- Thanh điều hướng bên (Sidebar) -->
         <aside class="order-panel" aria-labelledby="orderHeading">
-            <h1 id="orderHeading">Thông tin đơn hàng</h1>
-            <div class="order-divider"></div>
-
-            <div class="order-details">
-                <div class="order-row">
-                    <span>Số tiền thanh toán</span>
-                    <strong class="amount-line primary-amount"><span id="paymentAmount">10.000</span><span class="currency">VND</span></strong>
-                </div>
-                <div class="order-row">
-                    <span>Giá trị đơn hàng</span>
-                    <strong class="amount-line"><span id="orderAmount">10.000</span><span class="currency">VND</span></strong>
-                </div>
-                <div class="order-row">
-                    <span>Phí giao dịch</span>
-                    <strong class="amount-line"><span>0</span><span class="currency">VND</span></strong>
-                </div>
-                <div class="order-row">
-                    <span>Mã đơn hàng</span>
-                    <strong id="orderCode">93749568</strong>
-                </div>
-                <div class="order-row">
-                    <span>Nhà cung cấp</span>
-                    <strong>VNPAY</strong>
-                </div>
+          <h1 id="orderHeading">
+            Thông tin đơn hàng
+          </h1>
+          <div class="order-divider">
+          </div>
+          <div class="order-details">
+            <div class="order-row">
+              <span>
+                Số tiền thanh toán
+              </span>
+              <strong class="amount-line primary-amount">
+                <span id="paymentAmount">
+                  10.000
+                </span>
+                <span class="currency">
+                  VND
+                </span>
+              </strong>
             </div>
+            <div class="order-row">
+              <span>
+                Giá trị đơn hàng
+              </span>
+              <strong class="amount-line">
+                <span id="orderAmount">
+                  10.000
+                </span>
+                <span class="currency">
+                  VND
+                </span>
+              </strong>
+            </div>
+            <div class="order-row">
+              <span>
+                Phí giao dịch
+              </span>
+              <strong class="amount-line">
+                <span>
+                  0
+                </span>
+                <span class="currency">
+                  VND
+                </span>
+              </strong>
+            </div>
+            <div class="order-row">
+              <span>
+                Mã đơn hàng
+              </span>
+              <strong id="orderCode">
+                93749568
+              </strong>
+            </div>
+            <div class="order-row">
+              <span>
+                Nhà cung cấp
+              </span>
+              <strong>
+                VNPAY
+              </strong>
+            </div>
+          </div>
         </aside>
-
         <section class="checkout-panel" aria-labelledby="checkoutHeading">
-            <h2 id="checkoutHeading">Thanh toán qua Ngân hàng NCB</h2>
-            <div class="card-type" id="cardTypeLabel">Thẻ nội địa</div>
-
-            <form id="paymentForm" action="/api/shop/payments/vnpay/checkout/complete" method="post" novalidate>
-                <div id="gatewayFields" hidden></div>
-                <input id="paymentOutcome" name="outcome" type="hidden" value="cancel">
-                <input id="testCardNumber" name="testCardNumber" type="hidden">
-                <input id="testCardDate" name="testCardDate" type="hidden">
-                <input id="testCvv" name="testCvv" type="hidden">
-                <input id="testOtp" name="testOtp" type="hidden">
-                <div class="field card-number-field">
-                    <label for="cardNumber">Số thẻ</label>
-                    <div class="input-wrap">
-                        <input class="card-input" id="cardNumber" type="text"
-                               inputmode="numeric" autocomplete="cc-number" maxlength="23"
-                               placeholder="Nhập số thẻ" aria-describedby="cardHelp">
-                        <span class="bank-logo" id="cardBrand" aria-hidden="true"></span>
-                    </div>
-                    <span id="cardHelp" hidden>Nhập từ 16 đến 19 chữ số.</span>
-                </div>
-
-                <div class="field">
-                    <label for="cardHolder">Tên chủ thẻ</label>
-                    <div class="input-wrap holder-wrap">
-                        <input id="cardHolder" type="text" autocomplete="cc-name"
-                               placeholder="Nhập tên chủ thẻ (không dấu)" maxlength="40">
-                        <button class="clear-input" type="button" aria-label="Xóa tên chủ thẻ" title="Xóa">×</button>
-                    </div>
-                </div>
-
-                <div class="field date-field">
-                    <label for="issueDate"><span id="dateLabel">Ngày phát hành</span> <span class="info-dot" title="Nhập theo định dạng MM/YY">i</span></label>
-                    <input id="issueDate" type="text" inputmode="numeric"
-                           autocomplete="cc-exp" placeholder="MM/YY" maxlength="5">
-                </div>
-
-                <div class="international-fields" id="internationalFields">
-                    <div class="field">
-                        <label for="cvv">CVC/CVV</label>
-                        <input id="cvv" type="password" inputmode="numeric" maxlength="3" placeholder="123">
-                    </div>
-                    <div class="field">
-                        <label for="payerEmail">Email</label>
-                        <input id="payerEmail" type="email" autocomplete="email" placeholder="Nhập email">
-                    </div>
-                    <div class="field wide-field">
-                        <label for="billingAddress">Địa chỉ</label>
-                        <input id="billingAddress" type="text" autocomplete="street-address" placeholder="Nhập địa chỉ">
-                    </div>
-                    <div class="field wide-field">
-                        <label for="billingCity">Thành phố</label>
-                        <input id="billingCity" type="text" autocomplete="address-level2" placeholder="Nhập thành phố">
-                    </div>
-                </div>
-
-                <div class="promo-row">
-                    <strong>Mã khuyến mại</strong>
-                    <button class="promo-toggle" id="promoToggle" type="button" aria-expanded="false" aria-controls="promoBox">
-                        <span class="ticket-icon">%</span> Chọn hoặc nhập mã
-                    </button>
-                </div>
-
-                <div class="promo-box" id="promoBox">
-                    <input id="promoCode" type="text" placeholder="Nhập mã khuyến mại" aria-label="Mã khuyến mại">
-                    <button id="applyPromo" type="button">Áp dụng</button>
-                </div>
-
-                <a class="terms" href="#terms" id="termsLink">
-                    <svg width="17" height="19" viewBox="0 0 17 19" fill="none" aria-hidden="true">
-                        <path d="M3 1.5h7l4 4V17H3z" stroke="currentColor" stroke-width="1.5"/>
-                        <path d="M10 1.5V6h4M5.5 9h6M5.5 12h6" stroke="currentColor" stroke-width="1.3"/>
-                    </svg>
-                    Điều kiện sử dụng dịch vụ
-                </a>
-
-                <div class="actions">
-                    <button class="action-button cancel-button" id="cancelButton" type="button">Hủy thanh toán</button>
-                    <button class="action-button continue-button" id="continueButton" type="submit">Tiếp tục</button>
-                </div>
-                <div class="form-message" id="formMessage" role="alert" aria-live="polite"></div>
-            </form>
-
+          <h2 id="checkoutHeading">
+            Thanh toán qua Ngân hàng NCB
+          </h2>
+          <div class="card-type" id="cardTypeLabel">
+            Thẻ nội địa
+          </div>
+          <!-- Biểu mẫu nhập và gửi dữ liệu -->
+          <form
+            id="paymentForm"
+            action="/api/shop/payments/vnpay/checkout/complete"
+            method="post"
+            novalidate>
+            <div id="gatewayFields" hidden>
+            </div>
+            <input id="paymentOutcome" name="outcome" type="hidden" value="cancel">
+            <input id="testCardNumber" name="testCardNumber" type="hidden">
+            <input id="testCardDate" name="testCardDate" type="hidden">
+            <input id="testCvv" name="testCvv" type="hidden">
+            <input id="testOtp" name="testOtp" type="hidden">
+            <div class="field card-number-field">
+              <label for="cardNumber">
+                Số thẻ
+              </label>
+              <div class="input-wrap">
+                <input
+                  class="card-input"
+                  id="cardNumber"
+                  type="text"
+                  inputmode="numeric"
+                  autocomplete="cc-number"
+                  maxlength="23"
+                  placeholder="Nhập số thẻ"
+                  aria-describedby="cardHelp">
+                <span class="bank-logo" id="cardBrand" aria-hidden="true">
+                </span>
+              </div>
+              <span id="cardHelp" hidden>
+                Nhập từ 16 đến 19 chữ số.
+              </span>
+            </div>
+            <div class="field">
+              <label for="cardHolder">
+                Tên chủ thẻ
+              </label>
+              <div class="input-wrap holder-wrap">
+                <input
+                  id="cardHolder"
+                  type="text"
+                  autocomplete="cc-name"
+                  placeholder="Nhập tên chủ thẻ (không dấu)"
+                  maxlength="40">
+                <button class="clear-input" type="button" aria-label="Xóa tên chủ thẻ" title="Xóa">
+                  ×
+                </button>
+              </div>
+            </div>
+            <div class="field date-field">
+              <label for="issueDate">
+                <span id="dateLabel">
+                  Ngày phát hành
+                </span>
+                <span class="info-dot" title="Nhập theo định dạng MM/YY">
+                  i
+                </span>
+              </label>
+              <input
+                id="issueDate"
+                type="text"
+                inputmode="numeric"
+                autocomplete="cc-exp"
+                placeholder="MM/YY"
+                maxlength="5">
+            </div>
+            <div class="international-fields" id="internationalFields">
+              <div class="field">
+                <label for="cvv">
+                  CVC/CVV
+                </label>
+                <input id="cvv" type="password" inputmode="numeric" maxlength="3" placeholder="123">
+              </div>
+              <div class="field">
+                <label for="payerEmail">
+                  Email
+                </label>
+                <input id="payerEmail" type="email" autocomplete="email" placeholder="Nhập email">
+              </div>
+              <div class="field wide-field">
+                <label for="billingAddress">
+                  Địa chỉ
+                </label>
+                <input
+                  id="billingAddress"
+                  type="text"
+                  autocomplete="street-address"
+                  placeholder="Nhập địa chỉ">
+              </div>
+              <div class="field wide-field">
+                <label for="billingCity">
+                  Thành phố
+                </label>
+                <input
+                  id="billingCity"
+                  type="text"
+                  autocomplete="address-level2"
+                  placeholder="Nhập thành phố">
+              </div>
+            </div>
+            <div class="promo-row">
+              <strong>
+                Mã khuyến mại
+              </strong>
+              <button
+                class="promo-toggle"
+                id="promoToggle"
+                type="button"
+                aria-expanded="false"
+                aria-controls="promoBox">
+                <span class="ticket-icon">
+                  %
+                </span>
+                Chọn hoặc nhập mã
+              </button>
+            </div>
+            <div class="promo-box" id="promoBox">
+              <input
+                id="promoCode"
+                type="text"
+                placeholder="Nhập mã khuyến mại"
+                aria-label="Mã khuyến mại">
+              <button id="applyPromo" type="button">
+                Áp dụng
+              </button>
+            </div>
+            <a class="terms" href="#terms" id="termsLink">
+              <svg width="17" height="19" viewBox="0 0 17 19" fill="none" aria-hidden="true">
+                <path d="M3 1.5h7l4 4V17H3z" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M10 1.5V6h4M5.5 9h6M5.5 12h6" stroke="currentColor" stroke-width="1.3"/>
+              </svg>
+              Điều kiện sử dụng dịch vụ
+            </a>
+            <div class="actions">
+              <button class="action-button cancel-button" id="cancelButton" type="button">
+                Hủy thanh toán
+              </button>
+              <button class="action-button continue-button" id="continueButton" type="submit">
+                Tiếp tục
+              </button>
+            </div>
+            <div class="form-message" id="formMessage" role="alert" aria-live="polite">
+            </div>
+          </form>
         </section>
-    </div>
-</main>
-
-<div class="gateway-modal" id="otpModal" role="dialog" aria-modal="true" aria-labelledby="otpHeading">
-    <div class="gateway-dialog">
-        <div class="dialog-icon">✓</div>
-        <h3 id="otpHeading">Xác thực OTP</h3>
-        <p id="otpDescription">Nhập mã OTP để xác nhận giao dịch.</p>
+      </div>
+    </main>
+    <div
+      class="gateway-modal"
+      id="otpModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="otpHeading">
+      <div class="gateway-dialog">
+        <div class="dialog-icon">
+          ✓
+        </div>
+        <h3 id="otpHeading">
+          Xác thực OTP
+        </h3>
+        <p id="otpDescription">
+          Nhập mã OTP để xác nhận giao dịch.
+        </p>
         <div class="otp-summary">
-            <span id="otpBank">NCB</span>
-            <strong id="otpAmount">10.000 VND</strong>
+          <span id="otpBank">
+            NCB
+          </span>
+          <strong id="otpAmount">
+            10.000 VND
+          </strong>
         </div>
-        <input class="otp-input" id="otpInput" type="text" autocomplete="one-time-code" aria-label="Mật khẩu OTP">
-        <div class="otp-hint" id="otpHint">Nhập mã OTP đã nhận.</div>
+        <input
+          class="otp-input"
+          id="otpInput"
+          type="text"
+          autocomplete="one-time-code"
+          aria-label="Mật khẩu OTP">
+        <div class="otp-hint" id="otpHint">
+          Nhập mã OTP đã nhận.
+        </div>
         <div class="dialog-actions">
-            <button class="dialog-button secondary" id="otpBackButton" type="button">Quay lại</button>
-            <button class="dialog-button primary" id="otpConfirmButton" type="button">Xác nhận</button>
+          <button class="dialog-button secondary" id="otpBackButton" type="button">
+            Quay lại
+          </button>
+          <button class="dialog-button primary" id="otpConfirmButton" type="button">
+            Xác nhận
+          </button>
         </div>
+      </div>
     </div>
-</div>
-
-<div class="gateway-modal" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resultHeading">
-    <div class="gateway-dialog">
-        <div class="dialog-icon error">!</div>
-        <h3 id="resultHeading">Giao dịch không thành công</h3>
-        <p id="resultMessage">Ngân hàng từ chối giao dịch.</p>
+    <div
+      class="gateway-modal"
+      id="resultModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="resultHeading">
+      <div class="gateway-dialog">
+        <div class="dialog-icon error">
+          !
+        </div>
+        <h3 id="resultHeading">
+          Giao dịch không thành công
+        </h3>
+        <p id="resultMessage">
+          Ngân hàng từ chối giao dịch.
+        </p>
         <div class="dialog-actions single">
-            <button class="dialog-button primary" id="retryButton" type="button">Thử thẻ khác</button>
+          <button class="dialog-button primary" id="retryButton" type="button">
+            Thử thẻ khác
+          </button>
         </div>
+      </div>
     </div>
-</div>
-
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-<script>
+    <div class="toast" id="toast" role="status" aria-live="polite">
+    </div>
+    <!-- Mã JavaScript xử lý tương tác -->
+    <script>
     (() => {
         'use strict';
 
@@ -1235,6 +1426,6 @@
                 : 'Thanh toán qua Ngân hàng NCB';
         });
     })();
-</script>
-</body>
+    </script>
+  </body>
 </html>

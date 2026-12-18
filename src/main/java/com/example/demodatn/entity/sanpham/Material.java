@@ -3,6 +3,7 @@ package com.example.demodatn.entity.sanpham;
 import jakarta.persistence.*;
 import lombok.*;
 
+// Entity ánh xạ bảng dữ liệu Material (bảng: materials)
 @Entity
 @Table(name = "materials")
 @Getter @Setter @NoArgsConstructor

@@ -4,6 +4,7 @@ import com.example.demodatn.entity.sanpham.ProductVariant;
 import jakarta.persistence.*;
 import lombok.*;
 
+// Entity ánh xạ bảng dữ liệu PromotionDetail (bảng: promotion_details)
 @Entity
 @Table(name = "promotion_details")
 @Data

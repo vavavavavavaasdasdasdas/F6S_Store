@@ -1,73 +1,420 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/bo-cuc/bo-cuc-nguoi-dung :: html}">
-<head><title>Thanh toán</title></head><body>
-<div th:fragment="content" class="checkout-page">
-<link rel="stylesheet" href="/css/thanh-toan.css">
-<h1 class="checkout-title">Thanh toán</h1>
-<form id="checkoutForm" th:object="${checkoutRequest}" th:action="@{/checkout/place}" method="post" novalidate th:data-cart-blocked="${cartWarning!=null}">
-<div class="checkout-layout">
-<div class="checkout-details">
-<section class="checkout-card" th:if="${!shippingAddresses.empty}" aria-labelledby="saved-address-title">
-<h2 id="saved-address-title">Chọn địa chỉ đã lưu</h2>
-<div class="checkout-addresses" id="checkout-address-list">
-<label class="checkout-radio address-card" th:each="a:${shippingAddresses}">
-<input type="radio" th:field="*{shippingAddressId}" th:value="${a.id}" data-address-card th:data-receiver="${a.receiverName}" th:data-phone="${a.phone}" th:data-address="${a.displayStreetAddress}" th:data-ward="${a.ward==null?null:a.ward.id}" th:data-province="${a.province==null?null:a.province.id}" th:data-latitude="${a.latitude}" th:data-longitude="${a.longitude}" th:data-source="${a.coordinateSource}">
-<span><strong th:text="${a.receiverName}"></strong><span th:text="' · '+${a.phone}"></span> <span class="address-default" th:if="${a.defaultAddress}">Mặc định</span><span class="address-full" th:text="${a.fullAddress}"></span></span>
-</label>
-<label class="checkout-radio address-card" id="card-new-address"><input type="radio" th:field="*{shippingAddressId}" value="" data-address-card><span><i class="bi bi-plus-lg" aria-hidden="true"></i> Dùng địa chỉ khác</span></label>
-</div>
-</section>
-<section class="checkout-card" aria-labelledby="receiver-title"><h2 id="receiver-title">Thông tin người nhận</h2>
-<div class="row g-3">
-<div class="col-md-6"><label class="form-label" for="receiverName">Họ và tên *</label><input class="form-control" id="receiverName" type="text" required th:field="*{receiverName}" maxlength="100" autocomplete="name" aria-describedby="receiverName-error"><p class="field-error" id="receiverName-error" aria-live="polite"><span th:errors="*{receiverName}"></span></p></div>
-<div class="col-md-6"><label class="form-label" for="phone">Số điện thoại *</label><input class="form-control" id="phone" type="tel" required th:field="*{phone}" autocomplete="tel" aria-describedby="phone-error"><p class="field-error" id="phone-error" aria-live="polite"><span th:errors="*{phone}"></span></p></div>
-<div class="col-12"><label class="form-label" for="email">Thư điện tử *</label><input class="form-control" id="email" type="email" required th:field="*{email}" autocomplete="email" aria-describedby="email-error"><p class="field-error" id="email-error" aria-live="polite"><span th:errors="*{email}"></span></p></div>
-<div th:replace="~{fragments/dia-chi-giao-hang :: address('checkout','shippingAddress','USER',true)}"></div>
-</div>
-<p class="checkout-deliver-to" aria-live="polite">Giao đến: <span data-deliver-to>Vui lòng nhập địa chỉ nhận hàng</span></p>
-<div class="mt-2 mb-3 d-flex align-items-center gap-2 flex-wrap" id="wrap-quick-save-address" sec:authorize="isAuthenticated()">
-    <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3 py-2 fw-semibold" id="btn-quick-save-address">
-        <i class="bi bi-bookmark-plus me-1"></i> Lưu địa chỉ mới này vào sổ địa chỉ
-    </button>
-    <span class="small" id="quick-save-address-msg"></span>
-</div>
-<label class="checkout-save-address" th:if="${shippingAddresses.size()<20}"><input type="checkbox" th:field="*{saveAddress}" data-save-address> Tự động lưu địa chỉ này khi hoàn tất đặt hàng</label>
-<p class="checkout-hint" th:if="${shippingAddresses.size()>=20}">Sổ địa chỉ đã đầy.</p>
-</section>
-<section class="checkout-card" aria-labelledby="payment-title"><h2 id="payment-title">Phương thức thanh toán</h2>
-<label class="checkout-radio payment-card" id="cod-payment-card"><input type="radio" th:field="*{paymentMethod}" value="COD" required><span><i class="bi bi-cash-coin" aria-hidden="true"></i> Thanh toán khi nhận hàng (COD)</span></label>
-<label class="checkout-radio payment-card"><input type="radio" th:field="*{paymentMethod}" value="VNPAY" required><span><i class="bi bi-credit-card-2-front text-primary" aria-hidden="true"></i> Cổng thanh toán VNPay (ATM / QR / Visa / Master)</span></label>
-<p class="field-error" id="paymentMethod-error" aria-live="polite"><span th:errors="*{paymentMethod}"></span></p>
-</section>
-</div>
-<aside class="checkout-summary checkout-card" aria-labelledby="order-title">
-<button class="checkout-order-toggle" type="button" aria-expanded="true" aria-controls="checkout-items"><span id="order-title" th:text="'Đơn hàng ('+${itemCount}+' sản phẩm)'"></span><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
-<div th:if="${cartWarning}" class="alert alert-danger" role="alert" data-cart-warning><strong>Không thể đặt hàng</strong><p class="mb-0" th:text="${cartWarning}"></p><a href="/cart">Quay lại giỏ hàng để cập nhật</a></div>
-<div id="checkout-items" class="checkout-items">
-<article class="checkout-item" th:each="item:${cartItems}">
-<img th:with="resolvedImage=${@productImageUrl.source(variantImages.get(item.variantId))}" th:src="${resolvedImage}" th:alt="${item.productName}" width="64" height="64">
-<div class="checkout-item-info"><span class="checkout-item-name" th:title="${item.productName}" th:text="${item.productName}"></span><span class="checkout-item-attributes" th:text="${item.colorName}+' · '+${item.size}+' · x'+${item.quantity}"></span><span class="checkout-item-attributes" th:text="${item.materialName}+' · '+${item.soleName}"></span><strong th:text="${@money.format(item.totalPrice)}+' ₫'"></strong><del th:if="${item.hasPromotion}" th:text="${@money.format(item.originalTotalPrice)}+' ₫'"></del></div>
-</article></div>
-<div class="checkout-voucher-anchor">
-<div class="mb-2">
-<label for="checkoutVoucherBox" class="form-label small fw-semibold text-muted mb-1">Mã giảm giá</label>
-<div class="input-group input-group-sm">
-<input class="form-control" id="checkoutVoucherBox" maxlength="100" autocomplete="off" placeholder="Nhập mã voucher..." th:value="${selectedVoucher != null ? selectedVoucher.name + ' (' + selectedVoucher.code + ')' : (checkoutRequest.voucherCode ?: '')}">
-<button class="btn btn-outline-primary" type="button" data-apply-inline-voucher>Áp dụng</button>
-</div>
-</div>
-<button class="checkout-voucher-trigger" type="button" data-open-vouchers aria-haspopup="dialog" aria-controls="checkout-vouchers"><i class="bi bi-ticket-perforated" aria-hidden="true"></i><span data-selected-voucher th:text="${selectedVoucher != null ? selectedVoucher.name + ' · −' + @money.format(selectedVoucher.discountAmount) + ' ₫' : 'Chọn voucher'}">Chọn voucher</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
-<div data-inline-vouchers class="d-flex flex-column gap-2 mt-2" aria-live="polite"></div>
-<div hidden id="checkout-seed-vouchers"><span th:if="${checkoutVouchers != null}" th:each="v : ${checkoutVouchers}" data-checkout-seed-voucher th:data-code="${v.code}" th:data-name="${v.name}" th:data-discount-type="${v.discountType}" th:data-discount-value="${v.discountValue}" th:data-max-discount="${v.maxDiscount}" th:data-min-order-value="${v.minOrderValue}" th:data-discount-amount="${v.discountAmount}" th:data-missing-amount="${v.missingAmount}" th:data-eligible="${v.eligible}" th:data-best="${v.best}" th:data-message="${v.message}"></span></div>
-<dialog id="checkout-vouchers" class="checkout-voucher-dialog" aria-labelledby="voucher-title"><div class="voucher-heading"><h2 id="voucher-title">Voucher có thể dùng</h2><button type="button" class="btn btn-outline-secondary" data-close-vouchers>Đóng</button></div><p data-voucher-list-message role="status"></p><div data-voucher-list class="checkout-voucher-list"></div><div class="voucher-code"><label for="voucherCodeInput" class="form-label">Nhập mã voucher</label><div class="input-group"><input class="form-control" id="voucherCodeInput" maxlength="100" placeholder="Nhập mã voucher" th:value="${selectedVoucher != null ? selectedVoucher.name + ' (' + selectedVoucher.code + ')' : ''}"><button class="btn btn-outline-primary" type="button" data-apply-checkout-voucher>Áp dụng</button></div></div><button class="btn btn-link" type="button" data-clear-voucher>Bỏ chọn</button></dialog>
-</div>
-<input type="hidden" th:field="*{voucherCode}">
-<p data-checkout-message class="field-error" role="status" aria-live="polite"></p>
-<dl class="checkout-totals"><div><dt>Tạm tính</dt><dd data-subtotal th:text="${@money.format(subTotal)}+' ₫'"></dd></div><div data-discount-row th:hidden="${selectedVoucher == null or initialDiscount == null or initialDiscount <= 0}"><dt data-discount-label th:text="${selectedVoucher != null ? 'Giảm voucher (' + selectedVoucher.name + ')' : 'Giảm voucher'}">Giảm voucher</dt><dd class="text-success" data-discount th:text="${initialDiscount != null and initialDiscount > 0 ? '− ' + @money.format(initialDiscount) + ' ₫' : ''}"></dd></div><div><dt>Phí vận chuyển (GHN)</dt><dd data-shipping-fee th:text="${shippingQuote != null and shippingQuote.freeShip ? 'Miễn phí (0 ₫)' : @money.format(shippingFee != null ? shippingFee : 0)+' ₫'}">0 ₫</dd></div><div class="checkout-grand-total"><dt>Tổng cộng</dt><dd data-total th:text="${@money.format(total)}+' ₫'"></dd></div></dl>
-<button id="btnPlaceOrder" data-delivery-submit type="submit" class="btn btn-primary checkout-submit" th:disabled="${cartWarning!=null}"><span data-order-button-label>Đặt hàng</span></button><a class="checkout-back" href="/cart">Quay lại giỏ hàng</a>
-</aside>
-</div>
-<div class="checkout-mobile-bar"><div><span>Tổng cộng</span><strong data-total th:text="${@money.format(total)}+' ₫'"></strong></div><button type="submit" data-delivery-submit class="btn btn-primary checkout-submit" th:disabled="${cartWarning!=null}"><span data-order-button-label>Đặt hàng</span></button></div>
-</form>
-<script src="/js/thanh-toan.js" defer></script>
-</div></body></html>
+<!-- Liên kết trang: /checkout | Controller: OrderController -->
+<html
+  lang="vi"
+  xmlns:th="http://www.thymeleaf.org"
+  th:replace="~{fragments/bo-cuc/bo-cuc-nguoi-dung :: html}">
+  <head>
+    <title>
+      Thanh toán
+    </title>
+  </head>
+  <body>
+    <div th:fragment="content" class="checkout-page">
+      <link rel="stylesheet" href="/css/thanh-toan.css">
+      <h1 class="checkout-title">
+        Thanh toán
+      </h1>
+      <!-- Biểu mẫu nhập và gửi dữ liệu -->
+      <form
+        id="checkoutForm"
+        th:object="${checkoutRequest}"
+        th:action="@{/checkout/place}"
+        method="post"
+        novalidate
+        th:data-cart-blocked="${cartWarning!=null}">
+        <div class="checkout-layout">
+          <div class="checkout-details">
+            <section
+              class="checkout-card"
+              th:if="${!shippingAddresses.empty}"
+              aria-labelledby="saved-address-title">
+              <h2 id="saved-address-title">
+                Chọn địa chỉ đã lưu
+              </h2>
+              <div class="checkout-addresses" id="checkout-address-list">
+                <label class="checkout-radio address-card" th:each="a:${shippingAddresses}">
+                  <input
+                    type="radio"
+                    th:field="*{shippingAddressId}"
+                    th:value="${a.id}"
+                    data-address-card
+                    th:data-receiver="${a.receiverName}"
+                    th:data-phone="${a.phone}"
+                    th:data-address="${a.displayStreetAddress}"
+                    th:data-ward="${a.ward==null?null:a.ward.id}"
+                    th:data-province="${a.province==null?null:a.province.id}"
+                    th:data-latitude="${a.latitude}"
+                    th:data-longitude="${a.longitude}"
+                    th:data-source="${a.coordinateSource}">
+                  <span>
+                    <strong th:text="${a.receiverName}">
+                    </strong>
+                    <span th:text="' · '+${a.phone}">
+                    </span>
+                    <span class="address-default" th:if="${a.defaultAddress}">
+                      Mặc định
+                    </span>
+                    <span class="address-full" th:text="${a.fullAddress}">
+                    </span>
+                  </span>
+                </label>
+                <label class="checkout-radio address-card" id="card-new-address">
+                  <input type="radio" th:field="*{shippingAddressId}" value="" data-address-card>
+                  <span>
+                    <i class="bi bi-plus-lg" aria-hidden="true">
+                    </i>
+                    Dùng địa chỉ khác
+                  </span>
+                </label>
+              </div>
+            </section>
+            <section class="checkout-card" aria-labelledby="receiver-title">
+              <h2 id="receiver-title">
+                Thông tin người nhận
+              </h2>
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label" for="receiverName">
+                    Họ và tên *
+                  </label>
+                  <input
+                    class="form-control"
+                    id="receiverName"
+                    type="text"
+                    required
+                    th:field="*{receiverName}"
+                    maxlength="100"
+                    autocomplete="name"
+                    aria-describedby="receiverName-error">
+                  <p class="field-error" id="receiverName-error" aria-live="polite">
+                    <span th:errors="*{receiverName}">
+                    </span>
+                  </p>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label" for="phone">
+                    Số điện thoại *
+                  </label>
+                  <input
+                    class="form-control"
+                    id="phone"
+                    type="tel"
+                    required
+                    th:field="*{phone}"
+                    autocomplete="tel"
+                    aria-describedby="phone-error">
+                  <p class="field-error" id="phone-error" aria-live="polite">
+                    <span th:errors="*{phone}">
+                    </span>
+                  </p>
+                </div>
+                <div class="col-12">
+                  <label class="form-label" for="email">
+                    Thư điện tử *
+                  </label>
+                  <input
+                    class="form-control"
+                    id="email"
+                    type="email"
+                    required
+                    th:field="*{email}"
+                    autocomplete="email"
+                    aria-describedby="email-error">
+                  <p class="field-error" id="email-error" aria-live="polite">
+                    <span th:errors="*{email}">
+                    </span>
+                  </p>
+                </div>
+                <div
+                  th:replace="~{fragments/dia-chi-giao-hang :: address('checkout','shippingAddress','USER',true)}">
+                </div>
+              </div>
+              <p class="checkout-deliver-to" aria-live="polite">
+                Giao đến:
+                <span data-deliver-to>
+                  Vui lòng nhập địa chỉ nhận hàng
+                </span>
+              </p>
+              <div
+                class="mt-2 mb-3 d-flex align-items-center gap-2 flex-wrap"
+                id="wrap-quick-save-address"
+                sec:authorize="isAuthenticated()">
+                <button
+                  type="button"
+                  class="btn btn-outline-primary btn-sm rounded-pill px-3 py-2 fw-semibold"
+                  id="btn-quick-save-address">
+                  <i class="bi bi-bookmark-plus me-1">
+                  </i>
+                  Lưu địa chỉ mới này vào sổ địa chỉ
+                </button>
+                <span class="small" id="quick-save-address-msg">
+                </span>
+              </div>
+              <label class="checkout-save-address" th:if="${shippingAddresses.size()<20}">
+                <input type="checkbox" th:field="*{saveAddress}" data-save-address>
+                Tự động lưu địa chỉ này khi hoàn tất đặt hàng
+              </label>
+              <p class="checkout-hint" th:if="${shippingAddresses.size()>=20}">
+                Sổ địa chỉ đã đầy.
+              </p>
+            </section>
+            <section class="checkout-card" aria-labelledby="payment-title">
+              <h2 id="payment-title">
+                Phương thức thanh toán
+              </h2>
+              <label class="checkout-radio payment-card" id="cod-payment-card">
+                <input type="radio" th:field="*{paymentMethod}" value="COD" required>
+                <span>
+                  <i class="bi bi-cash-coin" aria-hidden="true">
+                  </i>
+                  Thanh toán khi nhận hàng (COD)
+                </span>
+              </label>
+              <label class="checkout-radio payment-card">
+                <input type="radio" th:field="*{paymentMethod}" value="VNPAY" required>
+                <span>
+                  <i class="bi bi-credit-card-2-front text-primary" aria-hidden="true">
+                  </i>
+                  Cổng thanh toán VNPay (ATM / QR / Visa / Master)
+                </span>
+              </label>
+              <p class="field-error" id="paymentMethod-error" aria-live="polite">
+                <span th:errors="*{paymentMethod}">
+                </span>
+              </p>
+            </section>
+          </div>
+          <!-- Thanh điều hướng bên (Sidebar) -->
+          <aside class="checkout-summary checkout-card" aria-labelledby="order-title">
+            <button
+              class="checkout-order-toggle"
+              type="button"
+              aria-expanded="true"
+              aria-controls="checkout-items">
+              <span id="order-title" th:text="'Đơn hàng ('+${itemCount}+' sản phẩm)'">
+              </span>
+              <i class="bi bi-chevron-down" aria-hidden="true">
+              </i>
+            </button>
+            <div th:if="${cartWarning}" class="alert alert-danger" role="alert" data-cart-warning>
+              <strong>
+                Không thể đặt hàng
+              </strong>
+              <p class="mb-0" th:text="${cartWarning}">
+              </p>
+              <a href="/cart">
+                Quay lại giỏ hàng để cập nhật
+              </a>
+            </div>
+            <div id="checkout-items" class="checkout-items">
+              <article class="checkout-item" th:each="item:${cartItems}">
+                <img
+                  th:with="resolvedImage=${@productImageUrl.source(variantImages.get(item.variantId))}"
+                  th:src="${resolvedImage}"
+                  th:alt="${item.productName}"
+                  width="64"
+                  height="64">
+                <div class="checkout-item-info">
+                  <span
+                    class="checkout-item-name"
+                    th:title="${item.productName}"
+                    th:text="${item.productName}">
+                  </span>
+                  <span
+                    class="checkout-item-attributes"
+                    th:text="${item.colorName}+' · '+${item.size}+' · x'+${item.quantity}">
+                  </span>
+                  <span
+                    class="checkout-item-attributes"
+                    th:text="${item.materialName}+' · '+${item.soleName}">
+                  </span>
+                  <strong th:text="${@money.format(item.totalPrice)}+' ₫'">
+                  </strong>
+                  <del
+                    th:if="${item.hasPromotion}"
+                    th:text="${@money.format(item.originalTotalPrice)}+' ₫'">
+                  </del>
+                </div>
+              </article>
+            </div>
+            <div class="checkout-voucher-anchor">
+              <div class="mb-2">
+                <label
+                  for="checkoutVoucherBox"
+                  class="form-label small fw-semibold text-muted mb-1">
+                  Mã giảm giá
+                </label>
+                <div class="input-group input-group-sm">
+                  <input
+                    class="form-control"
+                    id="checkoutVoucherBox"
+                    maxlength="100"
+                    autocomplete="off"
+                    placeholder="Nhập mã voucher..."
+                    th:value="${selectedVoucher != null ? selectedVoucher.name + ' (' + selectedVoucher.code + ')' : (checkoutRequest.voucherCode ?: '')}">
+                  <button class="btn btn-outline-primary" type="button" data-apply-inline-voucher>
+                    Áp dụng
+                  </button>
+                </div>
+              </div>
+              <button
+                class="checkout-voucher-trigger"
+                type="button"
+                data-open-vouchers
+                aria-haspopup="dialog"
+                aria-controls="checkout-vouchers">
+                <i class="bi bi-ticket-perforated" aria-hidden="true">
+                </i>
+                <span
+                  data-selected-voucher
+                  th:text="${selectedVoucher != null ? selectedVoucher.name + ' · −' + @money.format(selectedVoucher.discountAmount) + ' ₫' : 'Chọn voucher'}">
+                  Chọn voucher
+                </span>
+                <i class="bi bi-chevron-right" aria-hidden="true">
+                </i>
+              </button>
+              <div data-inline-vouchers class="d-flex flex-column gap-2 mt-2" aria-live="polite">
+              </div>
+              <div hidden id="checkout-seed-vouchers">
+                <span
+                  th:if="${checkoutVouchers != null}"
+                  th:each="v : ${checkoutVouchers}"
+                  data-checkout-seed-voucher
+                  th:data-code="${v.code}"
+                  th:data-name="${v.name}"
+                  th:data-discount-type="${v.discountType}"
+                  th:data-discount-value="${v.discountValue}"
+                  th:data-max-discount="${v.maxDiscount}"
+                  th:data-min-order-value="${v.minOrderValue}"
+                  th:data-discount-amount="${v.discountAmount}"
+                  th:data-missing-amount="${v.missingAmount}"
+                  th:data-eligible="${v.eligible}"
+                  th:data-best="${v.best}"
+                  th:data-message="${v.message}">
+                </span>
+              </div>
+              <!-- Hộp thoại xác nhận / thông báo -->
+              <dialog
+                id="checkout-vouchers"
+                class="checkout-voucher-dialog"
+                aria-labelledby="voucher-title">
+                <div class="voucher-heading">
+                  <h2 id="voucher-title">
+                    Voucher có thể dùng
+                  </h2>
+                  <button type="button" class="btn btn-outline-secondary" data-close-vouchers>
+                    Đóng
+                  </button>
+                </div>
+                <p data-voucher-list-message role="status">
+                </p>
+                <div data-voucher-list class="checkout-voucher-list">
+                </div>
+                <div class="voucher-code">
+                  <label for="voucherCodeInput" class="form-label">
+                    Nhập mã voucher
+                  </label>
+                  <div class="input-group">
+                    <input
+                      class="form-control"
+                      id="voucherCodeInput"
+                      maxlength="100"
+                      placeholder="Nhập mã voucher"
+                      th:value="${selectedVoucher != null ? selectedVoucher.name + ' (' + selectedVoucher.code + ')' : ''}">
+                    <button
+                      class="btn btn-outline-primary"
+                      type="button"
+                      data-apply-checkout-voucher>
+                      Áp dụng
+                    </button>
+                  </div>
+                </div>
+                <button class="btn btn-link" type="button" data-clear-voucher>
+                  Bỏ chọn
+                </button>
+              </dialog>
+            </div>
+            <input type="hidden" th:field="*{voucherCode}">
+            <p data-checkout-message class="field-error" role="status" aria-live="polite">
+            </p>
+            <dl class="checkout-totals">
+              <div>
+                <dt>
+                  Tạm tính
+                </dt>
+                <dd data-subtotal th:text="${@money.format(subTotal)}+' ₫'">
+                </dd>
+              </div>
+              <div
+                data-discount-row
+                th:hidden="${selectedVoucher == null or initialDiscount == null or initialDiscount <= 0}">
+                <dt
+                  data-discount-label
+                  th:text="${selectedVoucher != null ? 'Giảm voucher (' + selectedVoucher.name + ')' : 'Giảm voucher'}">
+                  Giảm voucher
+                </dt>
+                <dd
+                  class="text-success"
+                  data-discount
+                  th:text="${initialDiscount != null and initialDiscount > 0 ? '− ' + @money.format(initialDiscount) + ' ₫' : ''}">
+                </dd>
+              </div>
+              <div>
+                <dt>
+                  Phí vận chuyển (GHN)
+                </dt>
+                <dd
+                  data-shipping-fee
+                  th:text="${shippingQuote != null and shippingQuote.freeShip ? 'Miễn phí (0 ₫)' : @money.format(shippingFee != null ? shippingFee : 0)+' ₫'}">
+                  0 ₫
+                </dd>
+              </div>
+              <div class="checkout-grand-total">
+                <dt>
+                  Tổng cộng
+                </dt>
+                <dd data-total th:text="${@money.format(total)}+' ₫'">
+                </dd>
+              </div>
+            </dl>
+            <button
+              id="btnPlaceOrder"
+              data-delivery-submit
+              type="submit"
+              class="btn btn-primary checkout-submit"
+              th:disabled="${cartWarning!=null}">
+              <span data-order-button-label>
+                Đặt hàng
+              </span>
+            </button>
+            <a class="checkout-back" href="/cart">
+              Quay lại giỏ hàng
+            </a>
+          </aside>
+        </div>
+        <div class="checkout-mobile-bar">
+          <div>
+            <span>
+              Tổng cộng
+            </span>
+            <strong data-total th:text="${@money.format(total)}+' ₫'">
+            </strong>
+          </div>
+          <button
+            type="submit"
+            data-delivery-submit
+            class="btn btn-primary checkout-submit"
+            th:disabled="${cartWarning!=null}">
+            <span data-order-button-label>
+              Đặt hàng
+            </span>
+          </button>
+        </div>
+      </form>
+      <!-- Mã JavaScript xử lý tương tác -->
+      <script src="/js/thanh-toan.js" defer>
+      </script>
+    </div>
+  </body>
+</html>

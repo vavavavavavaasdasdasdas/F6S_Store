@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+// Repository truy vấn cơ sở dữ liệu cho AccountIssueRepository
 @Repository @RequiredArgsConstructor
 public class AccountIssueRepository {
     private final JdbcTemplate jdbc;
@@ -16,11 +17,13 @@ public class AccountIssueRepository {
         return users+customers+employees>0;
     }
 
+    // Xử lý chức năng used
     public boolean documentUsed(String table,String document,int id) {
         if(!java.util.Set.of("customers","employees").contains(table))throw new IllegalArgumentException();
         return jdbc.queryForObject("SELECT COUNT_BIG(*) FROM "+table+" WITH(UPDLOCK,HOLDLOCK) WHERE citizen_id=? AND id<>?",Long.class,document,id)>0;
     }
 
+    // Xử lý chức năng delivery
     public void delivery(int userId,String passwordHash,boolean sent) {
         jdbc.update("UPDATE users SET credential_mail_failed=?,credential_mail_pending_until=NULL WHERE id=? AND password=?",!sent,userId,passwordHash);
     }

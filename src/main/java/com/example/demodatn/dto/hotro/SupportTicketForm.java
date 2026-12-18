@@ -6,6 +6,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+// DTO truyền dữ liệu giữa các tầng cho SupportTicketForm
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.Collection;
 import java.util.List;
 
+// Repository truy vấn cơ sở dữ liệu cho PromotionDetailRepository
 public interface PromotionDetailRepository extends JpaRepository<PromotionDetail, Integer> {
     @EntityGraph(attributePaths={"promotion","product","productVariant"})
     List<PromotionDetail> findByProduct_IdIn(Collection<Integer> productIds);

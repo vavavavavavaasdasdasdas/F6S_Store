@@ -1,3 +1,4 @@
+// File JavaScript xử lý tương tác giao diện: thanh-toan.js
 (() => {
  const form=document.getElementById('checkoutForm');if(!form)return;
  document.title='Thanh toán · F6S Store';
@@ -12,6 +13,7 @@
   discountAmount:Number(el.dataset.discountAmount||0),missingAmount:Number(el.dataset.missingAmount||0),
   eligible:el.dataset.eligible==='true',best:el.dataset.best==='true',message:el.dataset.message||''
  })),manualCleared=false;
+ // Xử lý chức năng checkout code
  function resolveCheckoutCode(raw){
   if(!raw)return '';
   const trimmed=String(raw).trim();
@@ -20,6 +22,7 @@
   const found=options.find(o=>(o.code&&o.code.toUpperCase()===trimmed.toUpperCase())||(o.name&&o.name.toUpperCase()===trimmed.toUpperCase()));
   return found?found.code:trimmed;
  }
+ // Định dạng hiển thị box text
  function formatBoxText(code,name){
   if(!code)return '';
   if(name&&name.trim()&&name.trim().toUpperCase()!==code.trim().toUpperCase())return name.trim()+' ('+code.trim().toUpperCase()+')';
@@ -32,19 +35,26 @@
   if(inlineBox)inlineBox.value=formatted;
   if(dialogInput)dialogInput.value=formatted;
  }
+ // Xử lý thanh toán payment
  const payment=()=>form.querySelector('[name=paymentMethod]:checked')?.value;
+ // Xử lý chức năng csrf
  const csrf=()=>form.querySelector('[name=_csrf]')?.value||document.querySelector('meta[name=_csrf]')?.content;
+ // Xử lý chức năng text
  function text(selector,value){form.querySelectorAll(selector).forEach(el=>el.textContent=value);}
+ // Xử lý chức năng lock
  function lock(){buttons.forEach(b=>b.disabled=blocked||loading||Boolean(form.dataset.submitting));}
+ // Xử lý chức năng to
  function deliverTo(){
   const province=form.querySelector('[data-delivery-province]'),ward=form.querySelector('[data-delivery-ward]'),street=form.querySelector('[data-delivery-street]');
   text('[data-deliver-to]',[street.value.trim(),ward.value?ward.selectedOptions[0]?.text:'',province.value?province.selectedOptions[0]?.text:''].filter(Boolean).join(', ')||'Vui lòng nhập địa chỉ nhận hàng');
  }
+ // Xử lý chức năng qr
  function showQr(qr){
   const canvas=form.querySelector('[data-checkout-qr]'),details=form.querySelector('[data-qr-details]');
   if(canvas)canvas.hidden=!qr.configured;if(details)details.hidden=!qr.configured;text('[data-qr-message]',qr.message||'');
   if(qr.configured){window.drawVietQr(canvas,qr.payload);text('[data-qr-amount]',money(qr.amount));text('[data-qr-bank]',qr.bankName);text('[data-qr-owner]',qr.accountName);text('[data-qr-account]',qr.account);text('[data-qr-content]',qr.content);}
  }
+ // Xử lý chức năng preview
  async function preview(code=voucher.value,closeOnSuccess=false){
   code=resolveCheckoutCode(code);
   clearTimeout(timer);request?.abort();request=new AbortController();const current=++revision;loading=true;lock();
@@ -81,11 +91,14 @@
   }catch(error){if(error.name!=='AbortError'&&current===revision){message.textContent=error.message;dialog.querySelector('[data-voucher-list-message]').textContent=error.message;form.querySelector('[data-checkout-qr]').hidden=true;}}
   finally{if(current===revision){loading=false;lock();}}
  }
+ // Xử lý chức năng schedule
  function schedule(){clearTimeout(timer);timer=setTimeout(()=>preview(),250);}
+ // Cập nhật order button label
  function updateOrderButtonLabel() {
   const label = payment() === 'VNPAY' ? 'Thanh toán qua VNPay' : 'Đặt hàng';
   text('[data-order-button-label]', label);
  }
+ // Xử lý thanh toán changed
  function paymentChanged(){
   if (bank) {
    bank.hidden=payment()!=='BANK_TRANSFER';
@@ -216,11 +229,14 @@
   });
  }
  const toggle=form.querySelector('.checkout-order-toggle'),items=form.querySelector('#checkout-items'),mobile=matchMedia('(max-width:991.98px)');
+ // Xử lý chức năng summary
  function summary(){items.hidden=mobile.matches;toggle.setAttribute('aria-expanded',String(!items.hidden));}summary();mobile.addEventListener('change',summary);
  toggle.addEventListener('click',()=>{if(!mobile.matches)return;items.hidden=!items.hidden;toggle.setAttribute('aria-expanded',String(!items.hidden));});
  const list=dialog.querySelector('[data-voucher-list]'),listMessage=dialog.querySelector('[data-voucher-list-message]');let optionRequest;
+ // Xử lý chức năng node
  function voucherNode(o){
   const button=document.createElement('button');button.type='button';button.className='checkout-voucher-option';button.disabled=!o.eligible;button.dataset.code=o.code;
+  // Xử lý chức năng line
   function line(tag,cls,value){const node=document.createElement(tag);node.className=cls;node.textContent=value;button.append(node);}
   if(o.best)line('span','voucher-best','Tốt nhất');
   line('strong','',o.name);line('span','voucher-discount','−'+money(o.discountAmount));
@@ -229,6 +245,7 @@
   if(!o.eligible)line('span','voucher-detail',Number(o.missingAmount)>0?'Mua thêm '+money(o.missingAmount)+' để dùng':o.message);
   button.addEventListener('click',()=>preview(o.code,true));return button;
  }
+ // Xử lý chức năng vouchers
  function positionVouchers(){
   dialog.style.margin='auto';
   dialog.style.left='';
@@ -236,6 +253,7 @@
  }
  window.addEventListener('resize',()=>{if(dialog.open)positionVouchers();});
  dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});
+ // Hiển thị giao diện inline vouchers
  function renderInlineVouchers(){
   if(!inlineVouchers)return;
   inlineVouchers.replaceChildren();

@@ -3,6 +3,7 @@ package com.example.demodatn.entity.sanpham;
 import jakarta.persistence.*;
 import lombok.*;
 
+// Entity ánh xạ bảng dữ liệu Color (bảng: colors)
 @Entity @Table(name="colors")
 @Getter @Setter @NoArgsConstructor
 public class Color {

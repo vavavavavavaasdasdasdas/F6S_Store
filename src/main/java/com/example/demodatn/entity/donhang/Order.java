@@ -9,6 +9,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+// Entity ánh xạ bảng dữ liệu Order (bảng: orders)
 @Entity
 @Table(name = "orders")
 @Getter
@@ -109,6 +110,7 @@ public class Order {
     @org.hibernate.annotations.Nationalized @Column(name="street_address",length=255) private String streetAddress;
     @ManyToOne @JoinColumn(name="ward_id") private com.example.demodatn.entity.donhang.Ward ward;
 
+    // Lấy dữ liệu shipping address
     @org.hibernate.annotations.Nationalized @Column(name="shipping_province_code",length=2) private String deliveryProvinceCode;
     @org.hibernate.annotations.Nationalized @Column(name="shipping_ward_code",length=5) private String deliveryWardCode;
     @org.hibernate.annotations.Nationalized @Column(name="shipping_ward_name",length=100) private String deliveryWardName;
@@ -121,9 +123,12 @@ public class Order {
     @org.hibernate.annotations.Nationalized @Column(name="sales_note",length=1000) private String salesNote;
     public String getShippingAddress(){return deliveryAddressSnapshot==null?shippingAddress:deliveryAddressSnapshot;}
     public static final java.util.Map<String,String> SOURCE_LABELS=java.util.Map.of("FACEBOOK","Facebook","ZALO","Zalo","TIKTOK","TikTok","INSTAGRAM","Instagram","PHONE","Điện thoại","OTHER","Khác");
+    // Lấy dữ liệu source label
     public String getSourceLabel(){return orderSource==null?null:SOURCE_LABELS.getOrDefault(orderSource,"Khác");}
+    // Lấy dữ liệu channel label
     public String getChannelLabel(){return "POS".equals(orderType)?"Tại quầy":orderSource==null?"Trực tuyến":"Online · "+getSourceLabel();}
 
+    // Thêm mới detail
     public void addDetail(OrderDetail detail) {
         orderDetails.add(detail);
         detail.setOrder(this);

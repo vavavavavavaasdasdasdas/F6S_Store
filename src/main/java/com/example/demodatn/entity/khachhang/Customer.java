@@ -3,6 +3,7 @@ import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;
 
+// Entity ánh xạ bảng dữ liệu Customer (bảng: customers)
 @Entity
 @Table(name = "customers")
 @Data
@@ -36,6 +37,7 @@ public class Customer {
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     private com.example.demodatn.entity.nhanvien.User user;
+    // Lấy dữ liệu masked so cccd
     @Column(name="citizen_id",length=12) @ToString.Exclude private String soCccd;
     @Column(name="date_of_birth") private java.time.LocalDate ngaySinh;
     @org.hibernate.annotations.Nationalized @Column(name="gender",length=10) private String gioiTinh;

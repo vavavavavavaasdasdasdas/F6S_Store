@@ -12,12 +12,14 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.util.List;
 
+// Service xử lý logic nghiệp vụ cho CheckoutService
 @Service
 @RequiredArgsConstructor
 public class CheckoutService {
     private final OrderService orders;
     private final ShippingAddressService addresses;
 
+    // Xử lý chức năng place
     @Transactional
     public Order place(CheckoutRequest request, List<CartItemDto> cart, Customer customer, String username) {
         if (username != null && !username.isBlank() && request.isSaveAddress() && request.getShippingAddressId() == null) {

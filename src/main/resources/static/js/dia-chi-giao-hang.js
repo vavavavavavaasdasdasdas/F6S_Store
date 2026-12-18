@@ -1,8 +1,12 @@
+// File JavaScript xử lý tương tác giao diện: dia-chi-giao-hang.js
 (() => {
  const money=value=>new Intl.NumberFormat('vi-VN',{maximumFractionDigits:2}).format(Number(value||0))+' đ';
+ // Xử lý chức năng text
  const text=(root,selector,value)=>root.querySelectorAll(selector).forEach(el=>el.textContent=value||'');
  let configuration;
+ // Xử lý chức năng settings
  async function settings(){if(!configuration)configuration=fetch('/shipping/config',{headers:{Accept:'application/json'}}).then(r=>{if(!r.ok)throw Error('Chưa tải được cấu hình bản đồ.');return r.json();}).catch(error=>{configuration=null;throw error;});return configuration;}
+ // Xử lý chức năng delivery address
  function bindDeliveryAddress(root){
   if(!root||root.dataset.deliveryBound)return;root.dataset.deliveryBound='true';
   const form=root.closest('form');if(!form)return;
@@ -11,20 +15,27 @@
   const mapBox=root.querySelector('[data-delivery-map]'),locate=root.querySelector('[data-use-location]');
   const voucher=form.elements.voucherCode,submits=[...form.querySelectorAll('[data-delivery-submit]')].map(button=>({button,disabled:button.disabled}));
   let map,marker,quoteRequest,wardRequest,reverseRequest,timer,revision=0,wardRevision=0,reverseRevision=0,appliedVoucher='';
+  // Xử lý chức năng csrf
   const csrf=()=>form.querySelector('[name=_csrf]')?.value||document.querySelector('meta[name=_csrf]')?.content;
   const sync=field=>field.dispatchEvent(new Event('combo:sync'));
+  // Xử lý chức năng dirty
   const dirty=()=>street.dispatchEvent(new Event('input',{bubbles:true}));
+  // Xử lý chức năng label
   function pointLabel(){text(root,'[data-delivery-point]',lat.value&&lng.value?'Điểm giao: '+lat.value+', '+lng.value+(source.value==='TAM_PHUONG_XA'?' · Tâm phường/xã':' · Vị trí ghim; chọn Dùng tâm phường/xã nếu muốn tính theo địa chỉ.'):'Chưa có vị trí ghim.');}
+  // Xử lý chức năng busy
   function busy(value){root.setAttribute('aria-busy',String(value));submits.forEach(({button,disabled})=>button.disabled=value||disabled||Boolean(form.dataset.submitting));}
+  // Xử lý chức năng post
   async function jsonPost(url,data,signal){const token=csrf();if(token)data.set('_csrf',token);const response=await fetch(url,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded',Accept:'application/json'},body:data,signal});if(!response.headers.get('content-type')?.includes('json'))throw Error('Phiên làm việc đã hết hạn. Vui lòng đăng nhập lại.');const result=await response.json();if(!response.ok)throw Error(result.message||'Chưa xử lý được địa chỉ. Vui lòng kiểm tra lại.');return result;}
+  // Tải dữ liệu wards
   async function loadWards(selected=''){
    wardRequest?.abort();const current=++wardRevision;wardRequest=new AbortController();
    ward.replaceChildren(new Option(province.value?'Đang tải Phường/Xã…':'Chọn Tỉnh/Thành phố trước',''));sync(ward);
    if(!province.value)return;
    try{const response=await fetch('/shipping/wards?provinceId='+encodeURIComponent(province.value),{signal:wardRequest.signal,headers:{Accept:'application/json'}});if(!response.ok)throw Error('Chưa tải được Phường/Xã. Vui lòng chọn lại tỉnh.');const list=await response.json();if(current!==wardRevision)return;
-    ward.replaceChildren(new Option('Chọn Phường/Xã',''),...list.map(w=>new Option(w.name,String(w.id))));ward.value=String(selected);sync(ward);
+    ward.replaceChildren(new Option('Chọn Phường/Xã',''),...list.map(w=>{const o=new Option(w.name,String(w.id));if(w.latitude!=null&&w.longitude!=null){o.dataset.lat=String(w.latitude);o.dataset.lng=String(w.longitude);}return o;}));ward.value=String(selected);sync(ward);
    }catch(error){if(error.name!=='AbortError'&&current===wardRevision){ward.replaceChildren(new Option('Chọn Phường/Xã',''));sync(ward);message.textContent=error.message;}}
   }
+  // Xử lý chức năng point
   function drawPoint(){
    pointLabel();if(!map)return;
    if(!lat.value||!lng.value){if(marker){marker.remove();marker=null;}return;}
@@ -33,8 +44,11 @@
    else marker.setLatLng(p);
    map.panTo(p,{animate:false});
   }
+  // Xử lý chức năng point
   function setPoint(latitude,longitude,kind){lat.value=Number(latitude).toFixed(7);lng.value=Number(longitude).toFixed(7);source.value=kind;drawPoint();dirty();}
+  // Xóa sạch dữ liệu center
   function clearCenter(){if(!['GPS','GHIM_TAY'].includes(source.value)){lat.value='';lng.value='';source.value='';drawPoint();}}
+  // Tạo mới map
   async function createMap(){
    if(map||form.hidden)return;
    try{const config=await settings();if(!window.L)throw Error('Chưa tải được bản đồ. Bạn vẫn chọn địa chỉ bằng tay được.');
@@ -46,6 +60,7 @@
     drawPoint();
    }catch(error){message.textContent=error.message||'Chưa tải được bản đồ. Bạn vẫn chọn địa chỉ bằng tay được.';}
   }
+  // Làm mới dữ liệu quote
   async function refreshQuote(){
    if(form.id==='checkoutForm' && form.querySelector('[data-open-vouchers]')) {
     root.dispatchEvent(new CustomEvent('delivery:changed',{bubbles:true}));return;
@@ -68,7 +83,9 @@
    }catch(error){if(error.name!=='AbortError'&&current===revision){text(root,'[data-delivery-note]',error.message||'Chưa báo được phí. Cửa hàng sẽ tính lại khi đặt đơn.');}}
    finally{if(current===revision)busy(false);}
   }
+  // Xử lý chức năng schedule
   const schedule=()=>{clearTimeout(timer);timer=setTimeout(refreshQuote,250);};
+  // Xử lý chức năng reverse
   async function reverse(){
    reverseRequest?.abort();const current=++reverseRevision;reverseRequest=new AbortController();message.textContent='Đang gợi ý địa chỉ từ vị trí…';
    try{const result=await jsonPost('/shipping/reverse',new URLSearchParams({latitude:lat.value,longitude:lng.value}),reverseRequest.signal);if(current!==reverseRevision)return;
@@ -80,7 +97,7 @@
   province.addEventListener('change',async()=>{reverseRequest?.abort();++reverseRevision;clearCenter();await loadWards();refreshQuote();});
   ward.addEventListener('change',()=>{reverseRequest?.abort();++reverseRevision;clearCenter();refreshQuote();});
   street.addEventListener('input',schedule);form.elements.phone?.addEventListener('input',schedule);
-  root.querySelector('[data-clear-location]').addEventListener('click',()=>{reverseRequest?.abort();++reverseRevision;lat.value='';lng.value='';source.value='';drawPoint();dirty();refreshQuote();});
+  root.querySelector('[data-clear-location]').addEventListener('click',()=>{reverseRequest?.abort();++reverseRevision;const opt=ward.selectedOptions?.[0];if(opt&&opt.dataset.lat&&opt.dataset.lng){setPoint(opt.dataset.lat,opt.dataset.lng,'TAM_PHUONG_XA');message.textContent='Đã ghim theo tâm phường/xã.';}else{lat.value='';lng.value='';source.value='';drawPoint();dirty();}refreshQuote();});
   locate.addEventListener('click',()=>{
    if(!navigator.geolocation){message.textContent='Trình duyệt chưa hỗ trợ định vị. Bạn vẫn chọn địa chỉ bằng tay được.';return;}
    locate.disabled=true;locate.setAttribute('aria-busy','true');message.textContent='Đang lấy vị trí…';
@@ -100,6 +117,7 @@
   const limitNote=wrapper.querySelector('[data-address-limit-note]');
   const template=wrapper.querySelector('#customer-address-template');
   if(!container||!addBtn||!template)return;
+  // Xử lý chức năng reindex
   function reindex(){
    const blocks=[...container.querySelectorAll('[data-customer-address-block]')];
    let hasChecked=blocks.some(b=>b.querySelector('[data-address-default]')?.checked);

@@ -10,15 +10,18 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
 
+// Service xử lý logic nghiệp vụ cho SoleService
 @Service @RequiredArgsConstructor
 public class SoleService {
     private final SoleRepository soles;
     private final ProductRepository products;
     private final ProductVariantRepository variants;
 
+    // Lấy dữ liệu get
     public Sole get(Integer id) {
         return soles.findById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Không tìm thấy đế giày."));
     }
+    // Lưu thông tin save
     @Transactional
     public Sole save(LookupForm form) {
         String name=form.getValue()==null?"":form.getValue().trim();
@@ -29,10 +32,12 @@ public class SoleService {
         sole.setName(name);sole.setStatus(Boolean.TRUE.equals(form.getStatus()));
         return soles.saveAndFlush(sole);
     }
+    // Bật/tắt trạng thái toggle
     @Transactional
     public void toggle(Integer id) {
         Sole sole=get(id);sole.setStatus(!Boolean.TRUE.equals(sole.getStatus()));soles.saveAndFlush(sole);
     }
+    // Xóa delete
     @Transactional
     public String delete(Integer id) {
         Sole sole=get(id);long count=variants.soleUsage().stream().filter(r->((Number)r.get("soleId")).intValue()==id).mapToLong(r->((Number)r.get("usageCount")).longValue()).sum();

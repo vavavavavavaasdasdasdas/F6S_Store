@@ -14,6 +14,7 @@ import java.time.*;
 import java.util.*;
 import java.util.concurrent.*;
 
+// Service xử lý logic nghiệp vụ cho GeocodingService
 @Service
 public class GeocodingService {
     public record Point(BigDecimal latitude,BigDecimal longitude) {}
@@ -25,16 +26,19 @@ public class GeocodingService {
     private final Map<String,Cached> reverseCache=new ConcurrentHashMap<>();private final Map<String,Window> clients=new ConcurrentHashMap<>();
     private volatile long nextRequestNanos;
     public GeocodingService(GeocodingProperties config,WardRepository wards,AddressDirectory directory,Clock clock){this.config=config;this.wards=wards;this.directory=directory;this.clock=clock;}
+    // Xử lý chức năng point
     public static Point point(BigDecimal lat,BigDecimal lng){
         if(lat==null || lng==null || lat.compareTo(BigDecimal.valueOf(-90))<0 || lat.compareTo(BigDecimal.valueOf(90))>0 || lng.compareTo(BigDecimal.valueOf(-180))<0 || lng.compareTo(BigDecimal.valueOf(180))>0)throw new IllegalArgumentException("Tọa độ không hợp lệ.");
         return new Point(lat.setScale(7,RoundingMode.HALF_UP),lng.setScale(7,RoundingMode.HALF_UP));
     }
+    // Xử lý chức năng permit
     private synchronized boolean permit(String client){
         long now=clock.millis();if(clients.size()>1000)clients.clear();
         var window=clients.get(client);if(window==null || now-window.start()>=60000)window=new Window(now,0);
         if(window.count()>=config.getRequestsPerMinute())return false;
         clients.put(client,new Window(window.start(),window.count()+1));return true;
     }
+    // Xử lý chức năng request
     private Optional<String> request(String path,String query,String client){
         if(!config.isEnabled() || TransactionSynchronizationManager.isActualTransactionActive() || config.getBaseUrl()==null || config.getUserAgent()==null || config.getUserAgent().isBlank() || !permit(client))return Optional.empty();
         if(!active.tryAcquire())return Optional.empty();
@@ -52,7 +56,9 @@ public class GeocodingService {
         catch(Exception ex){return Optional.empty();}
         finally{active.release();}
     }
+    // Xử lý chức năng encode
     private static String encode(String s){return URLEncoder.encode(s,StandardCharsets.UTF_8);}
+    // Xử lý chức năng center
     public Optional<Point> wardCenter(Ward ward,String client){
         if(ward.getLatitude()!=null && ward.getLongitude()!=null)return Optional.of(point(ward.getLatitude(),ward.getLongitude()));
         var now=LocalDateTime.now(clock);
@@ -70,6 +76,7 @@ public class GeocodingService {
         if(!TransactionSynchronizationManager.isActualTransactionActive())wards.retryAfter(ward.getId(),now.plusSeconds(config.getRetrySeconds()));
         return Optional.empty();
     }
+    // Xử lý chức năng reverse
     public ReverseResult reverse(BigDecimal latitude,BigDecimal longitude,String client){
         var p=point(latitude,longitude);String key=p.latitude().setScale(5,RoundingMode.HALF_UP)+":"+p.longitude().setScale(5,RoundingMode.HALF_UP);long now=clock.millis();
         var cached=reverseCache.get(key);if(cached!=null && cached.expires()>now)return cached.value();
